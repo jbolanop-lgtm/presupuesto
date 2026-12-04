@@ -85,7 +85,7 @@ tfoot td{font-weight:650;border-top:2px solid var(--border);position:sticky;bott
 footer{padding:0 24px 24px;color:var(--text-secondary);font-size:12px}
 @media (max-width:520px){.kpis{grid-template-columns:1fr 1fr} .kpi .v{font-size:21px} .grid-2{grid-template-columns:1fr} header.app,nav.filters,main{padding-left:12px;padding-right:12px}}
 
-body.booting .solo-editor, body.booting #btnLogin{visibility:hidden}
+body.booting .solo-editor{visibility:hidden}
 body[data-rol=lector] .solo-editor, body[data-rol=noautorizado] .solo-editor{display:none}
 .sesion{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-secondary)}
 .banner .btn{margin-left:8px;padding:4px 10px}
@@ -111,12 +111,6 @@ dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px
     <label class="btn primary solo-editor">📥 Ejecución diaria (.xlsx)<input type="file" id="fileEjec" accept=".xlsx,.xls,.csv"></label>
     <button class="btn solo-editor" id="btnPlantilla" type="button">Plantillas</button>
     <button class="btn" id="btnDemo" type="button" hidden>Datos de ejemplo</button>
-  </div>
-  <div class="sesion">
-    <span id="sesion">Conectando…</span>
-    <button class="btn" id="btnUsuarios" type="button" hidden>👥 Usuarios</button>
-    <button class="btn primary" id="btnLogin" type="button">Iniciar sesión con Google</button>
-    <button class="btn" id="btnLogout" type="button" hidden>Salir</button>
   </div>
 </header>
 
@@ -180,18 +174,9 @@ dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px
   <form method="dialog">
     <h2 id="dlgCargaTitulo">Guardar</h2>
     <div id="dlgCargaCuerpo"></div>
+    <label class="wk" for="cargadoPor">Cargado por (opcional, queda en el historial)</label>
+    <input id="cargadoPor" maxlength="80" autocomplete="name" placeholder="Tu nombre" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary)">
     <menu><button class="btn" value="cancelar">Cancelar</button><button class="btn primary" id="dlgCargaOk" value="ok">Guardar en la nube</button></menu>
-  </form>
-</dialog>
-
-<dialog id="dlgUsuarios">
-  <form id="formUsuarios">
-    <h2>Usuarios con acceso</h2>
-    <p class="wk">Un correo de Google por línea. El propietario siempre tiene acceso y no aparece aquí.</p>
-    <label for="u_admins">Administradores (cargan datos y gestionan usuarios)</label><textarea id="u_admins"></textarea>
-    <label for="u_editores">Editores (cargan meta y ejecución)</label><textarea id="u_editores"></textarea>
-    <label for="u_lectores">Consulta (solo ven el tablero)</label><textarea id="u_lectores"></textarea>
-    <menu><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancelar</button><button class="btn primary" type="submit">Guardar</button></menu>
   </form>
 </dialog>
 
@@ -202,7 +187,7 @@ dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px
 
 <script>
 /* =================== CONFIGURACIÓN =================== */
-const VERSION = 'v2.0 · 2026-12-04';
+const VERSION = 'v2.1 · 2026-12-04 · acceso abierto';
 const CONFIG = {
   umbrales: { cumple: 1.00, riesgo: 0.95, alerta: 0.90 },  // sobre % cumplimiento a la fecha
   caidaDiaAnterior: 0.20,      // alerta si cae ≥ 20 % vs. día ordinario anterior
@@ -581,6 +566,7 @@ function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas}){
     <p class="wk">Las combinaciones fecha + departamento + operación que ya existen se reemplazan; las que no vienen en el archivo se conservan.
     ${descartadas?`<br>${descartadas} filas descartadas por datos vacíos.`:''}${repetidas?`<br>${repetidas} filas repetidas en el archivo (se tomó la última).`:''}</p>`;
   $('#dlgCargaOk').disabled = tot===0;
+  try{ $('#cargadoPor').value=localStorage.getItem('cargadoPor')||''; }catch(e){}
   dlg.showModal();
   return new Promise(res=>{ dlg.onclose=()=>res(dlg.returnValue==='ok'); });
 }
@@ -594,8 +580,10 @@ async function onFile(ev, tipo){
       aviso('Comparando con lo guardado…');
       const resumen=await Store.previsualizar(tipo, rows);
       if(!await confirmarCarga({tipo, archivo:file.name, resumen, descartadas, repetidas})){ aviso('Carga cancelada.'); return; }
+      const por=$('#cargadoPor').value.trim();
+      try{ localStorage.setItem('cargadoPor',por); }catch(e){}
       aviso('Guardando en la nube…');
-      const r=await Store.guardar(tipo, rows, file.name);
+      const r=await Store.guardar(tipo, rows, file.name, por);
       aviso(r.mensaje, !r.ok);
       if(r.ok && r.meses.length && r.meses[0]!==$('#fMes').value){ $('#fMes').value=r.meses[0]; cambiarMes(); }
       return;
@@ -609,7 +597,7 @@ async function onFile(ev, tipo){
     const mesArchivo=rows.map(r=>mesDe(r.fecha)).sort().at(-1);
     poblarFiltros(); if(mesArchivo){ $('#fMes').value=mesArchivo; ajustarCorte(); } render();
     const falta = !META.length?' Falta cargar la meta diaria.': !EJEC.length?' Falta cargar la ejecución diaria.':'';
-    aviso(`"${file.name}": ${nf0.format(rows.length)} filas en pantalla (NO guardadas: inicia sesión como editor para guardarlas).${descartadas?` ${descartadas} descartadas.`:''}${falta}`);
+    aviso(`"${file.name}": ${nf0.format(rows.length)} filas en pantalla (NO guardadas: no hay conexión con la base de datos).${descartadas?` ${descartadas} descartadas.`:''}${falta}`);
   }catch(e){ aviso(e.message,true); }
 }
 
@@ -665,13 +653,10 @@ aviso('Conectando con la base de datos… mientras tanto ves datos de ejemplo.')
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocFromServer, setDoc, addDoc, onSnapshot, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-/* ====== Ajustes ======
-   PROPIETARIO: el correo de Google dueño del tablero. No se puede quitar desde la app.
-   Debe ser el MISMO que está en firestore.rules. */
-const PROPIETARIO = 'tu_correo@gmail.com';
+/* Acceso abierto: no hay inicio de sesión. Quien tenga el enlace ve y carga datos.
+   Las reglas de Firestore solo controlan la forma de los datos (no se borra, no se vacía un mes). */
 // Respaldo si la página no se sirve desde Firebase Hosting (allí se lee /__/firebase/init.json)
 const CONFIG_RESPALDO = {
   apiKey: "AIzaSyDAMRyNAXKisffaMGAI4WNt65yDEp1Hujc",
@@ -692,60 +677,21 @@ const aFirestore = (r,tipo) => ({ f:r.fecha, d:r.depto, o:r.op, v:r[CAMPO[tipo]]
 const deFirestore = (r,tipo) => ({ fecha:r.f, depto:r.d, op:r.o, [CAMPO[tipo]]:r.v });
 const explicar = e => {
   const c=e?.code||'';
-  if(c.includes('permission-denied')) return 'Tu usuario no tiene permiso para esta acción. Pide acceso al administrador.';
+  if(c.includes('permission-denied')) return 'Las reglas de Firestore rechazaron la operación. Revisa que estén publicadas las reglas del archivo firestore.rules.';
   if(c.includes('unavailable')) return 'Sin conexión con la base de datos. Revisa la red (algunas redes corporativas bloquean Firebase).';
-  if(c.includes('popup-closed')) return 'Se cerró la ventana de Google antes de terminar.';
-  if(c.includes('popup-blocked')) return 'El navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio.';
-  if(c.includes('unauthorized-domain')) return 'Este dominio no está autorizado en Firebase Authentication (Configuración → Dominios autorizados).';
   return e?.message || String(e);
 };
 
-let db, auth, usuario=null, rol=null, cfgUsuarios=null;
-let unsubPeriodos=null, unsubMes=[], timerTarda=null, mesSuscrito=null;
-
-/* ====== Sesión y roles ====== */
-function pintarSesion(){
-  document.body.dataset.rol = rol || 'anonimo';
-  $('#btnLogin').hidden = !!usuario;
-  $('#btnLogout').hidden = !usuario;
-  $('#btnUsuarios').hidden = !(rol==='propietario'||rol==='admin');
-  $('#sesion').textContent = usuario ? `${usuario.email} · ${({propietario:'Propietario',admin:'Administrador',editor:'Editor',lector:'Consulta',noautorizado:'Sin acceso'})[rol]||''}` : 'Sin sesión';
-  document.body.classList.remove('booting');
-}
-async function resolverRol(user){
-  const email=(user.email||'').toLowerCase();
-  const ref=doc(db,'config','usuarios');
-  try{
-    const snap=await withTimeout(getDoc(ref),8000,'La lectura de usuarios tardó demasiado');
-    cfgUsuarios = snap.exists()? snap.data() : null;
-    if(!cfgUsuarios && email===PROPIETARIO.toLowerCase()){
-      cfgUsuarios={admins:[],editores:[],lectores:[]};
-      await setDoc(ref,{...cfgUsuarios, creado:serverTimestamp()});
-    }
-  }catch(e){
-    if(String(e.code).includes('permission-denied')) return 'noautorizado';
-    throw e;
-  }
-  if(email===PROPIETARIO.toLowerCase()) return 'propietario';
-  const c=cfgUsuarios||{};
-  if((c.admins||[]).includes(email)) return 'admin';
-  if((c.editores||[]).includes(email)) return 'editor';
-  if((c.lectores||[]).includes(email)) return 'lector';
-  return 'noautorizado';
-}
+let db, unsubPeriodos=null, unsubMes=[], timerTarda=null, mesSuscrito=null;
 
 /* ====== Lectura en tiempo real ====== */
-function cancelarSuscripciones(){
-  unsubPeriodos?.(); unsubPeriodos=null;
-  unsubMes.forEach(u=>u()); unsubMes=[]; clearTimeout(timerTarda); mesSuscrito=null;
-}
 function suscribirPeriodos(){
   unsubPeriodos?.();
   let primera=true;
   unsubPeriodos=onSnapshot(collection(db,'periodos'), snap=>{
     const meses=snap.docs.map(d=>d.id).sort().reverse();
     App.setMeses(meses);
-    if(!meses.length){ App.modoNubeVacio(); App.aviso(Store.puedeEditar()?'La base está vacía. Carga la meta y la ejecución con los botones de arriba.':'Todavía no hay datos cargados.'); primera=false; return; }
+    if(!meses.length){ App.modoNubeVacio(); App.aviso('La base está vacía. Carga la meta y la ejecución con los botones de arriba.'); primera=false; return; }
     const preferido=App.mesActual();
     if(primera || !meses.includes(mesSuscrito)){ primera=false; suscribirMes(meses.includes(preferido)?preferido:meses[0]); }
   }, e=>App.aviso('No se pudo leer la lista de meses: '+explicar(e), true, {texto:'Reintentar', fn:suscribirPeriodos}));
@@ -790,7 +736,7 @@ async function leerFilas(tipo,mes){
 }
 
 window.Store = {
-  puedeEditar: ()=> ['propietario','admin','editor'].includes(rol),
+  puedeEditar: ()=> !!db,
   suscribirMes,
   async previsualizar(tipo, rows){
     const g=agruparPorMes(rows,tipo), out=[];
@@ -801,17 +747,18 @@ window.Store = {
     }
     return out;
   },
-  async guardar(tipo, rows, archivo){
-    const g=agruparPorMes(rows,tipo), meses=Object.keys(g).sort().reverse(), email=usuario.email.toLowerCase();
-    let enEquipo=false, total=0;
+  async guardar(tipo, rows, archivo, por){
+    const g=agruparPorMes(rows,tipo), meses=Object.keys(g).sort().reverse();
+    por = (por||'').trim().slice(0,80) || 'sin nombre';
+    let enEquipo=false;
     try{
       for(const mes of meses){
         const ref=doc(db,COLECCION[tipo],mes), refP=doc(db,'periodos',mes);
         const escribir=(filas)=>{
           const bytes=new Blob([JSON.stringify(filas)]).size;
           if(bytes>LIMITE_BYTES) throw new Error(`El mes ${mes} supera el tamaño máximo de un documento (${Math.round(bytes/1024)} KB). Hay que dividir el almacenamiento por semana.`);
-          return [{ref, data:{filas, actualizado:serverTimestamp(), por:email, archivo}},
-                  {ref:refP, data:{mes, [tipo==='meta'?'filasMeta':'filasEjec']:filas.length, actualizado:serverTimestamp(), por:email}, merge:true}];
+          return [{ref, data:{filas, actualizado:serverTimestamp(), por, archivo}},
+                  {ref:refP, data:{mes, [tipo==='meta'?'filasMeta':'filasEjec']:filas.length, actualizado:serverTimestamp(), por}, merge:true}];
         };
         let res;
         try{
@@ -830,7 +777,6 @@ window.Store = {
           await Promise.race([Promise.all(ws.map(w=>setDoc(w.ref,w.data,w.merge?{merge:true}:{}))), new Promise(r=>setTimeout(r,5000))]);
           enEquipo=true; res=f;
         }
-        total+=res.filas.length;
         // Verificación: leer de vuelta desde el servidor
         if(!enEquipo){
           const v=await getDocFromServer(ref);
@@ -838,7 +784,7 @@ window.Store = {
           if(n!==res.filas.length) throw new Error(`Verificación fallida en ${mes}: se esperaban ${res.filas.length} filas y el servidor tiene ${n}.`);
         }
       }
-      addDoc(collection(db,'cargas'),{tipo, archivo, filas:rows.length, meses, por:email, cuando:serverTimestamp()}).catch(()=>{});
+      addDoc(collection(db,'cargas'),{tipo, archivo, filas:rows.length, meses, por, cuando:serverTimestamp()}).catch(()=>{});
       return {ok:true, meses, mensaje: enEquipo
         ? `Sin conexión: "${archivo}" quedó guardado en este equipo y se subirá al volver la señal. No cierres el navegador.`
         : `"${archivo}" guardado y verificado (${rows.length} filas, ${meses.length} mes${meses.length>1?'es':''}).`};
@@ -849,25 +795,11 @@ window.Store = {
   registrarError: (()=>{
     const vistos=new Set(); let n=0;
     return msg=>{
-      if(!db||!usuario||n>=10||vistos.has(msg)) return; vistos.add(msg); n++;
-      addDoc(collection(db,'logs'),{msg, por:usuario.email, version:App.VERSION, agente:navigator.userAgent, cuando:serverTimestamp()}).catch(()=>{});
+      if(!db||n>=10||vistos.has(msg)) return; vistos.add(msg); n++;
+      addDoc(collection(db,'logs'),{msg, version:App.VERSION, agente:navigator.userAgent, cuando:serverTimestamp()}).catch(()=>{});
     };
   })()
 };
-
-/* ====== Administración de usuarios ====== */
-function abrirUsuarios(){
-  const c=cfgUsuarios||{admins:[],editores:[],lectores:[]};
-  ['admins','editores','lectores'].forEach(k=>$('#u_'+k).value=(c[k]||[]).join('\n'));
-  $('#dlgUsuarios').showModal();
-}
-async function guardarUsuarios(ev){
-  ev.preventDefault();
-  const lista=k=>[...new Set($('#u_'+k).value.split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)))];
-  const nuevo={admins:lista('admins'), editores:lista('editores'), lectores:lista('lectores'), actualizado:serverTimestamp(), por:usuario.email};
-  try{ await withTimeout(setDoc(doc(db,'config','usuarios'),nuevo),10000,'Tiempo agotado'); cfgUsuarios=nuevo; $('#dlgUsuarios').close(); App.aviso('Usuarios actualizados.'); }
-  catch(e){ App.aviso('No se pudieron guardar los usuarios: '+explicar(e), true); }
-}
 
 /* ====== Arranque ====== */
 async function iniciar(){
@@ -875,26 +807,11 @@ async function iniciar(){
   if(location.protocol.startsWith('http')) try{ const r=await withTimeout(fetch('/__/firebase/init.json'),3000); if(r.ok) config=await r.json(); }catch(e){}
   const app=initializeApp(config);
   db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-  auth=getAuth(app);
-  $('#btnLogin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>App.aviso(explicar(e),true));
-  $('#btnLogout').onclick=()=>signOut(auth);
-  $('#btnUsuarios').onclick=abrirUsuarios;
-  $('#formUsuarios').addEventListener('submit',guardarUsuarios);
-
-  const t=setTimeout(()=>{ pintarSesion(); App.aviso('No hay respuesta del servicio de inicio de sesión. Revisa la conexión.', true, {texto:'Recargar', fn:()=>location.reload()}); },10000);
-  onAuthStateChanged(auth, async user=>{
-    clearTimeout(t); cancelarSuscripciones();
-    usuario=user; rol=null;
-    if(!user){ pintarSesion(); App.modoDemo(); App.aviso('Inicia sesión con Google para ver y guardar los datos reales. Mientras tanto ves datos de ejemplo.'); return; }
-    try{ rol=await resolverRol(user); }
-    catch(e){ rol=null; pintarSesion(); App.aviso('No se pudo verificar tu acceso: '+explicar(e), true, {texto:'Reintentar', fn:()=>location.reload()}); return; }
-    pintarSesion();
-    if(rol==='noautorizado'){ App.modoDemo(); App.aviso(`${user.email} no tiene acceso a este tablero. Pide al administrador que te agregue.`, true); return; }
-    App.aviso('Cargando datos…');
-    suscribirPeriodos();
-  });
+  document.body.classList.remove('booting');
+  App.aviso('Cargando datos…');
+  suscribirPeriodos();
 }
-iniciar().catch(e=>{ pintarSesion(); App.aviso('No se pudo iniciar Firebase: '+explicar(e), true); });
+iniciar().catch(e=>{ document.body.classList.remove('booting'); App.aviso('No se pudo conectar con Firebase: '+explicar(e)+' Ves datos de ejemplo.', true, {texto:'Reintentar', fn:()=>location.reload()}); });
 </script>
 </body>
 </html>
