@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ⚠️ Cambia este correo por el tuyo (el mismo de PROPIETARIO en index.html), en minúsculas.
+    function propietario() { return 'tu_correo@gmail.com'; }
+
+    function correo() { return request.auth.token.email.lower(); }
+    function sesion() { return request.auth != null && request.auth.token.email_verified == true; }
+    function cfgExiste() { return exists(/databases/$(database)/documents/config/usuarios); }
+    function cfg() { return get(/databases/$(database)/documents/config/usuarios).data; }
+
+    function esPropietario() { return sesion() && correo() == propietario(); }
+    function esAdmin()  { return esPropietario() || (sesion() && cfgExiste() && correo() in cfg().admins); }
+    function esEditor() { return esAdmin() || (sesion() && cfgExiste() && correo() in cfg().editores); }
+    function esLector() { return esEditor() || (sesion() && cfgExiste() && correo() in cfg().lectores); }
+
+    match /config/usuarios {
+      allow read: if esLector();
+      allow write: if esAdmin()
+        && request.resource.data.admins is list
+        && request.resource.data.editores is list
+        && request.resource.data.lectores is list;
+    }
+
+    match /meta/{mes} {
+      allow read: if esLector();
+      allow write: if esEditor() && mes.matches('^[0-9]{4}-[0-9]{2}$') && request.resource.data.filas is list;
+    }
+    match /ejecucion/{mes} {
+      allow read: if esLector();
+      allow write: if esEditor() && mes.matches('^[0-9]{4}-[0-9]{2}$') && request.resource.data.filas is list;
+    }
+    match /periodos/{mes} {
+      allow read: if esLector();
+      allow write: if esEditor() && mes.matches('^[0-9]{4}-[0-9]{2}$');
+    }
+
+    match /cargas/{id} {
+      allow read: if esAdmin();
+      allow create: if esEditor();
+    }
+    match /logs/{id} {
+      allow read: if esAdmin();
+      allow create: if sesion();
+    }
+  }
+}
