@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Seguimiento presupuesto de instalaciones</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -33,25 +36,25 @@ header.app{background:var(--surface-1);border-bottom:1px solid var(--border);pad
 header.app h1{margin:0;font-size:20px}
 header.app p{margin:2px 0 0;color:var(--text-secondary)}
 .loaders{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s}
 .btn:hover{border-color:var(--series-1)}
 .btn.primary{background:var(--series-1);border-color:var(--series-1);color:#fff}
 .btn input{display:none}
 nav.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 24px;background:var(--surface-1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
 nav.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
-nav.filters select,nav.filters input[type=date]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);min-width:150px}
-nav.filters .check{flex-direction:row;align-items:center;gap:6px;color:var(--text-primary);font-size:13px;padding-bottom:6px}
-.banner{margin:16px 24px 0;padding:10px 14px;border-radius:8px;background:var(--surface-2);border:1px dashed var(--border);color:var(--text-secondary)}
+nav.filters select,nav.filters input[type=date],nav.filters input[type=search]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);min-width:140px}
+nav.filters .check{flex-direction:row;align-items:center;gap:6px;color:var(--text-primary);font-size:13px;padding-bottom:6px;cursor:pointer}
+.banner{margin:16px 24px 0;padding:10px 14px;border-radius:8px;background:var(--surface-2);border:1px dashed var(--border);color:var(--text-secondary);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .banner.error{border-color:var(--critical);color:var(--critical-ink)}
 main{padding:16px 24px 40px;display:grid;gap:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
 .kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
 .kpi h3{margin:0;font-size:12px;font-weight:500;color:var(--text-secondary)}
-.kpi .v{font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .v{font-size:25px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
 .kpi .s{font-size:12px;color:var(--text-secondary);margin-top:2px}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
 section.card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px;min-width:0}
-section.card > header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+section.card > header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 section.card h2{margin:0;font-size:15px}
 section.card header p{margin:0;font-size:12px;color:var(--text-secondary)}
 figure{margin:0;position:relative;height:280px}
@@ -62,13 +65,14 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 caption{text-align:left;font-size:12px;color:var(--text-secondary);padding-bottom:6px}
 th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-thead th{position:sticky;top:0;background:var(--surface-1);font-size:12px;color:var(--text-secondary);font-weight:600;cursor:pointer}
+thead th{position:sticky;top:0;background:var(--surface-1);font-size:12px;color:var(--text-secondary);font-weight:600;cursor:pointer;user-select:none;z-index:2}
+thead th:hover{color:var(--text-primary)}
 tbody tr:hover{background:var(--surface-2)}
-tfoot td{font-weight:650;border-top:2px solid var(--border);position:sticky;bottom:0;background:var(--surface-1)}
+tfoot td{font-weight:650;border-top:2px solid var(--border);position:sticky;bottom:0;background:var(--surface-1);z-index:2}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .bar{position:relative;height:6px;background:var(--surface-2);border-radius:4px;min-width:70px;margin-top:3px}
-.bar span{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--series-1)}
+.bar span{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--series-1);transition:width .25s}
 .bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text-primary);left:100%}
 .up{color:var(--good-ink)} .down{color:var(--critical-ink)}
 .alerts{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:460px;overflow:auto}
@@ -77,25 +81,18 @@ tfoot td{font-weight:650;border-top:2px solid var(--border);position:sticky;bott
 .alerts strong{display:block}
 .alerts small{color:var(--text-secondary)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2)}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:transparent;color:var(--text-secondary);padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--series-1);color:#fff}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;color:inherit;font:inherit}
+.chip[aria-pressed=true]{border-color:var(--series-1);background:var(--series-1-soft);font-weight:600}
 .wk{font-size:12px;color:var(--text-secondary)}
 footer{padding:0 24px 24px;color:var(--text-secondary);font-size:12px}
 @media (max-width:520px){.kpis{grid-template-columns:1fr 1fr} .kpi .v{font-size:21px} .grid-2{grid-template-columns:1fr} header.app,nav.filters,main{padding-left:12px;padding-right:12px}}
 
 body.booting .solo-editor{visibility:hidden}
-body[data-rol=lector] .solo-editor, body[data-rol=noautorizado] .solo-editor{display:none}
-.sesion{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-secondary)}
-.banner .btn{margin-left:8px;padding:4px 10px}
-.banner[hidden]{display:none}
 dialog{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);color:var(--text-primary);max-width:min(640px,94vw);padding:20px}
 dialog::backdrop{background:rgb(0 0 0 / .45)}
 dialog h2{margin:0 0 10px;font-size:16px}
 dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:16px 0 0}
 dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top:10px}
-dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary)}
 .vacio{text-align:center;padding:60px 20px;color:var(--text-secondary)}
 </style>
 </head>
@@ -109,7 +106,9 @@ dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px
   <div class="loaders">
     <label class="btn primary solo-editor">📥 Meta diaria (.xlsx)<input type="file" id="fileMeta" accept=".xlsx,.xls,.csv"></label>
     <label class="btn primary solo-editor">📥 Ejecución diaria (.xlsx)<input type="file" id="fileEjec" accept=".xlsx,.xls,.csv"></label>
+    <button class="btn" id="btnExportar" type="button" title="Descargar resumen actual en Excel">📤 Exportar</button>
     <button class="btn solo-editor" id="btnPlantilla" type="button">Plantillas</button>
+    <button class="btn" id="btnLimpiarCache" type="button" title="Forzar actualización y borrar caché local">🔄 Actualizar app</button>
     <button class="btn" id="btnDemo" type="button" hidden>Datos de ejemplo</button>
   </div>
 </header>
@@ -126,11 +125,11 @@ dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px
       <option value="depop">Departamento + operación</option>
     </select>
   </label>
-  <label class="check"><input type="checkbox" id="fSabado" checked> Sábado es día ordinario</label>
+  <label>Buscar zona <input type="search" id="fBuscar" placeholder="Filtrar tabla..."></label>
+  <label class="check"><input type="checkbox" id="fSabado" checked> Sábado ordinario</label>
 </nav>
 
 <div id="banner" class="banner" role="status" hidden></div>
-
 <section id="vacio" class="vacio" hidden><p>No hay datos para mostrar.</p></section>
 
 <main id="contenido">
@@ -138,18 +137,21 @@ dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px
   <div class="grid-2">
     <section class="card">
       <header><h2>Ejecución diaria vs. meta diaria</h2><p id="lblDiario"></p></header>
-      <figure><canvas id="chDiario" aria-label="Barras de ejecución diaria y línea de meta diaria"></canvas></figure>
+      <figure><canvas id="chDiario"></canvas></figure>
       <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado</span><span><i style="background:var(--series-2)"></i>Meta diaria</span></div>
     </section>
     <section class="card">
       <header><h2>Acumulado del mes y proyección</h2><p id="lblAcum"></p></header>
-      <figure><canvas id="chAcum" aria-label="Líneas de ejecución acumulada, meta acumulada y proyección"></canvas></figure>
+      <figure><canvas id="chAcum"></canvas></figure>
       <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado acumulado</span><span><i style="background:var(--series-2)"></i>Meta acumulada</span><span><i style="background:repeating-linear-gradient(90deg,var(--series-1) 0 4px,transparent 4px 7px)"></i>Proyección a ritmo actual</span></div>
     </section>
   </div>
 
   <section class="card">
-    <header><h2>Cumplimiento por zona</h2><p>Meta y ejecutado a la fecha de corte</p></header>
+    <header>
+      <div><h2>Cumplimiento por zona</h2><p>Meta y ejecutado a la fecha de corte</p></div>
+      <div class="chips" id="estadoChips"></div>
+    </header>
     <div class="table-wrap"><table id="tCumpl"></table></div>
   </section>
 
@@ -181,23 +183,32 @@ dialog textarea{width:100%;min-height:70px;font:13px/1.4 var(--font);padding:8px
 </dialog>
 
 <footer>
-  Días ordinarios: lunes a sábado (configurable) sin festivos de Colombia (Ley 51 de 1983, calculados automáticamente).
+  Días ordinarios: lunes a sábado (configurable) sin festivos de Colombia (Ley 51 de 1983).
   Umbrales: ≥100 % cumple · 95–99,9 % en riesgo · 90–94,9 % alerta · &lt;90 % crítico. · <span id="version"></span>
 </footer>
 
 <script>
-/* =================== CONFIGURACIÓN =================== */
-const VERSION = 'v2.1 · 2026-12-04 · acceso abierto';
+/* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
+const VERSION = 'v2.4 · 2026-12-05 · corte ayer';
+
+try {
+  if (localStorage.getItem('app_version') !== VERSION) {
+    localStorage.setItem('app_version', VERSION);
+    sessionStorage.clear();
+    if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+  }
+} catch (e) {}
+
 const CONFIG = {
-  umbrales: { cumple: 1.00, riesgo: 0.95, alerta: 0.90 },  // sobre % cumplimiento a la fecha
-  caidaDiaAnterior: 0.20,      // alerta si cae ≥ 20 % vs. día ordinario anterior
-  rachaBajoMeta: 3,            // días ordinarios seguidos por debajo de la meta diaria
-  aceleracionRequerida: 1.15   // alerta si el ritmo requerido supera 115 % del promedio actual
+  umbrales: { cumple: 1.00, riesgo: 0.95, alerta: 0.90 },
+  caidaDiaAnterior: 0.20,
+  rachaBajoMeta: 3,
+  aceleracionRequerida: 1.15
 };
 
 /* =================== ESTADO =================== */
-// origen: 'demo' (ejemplo), 'local' (archivo sin guardar) o 'nube' (Firestore)
 let META = [], EJEC = [], origen = 'demo';
+let ultimoReporte = [];
 const charts = {};
 const $ = s => document.querySelector(s);
 const nf0 = new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
@@ -210,6 +221,8 @@ const pad = n => String(n).padStart(2,'0');
 const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const fromKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
 const addDays = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const ayerKey = () => key(addDays(new Date(), -1));
+
 function pascua(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1; return new Date(y,mes-1,dia); }
 const lunesSig = d => { const w=d.getDay(); return w===1?d:addDays(d,(8-w)%7); };
 const cacheFest = {};
@@ -233,14 +246,32 @@ function parseFecha(v){
   if(v instanceof Date) return key(v);
   const s=String(v).trim(); let m;
   if(m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/)) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
-  if(m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/)){ const y=m[3].length===2?'20'+m[3]:m[3]; return `${y}-${pad(m[2])}-${pad(m[1])}`; } // dd/mm/aaaa
+  if(m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/)){ const y=m[3].length===2?'20'+m[3]:m[3]; return `${y}-${pad(m[2])}-${pad(m[1])}`; }
   return null;
 }
 const nombreDia = k => fromKey(k).toLocaleDateString('es-CO',{weekday:'short',day:'2-digit',month:'short'});
 const nombreMes = m => { const s=fromKey(m+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}); return s[0].toUpperCase()+s.slice(1); };
 
-/* =================== LECTURA DE EXCEL =================== */
-const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+/* =================== LECTURA ROBUSTA DE EXCEL =================== */
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const normLabel = s => String(s).trim().replace(/\s+/g,' ');
+
+function parseNumero(v){
+  if(typeof v === 'number') return isFinite(v) ? v : NaN;
+  if(v == null || v === '') return NaN;
+  let s = String(v).trim().replace(/\s/g,'');
+  if(!s) return NaN;
+  const hasComma = s.includes(','), hasDot = s.includes('.');
+  if(hasComma && hasDot){
+    s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'');
+  } else if(hasComma){
+    s = /,\d{3}$/.test(s) ? s.replace(/,/g,'') : s.replace(',','.');
+  } else if(hasDot && /\.\d{3}$/.test(s)){
+    s = s.replace(/\./g,'');
+  }
+  return Number(s);
+}
+
 const SINONIMOS = {
   fecha:['fecha','dia','date','fechadia'],
   depto:['departamento','depto','dpto','zona','region','plaza'],
@@ -264,13 +295,18 @@ async function leerArchivo(file, campoValor){
   if(!rows.length) throw new Error(`"${file.name}" no tiene filas en la primera hoja.`);
   const map = mapearColumnas(Object.keys(rows[0]), campoValor);
   const falt = ['fecha','depto','op',campoValor].filter(c=>!map[c]);
-  if(falt.length) throw new Error(`En "${file.name}" no encontré las columnas: ${falt.join(', ')}. Encabezados leídos: ${Object.keys(rows[0]).join(' | ')}`);
+  if(falt.length) throw new Error(`En "${file.name}" no encontré las columnas: ${falt.join(', ')}. Encabezados: ${Object.keys(rows[0]).join(' | ')}`);
+  
   const out=new Map(); let descartadas=0;
   for(const r of rows){
-    const fecha=parseFecha(r[map.fecha]), val=Number(String(r[map[campoValor]]??'').replace(',','.'));
-    if(!fecha||r[map.depto]==null||r[map.op]==null||r[map[campoValor]]===null||r[map[campoValor]]===''||!isFinite(val)){descartadas++;continue;}
-    const fila={fecha, depto:String(r[map.depto]).trim(), op:String(r[map.op]).trim(), [campoValor]:val};
-    out.set(`${fila.fecha}|${fila.depto}|${fila.op}`, fila);   // si una combinación se repite, gana la última
+    const fecha=parseFecha(r[map.fecha]);
+    const val=parseNumero(r[map[campoValor]]);
+    if(!fecha || r[map.depto]==null || r[map.op]==null || !isFinite(val)){ descartadas++; continue; }
+    const depto = normLabel(r[map.depto]);
+    const op = normLabel(r[map.op]);
+    if(!depto || !op){ descartadas++; continue; }
+    const fila={fecha, depto, op, [campoValor]:val};
+    out.set(`${fecha}|${norm(depto)}|${norm(op)}`, fila);
   }
   return {rows:[...out.values()], descartadas, repetidas: rows.length-descartadas-out.size};
 }
@@ -283,8 +319,9 @@ function generarDemo(){
   const fac={'FTTH':1,'HFC':.55,'Empresarial':.18};
   const rend={'Atlántico':1.04,'Bolívar':.97,'Magdalena':.86,'Cesar':1.01,'Córdoba':.93,'Sucre':1.08,'La Guajira':.8};
   let seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
-  const meta=[], ejec=[], y=2026, m=10, corte=24;
-  for(let d=1; d<=30; d++){
+  const meta=[], ejec=[], hoy=new Date(), ayer=addDays(hoy,-1), y=ayer.getFullYear(), m=ayer.getMonth(), corte=ayer.getDate();
+  const ultDia=new Date(y,m+1,0).getDate();
+  for(let d=1; d<=ultDia; d++){
     const k=key(new Date(y,m,d)), wd=new Date(y,m,d).getDay();
     const fest=festivosCO(y).has(k)||wd===0, sab=wd===6;
     for(const de of deptos) for(const op of ops){
@@ -301,7 +338,7 @@ function generarDemo(){
   return {meta,ejec};
 }
 
-/* =================== FILTROS (sobreviven a recargar) =================== */
+/* =================== FILTROS =================== */
 const FILTROS = ['fMes','fDepto','fOp','fCorte','fGrupo','fSabado'];
 function guardarFiltros(){
   try{ const o={}; FILTROS.forEach(id=>{const el=$('#'+id); o[id]=el.type==='checkbox'?el.checked:el.value;}); sessionStorage.setItem('filtros',JSON.stringify(o)); }catch(e){}
@@ -313,21 +350,25 @@ function setSelect(sel, opciones, todos, preferido){
   if(preferido!=null && vals.includes(preferido)) sel.value=preferido;
 }
 function filtros(){
-  return {depto:$('#fDepto').value, op:$('#fOp').value, corte:$('#fCorte').value, grupo:$('#fGrupo').value};
+  return {depto:$('#fDepto').value, op:$('#fOp').value, corte:$('#fCorte').value, grupo:$('#fGrupo').value, buscar:norm($('#fBuscar').value)};
 }
 const pasa = (r,f) => (f.depto==='*'||r.depto===f.depto) && (f.op==='*'||r.op===f.op);
 const grupoDe = (r,g) => g==='depto'?r.depto : g==='op'?r.op : `${r.depto} · ${r.op}`;
 const mesDe = k => k.slice(0,7);
 
-/* Meses disponibles. En modo nube los entrega Firestore; en local/demo salen de los datos */
-let MESES_NUBE = null, forzarUltimoCorte = false;
+let MESES_NUBE = null, forzarUltimoCorte = false, filtroEstado = '*', inicializado = false;
 function mesesDisponibles(){
   if(MESES_NUBE) return MESES_NUBE;
   return [...new Set([...META,...EJEC].map(r=>mesDe(r.fecha)))].sort().reverse();
 }
 function poblarFiltros(){
-  const sel=$('#fMes'), actual=sel.value||filtroGuardado('fMes');
+  const sel=$('#fMes');
   const meses=mesesDisponibles();
+  const mesAyer = mesDe(ayerKey());
+  const actual = !inicializado
+    ? (meses.includes(mesAyer) ? mesAyer : meses[0])
+    : (sel.value || filtroGuardado('fMes'));
+
   setSelect(sel, meses.map(m=>({v:m,t:nombreMes(m)})), null, actual);
   const mes=sel.value;
   const delMes=r=>mesDe(r.fecha)===mes;
@@ -335,51 +376,90 @@ function poblarFiltros(){
   setSelect($('#fDepto'), [...new Set(filas.map(r=>r.depto))].sort((a,b)=>a.localeCompare(b,'es')), 'Todos', $('#fDepto').value||filtroGuardado('fDepto'));
   setSelect($('#fOp'), [...new Set(filas.map(r=>r.op))].sort((a,b)=>a.localeCompare(b,'es')), 'Todas', $('#fOp').value||filtroGuardado('fOp'));
   ajustarCorte();
+  inicializado = true;
 }
 function ajustarCorte(){
   const mes=$('#fMes').value, inp=$('#fCorte'); if(!mes) return;
   const ult=new Date(+mes.slice(0,4), +mes.slice(5,7), 0);
   inp.min=mes+'-01'; inp.max=key(ult);
-  const fechasE=EJEC.filter(r=>mesDe(r.fecha)===mes).map(r=>r.fecha).sort();
-  const preferida=forzarUltimoCorte? null : (inp.value||filtroGuardado('fCorte')); forzarUltimoCorte=false;
-  if(preferida && mesDe(preferida)===mes && preferida<=inp.max) { inp.value=preferida; return; }
-  inp.value = fechasE.at(-1) || inp.min;
+
+  const ayer = ayerKey();
+  if(!inicializado || forzarUltimoCorte){
+    forzarUltimoCorte = false;
+    if(mesDe(ayer) === mes){
+      inp.value = ayer <= inp.max ? ayer : inp.max;
+      return;
+    }
+    const fechasE = EJEC.filter(r=>mesDe(r.fecha)===mes).map(r=>r.fecha).sort();
+    inp.value = fechasE.at(-1) || inp.max;
+    return;
+  }
+
+  const preferida = inp.value || filtroGuardado('fCorte');
+  if(preferida && mesDe(preferida)===mes && preferida<=inp.max) {
+    inp.value = preferida;
+    return;
+  }
+  inp.value = mesDe(ayer) === mes ? ayer : inp.max;
 }
 
-/* =================== AGREGACIONES =================== */
+/* =================== AGREGACIONES O(N) =================== */
 function diasDelMes(corte){
   const d=fromKey(corte), y=d.getFullYear(), m=d.getMonth(), n=new Date(y,m+1,0).getDate();
   return Array.from({length:n},(_,i)=>key(new Date(y,m,i+1)));
 }
-function calcular(metaRows, ejecRows, corte){
-  const dias = diasDelMes(corte);
+
+function agruparDatos(metaRows, ejecRows, keyFn){
+  const map = new Map();
+  const getBucket = k => {
+    let b = map.get(k);
+    if(!b){ b = {meta:[], ejec:[]}; map.set(k, b); }
+    return b;
+  };
+  for(const r of metaRows) getBucket(keyFn(r)).meta.push(r);
+  for(const r of ejecRows) getBucket(keyFn(r)).ejec.push(r);
+  return map;
+}
+
+function calcular(metaRows, ejecRows, corte, diasCache){
+  const dias = diasCache || diasDelMes(corte);
   const mD={}, eD={}, eTiene={};
-  metaRows.forEach(r=>mD[r.fecha]=(mD[r.fecha]||0)+r.meta);
-  ejecRows.forEach(r=>{eD[r.fecha]=(eD[r.fecha]||0)+r.ejec; eTiene[r.fecha]=true;});
-  const metaMes = dias.reduce((s,k)=>s+(mD[k]||0),0);
-  const hasta = dias.filter(k=>k<=corte);
-  const metaFecha = hasta.reduce((s,k)=>s+(mD[k]||0),0);
-  const ejecFecha = hasta.reduce((s,k)=>s+(eD[k]||0),0);
-  const ordHasta = hasta.filter(esOrdinario);
-  const ordRest = dias.filter(k=>k>corte && esOrdinario(k));
-  const ejecOrd = ordHasta.reduce((s,k)=>s+(eD[k]||0),0);
+  for(const r of metaRows) mD[r.fecha]=(mD[r.fecha]||0)+r.meta;
+  for(const r of ejecRows){ eD[r.fecha]=(eD[r.fecha]||0)+r.ejec; eTiene[r.fecha]=true; }
+  
+  let metaMes=0, metaFecha=0, ejecFecha=0, ejecOrd=0;
+  const ordHasta=[], ordRest=[];
+  for(const k of dias){
+    const m = mD[k]||0, e = eD[k]||0, ord = esOrdinario(k);
+    metaMes += m;
+    if(k <= corte){
+      metaFecha += m;
+      ejecFecha += e;
+      if(ord){ ordHasta.push(k); ejecOrd += e; }
+    } else if(ord){
+      ordRest.push(k);
+    }
+  }
   const promOrd = ordHasta.length ? ejecOrd/ordHasta.length : 0;
   const pendiente = Math.max(0, metaMes-ejecFecha);
   const ritmoReq = ordRest.length ? pendiente/ordRest.length : null;
   const proyeccion = ejecFecha + promOrd*ordRest.length;
+  const cumpl = metaFecha ? ejecFecha/metaFecha : null;
   return {dias,mD,eD,eTiene,metaMes,metaFecha,ejecFecha,ordHasta,ordRest,promOrd,ritmoReq,proyeccion,
-          cumpl: metaFecha? ejecFecha/metaFecha : null, avance: metaMes? ejecFecha/metaMes : null,
-          cumplProy: metaMes? proyeccion/metaMes : null};
+          cumpl, avance: metaMes? ejecFecha/metaMes : null,
+          cumplProy: metaMes? proyeccion/metaMes : null,
+          st: estado(cumpl)};
 }
+
 function estado(c){
   const u=CONFIG.umbrales;
-  if(c==null) return {t:'Sin meta',c:'var(--border)',i:'○'};
-  if(c>=u.cumple) return {t:'Cumple',c:'var(--good)',i:'✔'};
-  if(c>=u.riesgo) return {t:'En riesgo',c:'var(--warning)',i:'▲'};
-  if(c>=u.alerta) return {t:'Alerta',c:'var(--serious)',i:'◆'};
-  return {t:'Crítico',c:'var(--critical)',i:'✖'};
+  if(c==null) return {k:'sin', t:'Sin meta',c:'var(--border)',i:'○'};
+  if(c>=u.cumple) return {k:'cumple', t:'Cumple',c:'var(--good)',i:'✔'};
+  if(c>=u.riesgo) return {k:'riesgo', t:'En riesgo',c:'var(--warning)',i:'▲'};
+  if(c>=u.alerta) return {k:'alerta', t:'Alerta',c:'var(--serious)',i:'◆'};
+  return {k:'critico', t:'Crítico',c:'var(--critical)',i:'✖'};
 }
-const badge = c => { const e=estado(c); return `<span class="status"><span class="dot" style="background:${e.c}"></span>${e.t}</span>`; };
+const badge = e => `<span class="status"><span class="dot" style="background:${e.c}"></span>${e.t}</span>`;
 
 /* =================== RENDER =================== */
 function safe(nombre, fn){ try{ fn(); }catch(e){ console.error(nombre,e); reportarError(`Error al dibujar "${nombre}": ${e.message}`); } }
@@ -390,34 +470,49 @@ function render(){
   $('#contenido').hidden = vacio || !f.corte;
   $('#vacio').hidden = !vacio;
   if(vacio || !f.corte) return;
+
   const mes=mesDe(f.corte);
+  const dias = diasDelMes(f.corte);
   const M=META.filter(r=>mesDe(r.fecha)===mes && pasa(r,f));
   const E=EJEC.filter(r=>mesDe(r.fecha)===mes && pasa(r,f));
-  const T=calcular(M,E,f.corte);
+  const T=calcular(M,E,f.corte,dias);
+
   $('#subtitulo').textContent=`${nombreMes(mes)} · corte ${nombreDia(f.corte)}`;
   if(!M.length) aviso(`No hay meta cargada para ${nombreMes(mes)}. Los cumplimientos saldrán en "Sin meta".`, true);
 
   safe('indicadores',()=>renderKPIs(T));
   safe('gráficas',()=>renderCharts(T,f.corte));
-  const grupos=[...new Set([...M,...E].map(r=>grupoDe(r,f.grupo)))].sort((a,b)=>a.localeCompare(b,'es'));
-  const G=grupos.map(g=>({g, R:calcular(M.filter(r=>grupoDe(r,f.grupo)===g), E.filter(r=>grupoDe(r,f.grupo)===g), f.corte)}));
-  safe('cumplimiento',()=>renderCumplimiento(G,T));
-  safe('semanas',()=>renderSemanas(G,T,f.corte));
-  safe('variación',()=>renderVariacion(G,T,f.corte));
-  const fin=[...new Set([...M,...E].map(r=>grupoDe(r,'depop')))];
-  const GF=fin.map(g=>({g, R:calcular(M.filter(r=>grupoDe(r,'depop')===g), E.filter(r=>grupoDe(r,'depop')===g), f.corte)}));
+
+  const buckets = agruparDatos(M, E, r => grupoDe(r, f.grupo));
+  const G = [...buckets.entries()]
+    .sort((a,b)=>a[0].localeCompare(b[0],'es'))
+    .map(([g, b]) => ({g, R: calcular(b.meta, b.ejec, f.corte, dias)}));
+
+  const GFiltrado = G.filter(({g, R}) => {
+    if(f.buscar && !norm(g).includes(f.buscar)) return false;
+    if(filtroEstado !== '*' && R.st.k !== filtroEstado) return false;
+    return true;
+  });
+
+  ultimoReporte = G;
+  safe('cumplimiento',()=>renderCumplimiento(G, GFiltrado, T));
+  safe('semanas',()=>renderSemanas(GFiltrado, T, f.corte));
+  safe('variación',()=>renderVariacion(GFiltrado, T, f.corte));
+
+  const bucketsFin = agruparDatos(M, E, r => grupoDe(r, 'depop'));
+  const GF = [...bucketsFin.entries()].map(([g, b]) => ({g, R: calcular(b.meta, b.ejec, f.corte, dias)}));
   safe('alertas',()=>renderAlertas(GF, f.corte, E.some(r=>r.fecha===f.corte)));
   guardarFiltros();
 }
+
 let renderPendiente=false;
 function pedirRender(){ if(renderPendiente) return; renderPendiente=true; requestAnimationFrame(()=>{renderPendiente=false; render();}); }
 
 function renderKPIs(T){
-  const e=estado(T.cumpl);
   const k=[
     ['Meta del mes', nf0.format(T.metaMes), `${T.ordHasta.length+T.ordRest.length} días ordinarios`],
     ['Ejecutado a la fecha', nf0.format(T.ejecFecha), `Meta a la fecha: ${nf0.format(T.metaFecha)}`],
-    ['Cumplimiento a la fecha', pct(T.cumpl), `<span class="status"><span class="dot" style="background:${e.c}"></span>${e.t}</span>`],
+    ['Cumplimiento a la fecha', pct(T.cumpl), badge(T.st)],
     ['Avance sobre meta del mes', pct(T.avance), `Faltan ${nf0.format(Math.max(0,T.metaMes-T.ejecFecha))}`],
     ['Promedio por día ordinario', nf1.format(T.promOrd), `${T.ordHasta.length} días ordinarios transcurridos`],
     ['Ritmo requerido / día', T.ritmoReq==null?'—':nf1.format(T.ritmoReq), T.ritmoReq==null?'Mes cerrado':`${T.ordRest.length} días ordinarios restantes`],
@@ -431,39 +526,85 @@ function renderCharts(T,corte){
   const c1=css('--series-1'), c2=css('--series-2'), tx=css('--text-secondary'), gr=css('--border');
   const labels=T.dias.map(k=>String(fromKey(k).getDate()));
   const hasta=T.dias.map(k=>k<=corte);
-  Chart.defaults.color=tx; Chart.defaults.font.family=css('--font');
-  Chart.defaults.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:380};
+  const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:300};
   const tooltipTitle = items => nombreDia(T.dias[items[0].dataIndex]) + (esOrdinario(T.dias[items[0].dataIndex])?'':' · no ordinario');
-  const base = {responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-    plugins:{legend:{display:false},tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}},
-    scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:gr},border:{display:false}}}};
-  const daily={labels,datasets:[
-    {type:'bar',label:'Ejecutado',data:T.dias.map((k,i)=>hasta[i]?(T.eD[k]||0):null),
-     backgroundColor:T.dias.map(k=>esOrdinario(k)?c1:css('--series-1-soft')),borderRadius:4,maxBarThickness:18,order:2},
-    {type:'line',label:'Meta diaria',data:T.dias.map(k=>T.mD[k]||0),borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,stepped:'middle',order:1}
-  ]};
+
+  const dataDaily = [
+    T.dias.map((k,i)=>hasta[i]?(T.eD[k]||0):null),
+    T.dias.map(k=>T.mD[k]||0)
+  ];
+  const bgDaily = T.dias.map(k=>esOrdinario(k)?c1:css('--series-1-soft'));
+
   let a=0, b=0; const acE=[], acM=[], proy=[];
   T.dias.forEach((k,i)=>{ b+=T.mD[k]||0; acM.push(b); if(hasta[i]){a+=T.eD[k]||0; acE.push(a); proy.push(k===corte?a:null);} else {acE.push(null);} });
   let p=a; T.dias.forEach((k,i)=>{ if(!hasta[i]){ if(esOrdinario(k)) p+=T.promOrd; proy[i]=Math.round(p);} });
-  const acum={labels,datasets:[
-    {label:'Ejecutado acumulado',data:acE,borderColor:c1,backgroundColor:c1,borderWidth:2,pointRadius:0,pointHoverRadius:4},
-    {label:'Meta acumulada',data:acM,borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,pointHoverRadius:4},
-    {label:'Proyección',data:proy,borderColor:c1,borderDash:[5,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,spanGaps:true}
-  ]};
-  for(const [id,cfg] of [['chDiario',{data:daily}],['chAcum',{type:'line',data:acum}]]){
-    if(charts[id]) charts[id].destroy();
-    charts[id]=new Chart(document.getElementById(id),{type:cfg.type||'bar',data:cfg.data,options:base});
+
+  const baseOpts = {responsive:true,maintainAspectRatio:false,animation:anim,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}},
+    scales:{x:{grid:{display:false},ticks:{color:tx}},y:{beginAtZero:true,grid:{color:gr},border:{display:false},ticks:{color:tx}}}};
+
+  if(charts.chDiario && charts.chDiario.canvas.offsetParent){
+    const ch = charts.chDiario;
+    ch.data.labels = labels;
+    ch.data.datasets[0].data = dataDaily[0];
+    ch.data.datasets[0].backgroundColor = bgDaily;
+    ch.data.datasets[1].data = dataDaily[1];
+    ch.options = baseOpts;
+    ch.update();
+  } else {
+    charts.chDiario?.destroy();
+    charts.chDiario = new Chart($('#chDiario'), {
+      type:'bar',
+      data:{labels, datasets:[
+        {type:'bar',label:'Ejecutado',data:dataDaily[0],backgroundColor:bgDaily,borderRadius:4,maxBarThickness:18,order:2},
+        {type:'line',label:'Meta diaria',data:dataDaily[1],borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,stepped:'middle',order:1}
+      ]},
+      options:baseOpts
+    });
   }
+
+  if(charts.chAcum && charts.chAcum.canvas.offsetParent){
+    const ch = charts.chAcum;
+    ch.data.labels = labels;
+    ch.data.datasets[0].data = acE;
+    ch.data.datasets[1].data = acM;
+    ch.data.datasets[2].data = proy;
+    ch.options = baseOpts;
+    ch.update();
+  } else {
+    charts.chAcum?.destroy();
+    charts.chAcum = new Chart($('#chAcum'), {
+      type:'line',
+      data:{labels, datasets:[
+        {label:'Ejecutado acumulado',data:acE,borderColor:c1,backgroundColor:c1,borderWidth:2,pointRadius:0,pointHoverRadius:4},
+        {label:'Meta acumulada',data:acM,borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,pointHoverRadius:4},
+        {label:'Proyección',data:proy,borderColor:c1,borderDash:[5,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,spanGaps:true}
+      ]},
+      options:baseOpts
+    });
+  }
+
   $('#lblDiario').textContent='Barras claras = domingo/festivo';
   $('#lblAcum').textContent=`Proyección: ${nf0.format(T.proyeccion)} (${pct(T.cumplProy)})`;
-  // vigilante: si una gráfica quedó en 0×0 (pestaña oculta, lienzo liberado), se vuelve a dibujar
-  setTimeout(()=>{ if(document.hidden) return; for(const id in charts){ const c=charts[id]; if(c.canvas.offsetParent && (!c.width||!c.height||!c.chartArea)){ console.warn('Gráfica rota, recreando',id); pedirRender(); return; } } },500);
 }
 
 let orden={col:'cumpl',dir:1};
-function renderCumplimiento(G,T){
+function renderCumplimiento(GTodos, GFiltrado, T){
+  const estados = [
+    {k:'*', t:`Todos (${GTodos.length})`, c:'var(--text-secondary)'},
+    {k:'critico', t:'Crítico', c:'var(--critical)'},
+    {k:'alerta', t:'Alerta', c:'var(--serious)'},
+    {k:'riesgo', t:'En riesgo', c:'var(--warning)'},
+    {k:'cumple', t:'Cumple', c:'var(--good)'}
+  ];
+  $('#estadoChips').innerHTML = estados.map(e => {
+    const n = e.k==='*' ? '' : ` (${GTodos.filter(x=>x.R.st.k===e.k).length})`;
+    return `<button type="button" class="chip" data-est="${e.k}" aria-pressed="${filtroEstado===e.k}"><span class="dot" style="background:${e.c};width:8px;height:8px"></span> ${e.t}${n}</button>`;
+  }).join('');
+  $('#estadoChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{ filtroEstado=b.dataset.est; render(); });
+
   const cols=[['g','Zona'],['metaMes','Meta mes'],['metaFecha','Meta a la fecha'],['ejecFecha','Ejecutado'],['cumpl','% Cumpl.'],['avance','% Avance mes'],['promOrd','Prom. día ord.'],['ritmoReq','Ritmo req.'],['cumplProy','Proy. cierre'],['estado','Estado']];
-  const sorted=[...G].sort((x,y)=>{
+  const sorted=[...GFiltrado].sort((x,y)=>{
     const c=orden.col==='estado'?'cumpl':orden.col;
     const vx=c==='g'?x.g:x.R[c], vy=c==='g'?y.g:y.R[c];
     if(c==='g') return vx.localeCompare(vy,'es')*orden.dir;
@@ -473,10 +614,11 @@ function renderCumplimiento(G,T){
     <td>${pct(R.cumpl)}<div class="bar" title="Marca = 100 %"><span style="width:${Math.min(100,(R.cumpl||0)*100/1.2)}%"></span><b style="left:${100/1.2}%"></b></div></td>
     <td>${pct(R.avance)}</td><td>${nf1.format(R.promOrd)}</td>
     <td>${R.ritmoReq==null?'—':nf1.format(R.ritmoReq)}${R.ritmoReq!=null&&R.promOrd&&R.ritmoReq>R.promOrd*CONFIG.aceleracionRequerida?' <span class="down" title="Debe acelerar">▲</span>':''}</td>
-    <td>${pct(R.cumplProy)}</td><td>${badge(R.cumpl)}</td></tr>`;
+    <td>${pct(R.cumplProy)}</td><td>${badge(R.st)}</td></tr>`;
   $('#tCumpl').innerHTML=`<caption>Clic en un encabezado para ordenar. La barra llega a la marca negra al 100 %.</caption>
     <thead><tr>${cols.map(([c,t])=>`<th data-col="${c}" scope="col">${t}${orden.col===c?(orden.dir>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead>
-    <tbody>${sorted.map(({g,R})=>fila(g,R)).join('')}</tbody><tfoot>${fila('Total',T).replace(/^<tr>|<\/tr>$/g,'')}</tfoot>`;
+    <tbody>${sorted.length ? sorted.map(({g,R})=>fila(g,R)).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--text-secondary)">Ninguna zona coincide con el filtro actual</td></tr>'}</tbody>
+    <tfoot>${fila('Total General',T).replace(/^<tr>|<\/tr>$/g,'')}</tfoot>`;
   $('#tCumpl').querySelectorAll('th').forEach(th=>th.onclick=()=>{const c=th.dataset.col; orden={col:c,dir:orden.col===c?-orden.dir:1}; render();});
 }
 
@@ -513,7 +655,7 @@ function renderVariacion(G,T,corte){
     const hoy=R.eD[corte]||0, ant=prev?(R.eD[prev]||0):null, mh=R.mD[corte]||0;
     const d=ant==null?null:hoy-ant, dp=ant? d/ant : null;
     const cls=d==null||d===0?'':(d>0?'up':'down'), ar=d==null||d===0?'':(d>0?'▲':'▼');
-    return `<td>${esc(n)}</td><td>${ant==null?'—':nf0.format(ant)}</td><td>${nf0.format(hoy)}</td><td class="${cls}">${d==null?'—':ar+' '+nf0.format(d)}</td><td class="${cls}">${pct(dp)}</td><td>${nf0.format(mh)}</td><td>${badge(mh?hoy/mh:null)}</td>`;
+    return `<td>${esc(n)}</td><td>${ant==null?'—':nf0.format(ant)}</td><td>${nf0.format(hoy)}</td><td class="${cls}">${d==null?'—':ar+' '+nf0.format(d)}</td><td class="${cls}">${pct(dp)}</td><td>${nf0.format(mh)}</td><td>${badge(estado(mh?hoy/mh:null))}</td>`;
   };
   $('#tVar').innerHTML=`<thead><tr><th scope="col">Zona</th><th scope="col">Día ant.</th><th scope="col">Día corte</th><th scope="col">Δ</th><th scope="col">Δ %</th><th scope="col">Meta día</th><th scope="col">Estado día</th></tr></thead>
     <tbody>${G.map(({g,R})=>`<tr>${fila(g,R)}</tr>`).join('')}</tbody><tfoot><tr>${fila('Total',T)}</tr></tfoot>`;
@@ -537,16 +679,69 @@ function renderAlertas(GF, corte, hayReporteCorte){
   }
   const rank={critico:0,serio:1,aviso:2}; A.sort((x,y)=>rank[x.s]-rank[y.s]||x.g.localeCompare(y.g,'es'));
   const cnt=k=>A.filter(a=>a.s===k).length;
-  $('#alertChips').innerHTML=Object.entries(S).map(([k,v])=>`<span class="chip"><span class="dot" style="background:${v.c};width:8px;height:8px"></span> ${v.t}: ${cnt(k)}</span>`).join('');
+  $('#alertChips').innerHTML=Object.entries(S).map(([k,v])=>`<span class="chip" style="cursor:default"><span class="dot" style="background:${v.c};width:8px;height:8px"></span> ${v.t}: ${cnt(k)}</span>`).join('');
   $('#alertas').innerHTML = A.length ? A.map(a=>`<li style="--c:${S[a.s].c}"><span class="ico" aria-hidden="true" style="color:${S[a.s].c}">${S[a.s].i}</span><div><strong>${esc(a.g)} — ${a.m}</strong><small>${S[a.s].t} · ${a.d}</small></div></li>`).join('')
     : '<li style="--c:var(--good)"><span class="ico" style="color:var(--good)">✔</span><div><strong>Sin alertas</strong><small>Todas las zonas dentro de los umbrales</small></div></li>';
 }
 
+/* =================== EXPORTAR REPORTE =================== */
+function exportarExcel(){
+  if(!ultimoReporte.length){ aviso('No hay datos cargados para exportar.', true); return; }
+  const corte = $('#fCorte').value;
+  const rows = ultimoReporte.map(({g, R}) => ({
+    'Zona / Agrupación': g,
+    'Meta Mes': R.metaMes,
+    'Meta a la Fecha': R.metaFecha,
+    'Ejecutado a la Fecha': R.ejecFecha,
+    '% Cumplimiento': R.cumpl != null ? Number((R.cumpl*100).toFixed(1)) : 0,
+    '% Avance Mes': R.avance != null ? Number((R.avance*100).toFixed(1)) : 0,
+    'Promedio Día Ordinario': Number(R.promOrd.toFixed(1)),
+    'Ritmo Requerido': R.ritmoReq != null ? Number(R.ritmoReq.toFixed(1)) : 0,
+    '% Proyección Cierre': R.cumplProy != null ? Number((R.cumplProy*100).toFixed(1)) : 0,
+    'Estado': R.st.t
+  }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Cumplimiento');
+  XLSX.writeFile(wb, `Seguimiento_Instalaciones_${corte}.xlsx`);
+}
+
+/* =================== LIMPIAR CACHÉ MANUAL =================== */
+$('#btnLimpiarCache').addEventListener('click', async () => {
+  const btn = $('#btnLimpiarCache');
+  btn.disabled = true;
+  btn.textContent = 'Limpiando...';
+  try {
+    const usuario = localStorage.getItem('cargadoPor');
+    sessionStorage.clear();
+    localStorage.clear();
+    if (usuario) localStorage.setItem('cargadoPor', usuario);
+
+    if (window.indexedDB && indexedDB.databases) {
+      const dbs = await indexedDB.databases();
+      for (const dbInfo of dbs) {
+        if (dbInfo.name) indexedDB.deleteDatabase(dbInfo.name);
+      }
+    }
+
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+
+    const url = new URL(location.href);
+    url.searchParams.set('v', Date.now());
+    location.replace(url.toString());
+  } catch (e) {
+    location.reload();
+  }
+});
+
 /* =================== AVISOS Y ERRORES =================== */
 function aviso(txt,error=false,accion=null){
   const b=$('#banner'); b.className='banner'+(error?' error':''); b.hidden=!txt;
-  b.textContent=txt||'';
-  if(accion){ const btn=document.createElement('button'); btn.className='btn'; btn.type='button'; btn.textContent=accion.texto; btn.onclick=accion.fn; b.append(' ',btn); }
+  b.innerHTML='';
+  const span=document.createElement('span'); span.textContent=txt||''; b.append(span);
+  if(accion){ const btn=document.createElement('button'); btn.className='btn'; btn.type='button'; btn.textContent=accion.texto; btn.onclick=accion.fn; b.append(btn); }
 }
 function reportarError(msg){
   aviso(msg,true);
@@ -564,7 +759,7 @@ function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas}){
     <table><thead><tr><th>Mes</th><th>Fechas</th><th>Nuevas</th><th>Actualizadas</th><th>Sin cambio</th></tr></thead>
     <tbody>${resumen.map(r=>`<tr><td>${nombreMes(r.mes)}</td><td>${r.desde.slice(8)}–${r.hasta.slice(8)}</td><td>${nf0.format(r.nuevas)}</td><td>${nf0.format(r.actualizadas)}</td><td>${nf0.format(r.iguales)}</td></tr>`).join('')}</tbody></table>
     <p class="wk">Las combinaciones fecha + departamento + operación que ya existen se reemplazan; las que no vienen en el archivo se conservan.
-    ${descartadas?`<br>${descartadas} filas descartadas por datos vacíos.`:''}${repetidas?`<br>${repetidas} filas repetidas en el archivo (se tomó la última).`:''}</p>`;
+    ${descartadas?`<br>${descartadas} filas descartadas por datos vacíos o inválidos.`:''}${repetidas?`<br>${repetidas} filas repetidas en el archivo (se tomó la última).`:''}</p>`;
   $('#dlgCargaOk').disabled = tot===0;
   try{ $('#cargadoPor').value=localStorage.getItem('cargadoPor')||''; }catch(e){}
   dlg.showModal();
@@ -588,38 +783,39 @@ async function onFile(ev, tipo){
       if(r.ok && r.meses.length && r.meses[0]!==$('#fMes').value){ $('#fMes').value=r.meses[0]; cambiarMes(); }
       return;
     }
-    // Sin sesión de editor: se ve en pantalla pero no se guarda
     if(origen!=='local'){ META=[]; EJEC=[]; origen='local'; }
-    const k=r=>`${r.fecha}|${r.depto}|${r.op}`;
+    const k=r=>`${r.fecha}|${norm(r.depto)}|${norm(r.op)}`;
     const dest = tipo==='meta' ? META : EJEC;
     const idx=new Map(dest.map((r,i)=>[k(r),i]));
     rows.forEach(r=>{ const i=idx.get(k(r)); if(i==null) dest.push(r); else dest[i]=r; });
     const mesArchivo=rows.map(r=>mesDe(r.fecha)).sort().at(-1);
     poblarFiltros(); if(mesArchivo){ $('#fMes').value=mesArchivo; ajustarCorte(); } render();
     const falta = !META.length?' Falta cargar la meta diaria.': !EJEC.length?' Falta cargar la ejecución diaria.':'';
-    aviso(`"${file.name}": ${nf0.format(rows.length)} filas en pantalla (NO guardadas: no hay conexión con la base de datos).${descartadas?` ${descartadas} descartadas.`:''}${falta}`);
+    aviso(`"${file.name}": ${nf0.format(rows.length)} filas en pantalla (NO guardadas: sin conexión).${descartadas?` ${descartadas} descartadas.`:''}${falta}`);
   }catch(e){ aviso(e.message,true); }
 }
 
 /* =================== API PARA LA CAPA FIREBASE =================== */
 function cambiarMes(){
-  $('#fCorte').value=''; forzarUltimoCorte=true;
+  $('#fCorte').value=''; forzarUltimoCorte=true; filtroEstado='*';
   if(origen==='nube' && window.Store) { Store.suscribirMes($('#fMes').value); return; }
   poblarFiltros(); render();
 }
 window.App = {
   setMeses(meses){ MESES_NUBE=meses; },
   setDatos(meta, ejec){
+    const veniaDeDemo = origen === 'demo';
     const maxAntes=EJEC.map(r=>r.fecha).sort().at(-1)||'';
-    META=meta; EJEC=ejec; const llegoNueva=origen==='nube' && (EJEC.map(r=>r.fecha).sort().at(-1)||'')>maxAntes;
+    META=meta; EJEC=ejec; 
+    const llegoNueva=origen==='nube' && (EJEC.map(r=>r.fecha).sort().at(-1)||'')>maxAntes;
     origen='nube';
-    if(llegoNueva){ $('#fCorte').value=''; forzarUltimoCorte=true; }   // entró un día nuevo: el corte salta al último día con ejecución
+    if(veniaDeDemo || llegoNueva){ $('#fCorte').value=''; forzarUltimoCorte=true; }
     poblarFiltros(); pedirRender();
   },
   modoDemo(){
     MESES_NUBE=null;
     const d=generarDemo(); META=d.meta; EJEC=d.ejec; origen='demo';
-    $('#fMes').value=''; $('#fCorte').value='';
+    $('#fMes').value=''; $('#fCorte').value=''; filtroEstado='*'; inicializado=false;
     poblarFiltros(); render();
   },
   modoNubeVacio(){ MESES_NUBE=[]; META=[]; EJEC=[]; origen='nube'; poblarFiltros(); render(); },
@@ -630,7 +826,8 @@ window.App = {
 /* =================== EVENTOS =================== */
 $('#fileMeta').addEventListener('change',e=>onFile(e,'meta'));
 $('#fileEjec').addEventListener('change',e=>onFile(e,'ejec'));
-$('#btnDemo').addEventListener('click',()=>{ App.modoDemo(); aviso('Datos de ejemplo en pantalla (noviembre 2026). No se guardan.'); });
+$('#btnExportar').addEventListener('click', exportarExcel);
+$('#btnDemo').addEventListener('click',()=>{ App.modoDemo(); aviso('Datos de ejemplo en pantalla. No se guardan.'); });
 $('#btnPlantilla').addEventListener('click',()=>{
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Fecha:'2026-12-01',Departamento:'Atlántico','Operación':'FTTH',Meta:60}]),'Meta');
@@ -641,13 +838,12 @@ $('#btnPlantilla').addEventListener('click',()=>{
 });
 $('#fMes').addEventListener('change',cambiarMes);
 ['#fDepto','#fOp','#fCorte','#fGrupo','#fSabado'].forEach(s=>$(s).addEventListener('change',render));
+$('#fBuscar').addEventListener('input', pedirRender);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
-// Android libera los lienzos al salir de la app: al volver se redibuja
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pedirRender(); });
 window.addEventListener('pageshow',e=>{ if(e.persisted) pedirRender(); });
 $('#version').textContent=VERSION;
 
-// Arranque: se pinta de inmediato (demo) mientras Firebase conecta
 App.modoDemo();
 aviso('Conectando con la base de datos… mientras tanto ves datos de ejemplo.');
 </script>
@@ -655,9 +851,6 @@ aviso('Conectando con la base de datos… mientras tanto ves datos de ejemplo.')
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocFromServer, setDoc, addDoc, onSnapshot, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-/* Acceso abierto: no hay inicio de sesión. Quien tenga el enlace ve y carga datos.
-   Las reglas de Firestore solo controlan la forma de los datos (no se borra, no se vacía un mes). */
-// Respaldo si la página no se sirve desde Firebase Hosting (allí se lee /__/firebase/init.json)
 const CONFIG_RESPALDO = {
   apiKey: "AIzaSyDAMRyNAXKisffaMGAI4WNt65yDEp1Hujc",
   authDomain: "dashboard-77169.firebaseapp.com",
@@ -666,25 +859,25 @@ const CONFIG_RESPALDO = {
   messagingSenderId: "215850326923",
   appId: "1:215850326923:web:ef00bdbccea4051bf96d8e"
 };
-const LIMITE_BYTES = 900_000;   // Firestore admite 1 MiB por documento; se deja margen
+const LIMITE_BYTES = 900_000;
 
 const $ = s => document.querySelector(s);
 const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tiempo de espera agotado')), ms))]);
 const COLECCION = { meta:'meta', ejec:'ejecucion' };
 const CAMPO = { meta:'meta', ejec:'ejec' };
-const kf = r => `${r.f}|${r.d}|${r.o}`;
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const kf = r => `${r.f}|${norm(r.d)}|${norm(r.o)}`;
 const aFirestore = (r,tipo) => ({ f:r.fecha, d:r.depto, o:r.op, v:r[CAMPO[tipo]] });
 const deFirestore = (r,tipo) => ({ fecha:r.f, depto:r.d, op:r.o, [CAMPO[tipo]]:r.v });
 const explicar = e => {
   const c=e?.code||'';
-  if(c.includes('permission-denied')) return 'Las reglas de Firestore rechazaron la operación. Revisa que estén publicadas las reglas del archivo firestore.rules.';
-  if(c.includes('unavailable')) return 'Sin conexión con la base de datos. Revisa la red (algunas redes corporativas bloquean Firebase).';
+  if(c.includes('permission-denied')) return 'Las reglas de Firestore rechazaron la operación. Revisa firestore.rules.';
+  if(c.includes('unavailable')) return 'Sin conexión con la base de datos. Revisa la red.';
   return e?.message || String(e);
 };
 
 let db, unsubPeriodos=null, unsubMes=[], timerTarda=null, mesSuscrito=null;
 
-/* ====== Lectura en tiempo real ====== */
 function suscribirPeriodos(){
   unsubPeriodos?.();
   let primera=true;
@@ -692,10 +885,16 @@ function suscribirPeriodos(){
     const meses=snap.docs.map(d=>d.id).sort().reverse();
     App.setMeses(meses);
     if(!meses.length){ App.modoNubeVacio(); App.aviso('La base está vacía. Carga la meta y la ejecución con los botones de arriba.'); primera=false; return; }
-    const preferido=App.mesActual();
-    if(primera || !meses.includes(mesSuscrito)){ primera=false; suscribirMes(meses.includes(preferido)?preferido:meses[0]); }
+    const dAyer = new Date(); dAyer.setDate(dAyer.getDate()-1);
+    const mesAyer = `${dAyer.getFullYear()}-${String(dAyer.getMonth()+1).padStart(2,'0')}`;
+    const preferido = primera ? mesAyer : App.mesActual();
+    if(primera || !meses.includes(mesSuscrito)){
+      primera=false;
+      suscribirMes(meses.includes(preferido)?preferido:meses[0]);
+    }
   }, e=>App.aviso('No se pudo leer la lista de meses: '+explicar(e), true, {texto:'Reintentar', fn:suscribirPeriodos}));
 }
+
 function suscribirMes(mes){
   if(!mes) return;
   unsubMes.forEach(u=>u()); unsubMes=[]; clearTimeout(timerTarda);
@@ -706,7 +905,7 @@ function suscribirMes(mes){
     clearTimeout(timerTarda);
     $('#fMes').value=mes;
     App.setDatos(datos.meta, datos.ejec);
-    if(primera){ primera=false; App.aviso(''); }   // las actualizaciones posteriores no borran avisos
+    if(primera){ primera=false; App.aviso(''); }
   };
   for(const tipo of ['meta','ejec']){
     unsubMes.push(onSnapshot(doc(db,COLECCION[tipo],mes), snap=>{
@@ -717,7 +916,6 @@ function suscribirMes(mes){
   timerTarda=setTimeout(()=>App.aviso('Los datos están tardando en llegar…', true, {texto:'Reintentar', fn:()=>suscribirMes(mes)}), 8000);
 }
 
-/* ====== Escritura ====== */
 function agruparPorMes(rows,tipo){
   const g={};
   rows.forEach(r=>{ const m=r.fecha.slice(0,7); (g[m]=g[m]||[]).push(aFirestore(r,tipo)); });
@@ -756,29 +954,23 @@ window.Store = {
         const ref=doc(db,COLECCION[tipo],mes), refP=doc(db,'periodos',mes);
         const escribir=(filas)=>{
           const bytes=new Blob([JSON.stringify(filas)]).size;
-          if(bytes>LIMITE_BYTES) throw new Error(`El mes ${mes} supera el tamaño máximo de un documento (${Math.round(bytes/1024)} KB). Hay que dividir el almacenamiento por semana.`);
+          if(bytes>LIMITE_BYTES) throw new Error(`El mes ${mes} supera el tamaño máximo de un documento (${Math.round(bytes/1024)} KB).`);
           return [{ref, data:{filas, actualizado:serverTimestamp(), por, archivo}},
                   {ref:refP, data:{mes, [tipo==='meta'?'filasMeta':'filasEjec']:filas.length, actualizado:serverTimestamp(), por}, merge:true}];
         };
         let res;
-        try{
-          // Transacción: si dos personas cargan a la vez, ninguna pisa a la otra
-          res=await withTimeout(runTransaction(db, async tx=>{
+        if(!navigator.onLine){
+          const f=fusionar(await leerFilas(tipo,mes), g[mes]);
+          const ws=escribir(f.filas);
+          await Promise.race([Promise.all(ws.map(w=>setDoc(w.ref,w.data,w.merge?{merge:true}:{}))), new Promise(r=>setTimeout(r,4000))]);
+          enEquipo=true; res=f;
+        } else {
+          res=await runTransaction(db, async tx=>{
             const s=await tx.get(ref);
             const f=fusionar(s.exists()? s.data().filas||[] : [], g[mes]);
             escribir(f.filas).forEach(w=>w.merge?tx.set(w.ref,w.data,{merge:true}):tx.set(w.ref,w.data));
             return f;
-          }),15000,'sin-red');
-        }catch(e){
-          if(!(e.message==='sin-red' || String(e.code).includes('unavailable'))) throw e;
-          // Sin señal: se guarda en el equipo y Firestore lo sube al volver la conexión
-          const f=fusionar(await leerFilas(tipo,mes), g[mes]);
-          const ws=escribir(f.filas);
-          await Promise.race([Promise.all(ws.map(w=>setDoc(w.ref,w.data,w.merge?{merge:true}:{}))), new Promise(r=>setTimeout(r,5000))]);
-          enEquipo=true; res=f;
-        }
-        // Verificación: leer de vuelta desde el servidor
-        if(!enEquipo){
+          });
           const v=await getDocFromServer(ref);
           const n=(v.data()?.filas||[]).length;
           if(n!==res.filas.length) throw new Error(`Verificación fallida en ${mes}: se esperaban ${res.filas.length} filas y el servidor tiene ${n}.`);
@@ -786,7 +978,7 @@ window.Store = {
       }
       addDoc(collection(db,'cargas'),{tipo, archivo, filas:rows.length, meses, por, cuando:serverTimestamp()}).catch(()=>{});
       return {ok:true, meses, mensaje: enEquipo
-        ? `Sin conexión: "${archivo}" quedó guardado en este equipo y se subirá al volver la señal. No cierres el navegador.`
+        ? `Sin conexión: "${archivo}" quedó en cola local y se subirá al volver la señal.`
         : `"${archivo}" guardado y verificado (${rows.length} filas, ${meses.length} mes${meses.length>1?'es':''}).`};
     }catch(e){
       return {ok:false, meses:[], mensaje:'No se pudo guardar: '+explicar(e)};
@@ -801,7 +993,6 @@ window.Store = {
   })()
 };
 
-/* ====== Arranque ====== */
 async function iniciar(){
   let config=CONFIG_RESPALDO;
   if(location.protocol.startsWith('http')) try{ const r=await withTimeout(fetch('/__/firebase/init.json'),3000); if(r.ok) config=await r.json(); }catch(e){}
