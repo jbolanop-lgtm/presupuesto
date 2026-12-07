@@ -8,6 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <title>Seguimiento presupuesto de instalaciones</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{
@@ -36,30 +37,48 @@ header.app{background:var(--surface-1);border-bottom:1px solid var(--border);pad
 header.app h1{margin:0;font-size:20px}
 header.app p{margin:2px 0 0;color:var(--text-secondary)}
 .loaders{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s}
+.btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
 .btn:hover{border-color:var(--series-1)}
 .btn.primary{background:var(--series-1);border-color:var(--series-1);color:#fff}
 .btn input{display:none}
-nav.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:12px 24px;background:var(--surface-1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
-nav.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
-nav.filters select,nav.filters input[type=date],nav.filters input[type=search]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);min-width:140px}
-nav.filters .check{flex-direction:row;align-items:center;gap:6px;color:var(--text-primary);font-size:13px;padding-bottom:6px;cursor:pointer}
+
+/* MENÚ DE NAVEGACIÓN PRINCIPAL */
+nav.view-menu{display:flex;gap:8px;padding:10px 24px;background:var(--surface-1);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.menu-btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:8px;padding:8px 16px;font:inherit;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+.menu-btn:hover{border-color:var(--series-1)}
+.menu-btn[aria-selected=true]{background:var(--series-1);border-color:var(--series-1);color:#fff;font-weight:600;box-shadow:0 2px 6px rgb(37 125 224 / .25)}
+
+nav.filters{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:12px 24px;background:var(--surface-1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+nav.filters label, .sub-filters label{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
+nav.filters select,nav.filters input[type=date],nav.filters input[type=search],
+.sub-filters select,.sub-filters input[type=date],.sub-filters input[type=search]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);min-width:130px}
+nav.filters .check, .sub-filters .check{flex-direction:row;align-items:center;gap:6px;color:var(--text-primary);font-size:13px;padding-bottom:6px;cursor:pointer}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-group > span{font-size:12px;color:var(--text-secondary)}
+.tiles{display:flex;flex-wrap:wrap;gap:5px}
+.tile{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:6px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer;transition:all .15s}
+.tile:hover{border-color:var(--series-1)}
+.tile[aria-pressed=true]{background:var(--series-1);border-color:var(--series-1);color:#fff;font-weight:600}
 .banner{margin:16px 24px 0;padding:10px 14px;border-radius:8px;background:var(--surface-2);border:1px dashed var(--border);color:var(--text-secondary);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .banner.error{border-color:var(--critical);color:var(--critical-ink)}
-main{padding:16px 24px 40px;display:grid;gap:16px}
+main{padding:16px 24px 40px}
+.vista{display:grid;gap:18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
 .kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
 .kpi h3{margin:0;font-size:12px;font-weight:500;color:var(--text-secondary)}
-.kpi .v{font-size:25px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .v{font-size:24px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
 .kpi .s{font-size:12px;color:var(--text-secondary);margin-top:2px}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 section.card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:16px;min-width:0}
 section.card > header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 section.card h2{margin:0;font-size:15px}
 section.card header p{margin:0;font-size:12px;color:var(--text-secondary)}
-figure{margin:0;position:relative;height:280px}
+figure{margin:0;position:relative;height:290px}
+figure.mini{height:230px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-top:6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.sub-filters{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:14px}
 .table-wrap{overflow:auto;max-height:460px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 caption{text-align:left;font-size:12px;color:var(--text-secondary);padding-bottom:6px}
@@ -69,23 +88,22 @@ thead th{position:sticky;top:0;background:var(--surface-1);font-size:12px;color:
 thead th:hover{color:var(--text-primary)}
 tbody tr:hover{background:var(--surface-2)}
 tfoot td{font-weight:650;border-top:2px solid var(--border);position:sticky;bottom:0;background:var(--surface-1);z-index:2}
-.status{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .bar{position:relative;height:6px;background:var(--surface-2);border-radius:4px;min-width:70px;margin-top:3px}
 .bar span{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--series-1);transition:width .25s}
 .bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text-primary);left:100%}
 .up{color:var(--good-ink)} .down{color:var(--critical-ink)}
-.alerts{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:460px;overflow:auto}
-.alerts li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--border);border-left:4px solid var(--c);border-radius:8px;background:var(--surface-2)}
-.alerts .ico{font-size:16px;line-height:1.2}
-.alerts strong{display:block}
-.alerts small{color:var(--text-secondary)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;color:inherit;font:inherit}
 .chip[aria-pressed=true]{border-color:var(--series-1);background:var(--series-1-soft);font-weight:600}
 .wk{font-size:12px;color:var(--text-secondary)}
+.form-inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end}
+.form-inline label{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
+.form-inline input,.form-inline select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);width:100%}
 footer{padding:0 24px 24px;color:var(--text-secondary);font-size:12px}
-@media (max-width:520px){.kpis{grid-template-columns:1fr 1fr} .kpi .v{font-size:21px} .grid-2{grid-template-columns:1fr} header.app,nav.filters,main{padding-left:12px;padding-right:12px}}
+@media (max-width:1024px){.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.kpis{grid-template-columns:1fr 1fr} .kpi .v{font-size:21px} .grid-2,.grid-3{grid-template-columns:1fr} header.app,nav.view-menu,nav.filters,main{padding-left:12px;padding-right:12px}}
 
 body.booting .solo-editor{visibility:hidden}
 dialog{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);color:var(--text-primary);max-width:min(640px,94vw);padding:20px}
@@ -113,65 +131,151 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
   </div>
 </header>
 
-<nav class="filters" aria-label="Filtros">
-  <label>Mes <select id="fMes"></select></label>
-  <label>Departamento <select id="fDepto"></select></label>
-  <label>Operación <select id="fOp"></select></label>
-  <label>Fecha de corte <input type="date" id="fCorte"></label>
-  <label>Agrupar tablas por
-    <select id="fGrupo">
-      <option value="depto">Departamento</option>
-      <option value="op">Operación</option>
-      <option value="depop">Departamento + operación</option>
-    </select>
-  </label>
-  <label>Buscar zona <input type="search" id="fBuscar" placeholder="Filtrar tabla..."></label>
-  <label class="check"><input type="checkbox" id="fSabado" checked> Sábado ordinario</label>
+<!-- MENÚ PRINCIPAL DE NAVEGACIÓN ENTRE VISTAS -->
+<nav class="view-menu" role="tablist" aria-label="Vistas del tablero">
+  <button type="button" class="menu-btn" data-vista="general" aria-selected="true">📊 Vista general</button>
+  <button type="button" class="menu-btn" data-vista="deptos" aria-selected="false">🗺️ Gráficas por departamento</button>
+  <button type="button" class="menu-btn solo-editor" data-vista="manual" aria-selected="false">✍️ Ingreso manual de datos</button>
 </nav>
 
 <div id="banner" class="banner" role="status" hidden></div>
 <section id="vacio" class="vacio" hidden><p>No hay datos para mostrar.</p></section>
 
 <main id="contenido">
-  <section class="kpis" aria-label="Indicadores principales" id="kpis"></section>
-  <div class="grid-2">
-    <section class="card">
-      <header><h2>Ejecución diaria vs. meta diaria</h2><p id="lblDiario"></p></header>
-      <figure><canvas id="chDiario"></canvas></figure>
-      <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado</span><span><i style="background:var(--series-2)"></i>Meta diaria</span></div>
-    </section>
-    <section class="card">
-      <header><h2>Acumulado del mes y proyección</h2><p id="lblAcum"></p></header>
-      <figure><canvas id="chAcum"></canvas></figure>
-      <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado acumulado</span><span><i style="background:var(--series-2)"></i>Meta acumulada</span><span><i style="background:repeating-linear-gradient(90deg,var(--series-1) 0 4px,transparent 4px 7px)"></i>Proyección a ritmo actual</span></div>
-    </section>
-  </div>
+  <!-- ================= VISTA 1: GENERAL ================= -->
+  <div id="vista-general" class="vista">
+    <nav class="filters" aria-label="Filtros principales" style="border-radius:var(--radius);border:1px solid var(--border);margin:-4px 0 0">
+      <label>Mes <select id="fMes"></select></label>
+      <div class="filter-group">
+        <span>Departamento</span>
+        <div class="tiles" id="tDepto" role="group" aria-label="Departamento"></div>
+      </div>
+      <div class="filter-group">
+        <span>Operación</span>
+        <div class="tiles" id="tOp" role="group" aria-label="Operación"></div>
+      </div>
+      <label>Fecha de corte <input type="date" id="fCorte"></label>
+      <label>Agrupar tablas por
+        <select id="fGrupo">
+          <option value="depto">Departamento</option>
+          <option value="op">Operación</option>
+          <option value="depop">Departamento + operación</option>
+        </select>
+      </label>
+      <label>Buscar zona <input type="search" id="fBuscar" placeholder="Filtrar tabla..."></label>
+      <label class="check"><input type="checkbox" id="fSabado" checked> Sábado ordinario</label>
+    </nav>
 
-  <section class="card">
-    <header>
-      <div><h2>Cumplimiento por zona</h2><p>Meta y ejecutado a la fecha de corte</p></div>
-      <div class="chips" id="estadoChips"></div>
-    </header>
-    <div class="table-wrap"><table id="tCumpl"></table></div>
-  </section>
+    <section class="kpis" aria-label="Indicadores principales" id="kpis"></section>
 
-  <div class="grid-2">
+    <div class="grid-2">
+      <section class="card">
+        <header><h2>Ejecución diaria vs. meta diaria</h2><p id="lblDiario"></p></header>
+        <figure><canvas id="chDiario"></canvas></figure>
+        <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado</span><span><i style="background:var(--series-2)"></i>Meta diaria</span></div>
+      </section>
+      <section class="card">
+        <header><h2>Acumulado del mes y proyección</h2><p id="lblAcum"></p></header>
+        <figure><canvas id="chAcum"></canvas></figure>
+        <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado acumulado</span><span><i style="background:var(--series-2)"></i>Meta acumulada</span><span><i style="background:repeating-linear-gradient(90deg,var(--series-1) 0 4px,transparent 4px 7px)"></i>Proyección a ritmo actual</span></div>
+      </section>
+    </div>
+
     <section class="card">
-      <header><h2>Alertas tempranas</h2><div class="chips" id="alertChips"></div></header>
-      <ul class="alerts" id="alertas"></ul>
+      <header>
+        <div><h2>Cumplimiento por zona</h2><p>Meta y ejecutado a la fecha de corte</p></div>
+        <div class="chips" id="estadoChips"></div>
+      </header>
+      <div class="table-wrap"><table id="tCumpl"></table></div>
     </section>
+
     <section class="card">
       <header><h2>Variación vs. día ordinario anterior</h2><p id="lblVar"></p></header>
       <div class="table-wrap"><table id="tVar"></table></div>
     </section>
+
+    <section class="card">
+      <header><h2>Promedio por día ordinario, por semana</h2><p>Ejecutado ÷ días ordinarios de la semana (lun–dom)</p></header>
+      <div class="table-wrap"><table id="tSemana"></table></div>
+    </section>
   </div>
 
-  <section class="card">
-    <header><h2>Promedio por día ordinario, por semana</h2><p>Ejecutado ÷ días ordinarios de la semana (lun–dom)</p></header>
-    <div class="table-wrap"><table id="tSemana"></table></div>
-  </section>
+  <!-- ================= VISTA 2: GRÁFICAS POR DEPARTAMENTO ================= -->
+  <div id="vista-deptos" class="vista" hidden>
+    <section class="card">
+      <header>
+        <div>
+          <h2>Ejecución diaria vs. meta diaria por departamento</h2>
+          <p id="lblDeptosSub">Desglose diario individual por departamento</p>
+        </div>
+        <div class="legend" style="margin:0">
+          <span><i style="background:var(--series-1)"></i>Ejecutado</span>
+          <span><i style="background:var(--series-2)"></i>Meta diaria</span>
+        </div>
+      </header>
+      <div class="sub-filters" aria-label="Segmentadores por departamento">
+        <label>Mes <select id="dMes"></select></label>
+        <div class="filter-group">
+          <span>Operación</span>
+          <div class="tiles" id="dOp" role="group" aria-label="Operación por departamento"></div>
+        </div>
+        <label>Fecha de corte <input type="date" id="dCorte"></label>
+        <label>Agrupar tablas por
+          <select id="dGrupo">
+            <option value="depto">Departamento</option>
+            <option value="op">Operación</option>
+            <option value="depop">Departamento + operación</option>
+          </select>
+        </label>
+        <label>Buscar zona <input type="search" id="dBuscar" placeholder="Filtrar departamento..."></label>
+        <label class="check"><input type="checkbox" id="dSabado" checked> Sábado ordinario</label>
+      </div>
+      <div class="grid-3" id="deptosGrid"></div>
+    </section>
+  </div>
+
+  <!-- ================= VISTA 3: INGRESO MANUAL DE DATOS ================= -->
+  <div id="vista-manual" class="vista" hidden>
+    <section class="card solo-editor" id="modManual">
+      <header>
+        <div>
+          <h2>Registro manual de ejecución o meta diaria</h2>
+          <p>Ingresa o actualiza un dato puntual sin necesidad de importar un archivo Excel</p>
+        </div>
+      </header>
+      <form id="formManual" class="form-inline">
+        <label>Tipo de dato
+          <select id="mTipo" required>
+            <option value="ejec">Ejecución diaria</option>
+            <option value="meta">Meta diaria</option>
+          </select>
+        </label>
+        <label>Fecha
+          <input type="date" id="mFecha" required>
+        </label>
+        <label>Departamento
+          <input type="text" id="mDepto" list="dlDeptos" placeholder="Ej. Atlántico" required autocomplete="off">
+          <datalist id="dlDeptos"></datalist>
+        </label>
+        <label>Operación
+          <input type="text" id="mOp" list="dlOps" placeholder="Ej. FTTH" required autocomplete="off">
+          <datalist id="dlOps"></datalist>
+        </label>
+        <label>Cantidad (Instalaciones)
+          <input type="number" id="mValor" min="0" step="any" placeholder="0" required>
+        </label>
+        <label>Registrado por (opcional)
+          <input type="text" id="mPor" maxlength="80" placeholder="Tu nombre">
+        </label>
+        <div>
+          <button class="btn primary" type="submit" id="btnManualOk" style="width:100%;justify-content:center">💾 Guardar dato</button>
+        </div>
+      </form>
+    </section>
+  </div>
 </main>
 
+<!-- DIÁLOGO DE CONFIRMACIÓN DE CARGA EXCEL -->
 <dialog id="dlgCarga">
   <form method="dialog">
     <h2 id="dlgCargaTitulo">Guardar</h2>
@@ -189,7 +293,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v2.4 · 2026-12-05 · corte ayer';
+const VERSION = 'v3.1 · 2026-12-07 · menú vistas + % cumpl deptos';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -199,22 +303,45 @@ try {
   }
 } catch (e) {}
 
+if (window.ChartDataLabels) {
+  Chart.register(ChartDataLabels);
+  Chart.defaults.plugins.datalabels = { display: false };
+}
+
 const CONFIG = {
   umbrales: { cumple: 1.00, riesgo: 0.95, alerta: 0.90 },
-  caidaDiaAnterior: 0.20,
-  rachaBajoMeta: 3,
   aceleracionRequerida: 1.15
 };
 
 /* =================== ESTADO =================== */
 let META = [], EJEC = [], origen = 'demo';
 let ultimoReporte = [];
+let vistaActiva = 'general';
 const charts = {};
+const deptCharts = new Map();
 const $ = s => document.querySelector(s);
 const nf0 = new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
 const nf1 = new Intl.NumberFormat('es-CO',{maximumFractionDigits:1});
 const pct = v => (v==null||!isFinite(v)) ? '—' : nf1.format(v*100)+' %';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =================== NAVEGACIÓN DE VISTAS =================== */
+function cambiarVista(vista){
+  vistaActiva = vista;
+  document.querySelectorAll('.menu-btn').forEach(btn => {
+    btn.setAttribute('aria-selected', btn.dataset.vista === vista);
+  });
+  $('#vista-general').hidden = vista !== 'general';
+  $('#vista-deptos').hidden = vista !== 'deptos';
+  $('#vista-manual').hidden = vista !== 'manual';
+
+  if(vista === 'general') render();
+  if(vista === 'deptos') renderDeptosModule();
+}
+
+document.querySelectorAll('.menu-btn').forEach(btn => {
+  btn.addEventListener('click', () => cambiarVista(btn.dataset.vista));
+});
 
 /* =================== FECHAS Y FESTIVOS =================== */
 const pad = n => String(n).padStart(2,'0');
@@ -234,10 +361,10 @@ function festivosCO(y){
   [-3,-2,43,64,71].forEach(n=>s.add(key(addDays(P,n))));
   return cacheFest[y]=s;
 }
-function esOrdinario(k){
+function esOrdinario(k, sabadoActivo = $('#fSabado').checked){
   const d=fromKey(k), w=d.getDay();
   if(w===0) return false;
-  if(w===6 && !$('#fSabado').checked) return false;
+  if(w===6 && !sabadoActivo) return false;
   return !festivosCO(d.getFullYear()).has(k);
 }
 function parseFecha(v){
@@ -253,7 +380,7 @@ const nombreDia = k => fromKey(k).toLocaleDateString('es-CO',{weekday:'short',da
 const nombreMes = m => { const s=fromKey(m+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}); return s[0].toUpperCase()+s.slice(1); };
 
 /* =================== LECTURA ROBUSTA DE EXCEL =================== */
-const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const normLabel = s => String(s).trim().replace(/\s+/g,' ');
 
 function parseNumero(v){
@@ -338,31 +465,52 @@ function generarDemo(){
   return {meta,ejec};
 }
 
-/* =================== FILTROS =================== */
-const FILTROS = ['fMes','fDepto','fOp','fCorte','fGrupo','fSabado'];
+/* =================== FILTROS Y MOSAICOS =================== */
+let selDepto = '*', selOp = '*', selDeptOp = '*';
+let MESES_NUBE = null, forzarUltimoCorte = false, filtroEstado = '*', inicializado = false;
+
+const FILTROS = ['fMes','fCorte','fGrupo','fSabado','dMes','dCorte','dGrupo','dSabado'];
 function guardarFiltros(){
-  try{ const o={}; FILTROS.forEach(id=>{const el=$('#'+id); o[id]=el.type==='checkbox'?el.checked:el.value;}); sessionStorage.setItem('filtros',JSON.stringify(o)); }catch(e){}
+  try{
+    const o={ selDepto, selOp, selDeptOp };
+    FILTROS.forEach(id=>{const el=$('#'+id); if(el) o[id]=el.type==='checkbox'?el.checked:el.value;});
+    sessionStorage.setItem('filtros',JSON.stringify(o));
+  }catch(e){}
 }
 function filtroGuardado(id){ try{ return JSON.parse(sessionStorage.getItem('filtros')||'{}')[id]; }catch(e){ return undefined; } }
+
 function setSelect(sel, opciones, todos, preferido){
   sel.innerHTML=(todos?`<option value="*">${todos}</option>`:'')+opciones.map(o=>`<option value="${esc(o.v??o)}">${esc(o.t??o)}</option>`).join('');
   const vals=[...sel.options].map(o=>o.value);
   if(preferido!=null && vals.includes(preferido)) sel.value=preferido;
 }
+
+function renderTiles(container, opciones, todos, actual, onChange){
+  const items = [{v:'*', t:todos}, ...opciones.map(o=>({v:o, t:o}))];
+  const validActual = items.some(i=>i.v===actual) ? actual : '*';
+  container.innerHTML = items.map(i =>
+    `<button type="button" class="tile" data-val="${esc(i.v)}" aria-pressed="${validActual===i.v}">${esc(i.t)}</button>`
+  ).join('');
+  container.querySelectorAll('.tile').forEach(btn => {
+    btn.onclick = () => onChange(btn.dataset.val);
+  });
+  return validActual;
+}
+
 function filtros(){
-  return {depto:$('#fDepto').value, op:$('#fOp').value, corte:$('#fCorte').value, grupo:$('#fGrupo').value, buscar:norm($('#fBuscar').value)};
+  return {depto:selDepto, op:selOp, corte:$('#fCorte').value, grupo:$('#fGrupo').value, buscar:norm($('#fBuscar').value)};
 }
 const pasa = (r,f) => (f.depto==='*'||r.depto===f.depto) && (f.op==='*'||r.op===f.op);
 const grupoDe = (r,g) => g==='depto'?r.depto : g==='op'?r.op : `${r.depto} · ${r.op}`;
 const mesDe = k => k.slice(0,7);
 
-let MESES_NUBE = null, forzarUltimoCorte = false, filtroEstado = '*', inicializado = false;
 function mesesDisponibles(){
   if(MESES_NUBE) return MESES_NUBE;
   return [...new Set([...META,...EJEC].map(r=>mesDe(r.fecha)))].sort().reverse();
 }
+
 function poblarFiltros(){
-  const sel=$('#fMes');
+  const sel=$('#fMes'), selD=$('#dMes');
   const meses=mesesDisponibles();
   const mesAyer = mesDe(ayerKey());
   const actual = !inicializado
@@ -370,22 +518,49 @@ function poblarFiltros(){
     : (sel.value || filtroGuardado('fMes'));
 
   setSelect(sel, meses.map(m=>({v:m,t:nombreMes(m)})), null, actual);
+  const actualD = !inicializado ? sel.value : (selD.value || filtroGuardado('dMes') || sel.value);
+  setSelect(selD, meses.map(m=>({v:m,t:nombreMes(m)})), null, actualD);
+
   const mes=sel.value;
   const delMes=r=>mesDe(r.fecha)===mes;
   const filas=[...META.filter(delMes),...EJEC.filter(delMes)];
-  setSelect($('#fDepto'), [...new Set(filas.map(r=>r.depto))].sort((a,b)=>a.localeCompare(b,'es')), 'Todos', $('#fDepto').value||filtroGuardado('fDepto'));
-  setSelect($('#fOp'), [...new Set(filas.map(r=>r.op))].sort((a,b)=>a.localeCompare(b,'es')), 'Todas', $('#fOp').value||filtroGuardado('fOp'));
-  ajustarCorte();
+  const deptos=[...new Set(filas.map(r=>r.depto))].sort((a,b)=>a.localeCompare(b,'es'));
+  const ops=[...new Set(filas.map(r=>r.op))].sort((a,b)=>a.localeCompare(b,'es'));
+
+  if(!inicializado){
+    selDepto = filtroGuardado('selDepto') || '*';
+    selOp = filtroGuardado('selOp') || '*';
+    selDeptOp = filtroGuardado('selDeptOp') || '*';
+    if(filtroGuardado('dGrupo')) $('#dGrupo').value = filtroGuardado('dGrupo');
+  }
+  selDepto = renderTiles($('#tDepto'), deptos, 'Todos', selDepto, val => { selDepto = val; poblarFiltros(); render(); });
+  selOp = renderTiles($('#tOp'), ops, 'Todas', selOp, val => { selOp = val; poblarFiltros(); render(); });
+
+  const mesD = selD.value;
+  const filasD = [...META.filter(r=>mesDe(r.fecha)===mesD), ...EJEC.filter(r=>mesDe(r.fecha)===mesD)];
+  const opsD = [...new Set(filasD.map(r=>r.op))].sort((a,b)=>a.localeCompare(b,'es'));
+  selDeptOp = renderTiles($('#dOp'), opsD, 'Todas', selDeptOp, val => { selDeptOp = val; poblarFiltros(); renderDeptosModule(); guardarFiltros(); });
+
+  const allDeptos = [...new Set([...META,...EJEC].map(r=>r.depto))].sort((a,b)=>a.localeCompare(b,'es'));
+  const allOps = [...new Set([...META,...EJEC].map(r=>r.op))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('#dlDeptos').innerHTML = allDeptos.map(d=>`<option value="${esc(d)}">`).join('');
+  $('#dlOps').innerHTML = allOps.map(o=>`<option value="${esc(o)}">`).join('');
+  if(!$('#mFecha').value) $('#mFecha').value = ayerKey();
+  try { if(!$('#mPor').value) $('#mPor').value = localStorage.getItem('cargadoPor') || ''; } catch(e) {}
+
+  ajustarCorteInput($('#fMes').value, $('#fCorte'), 'fCorte', !inicializado || forzarUltimoCorte);
+  ajustarCorteInput($('#dMes').value, $('#dCorte'), 'dCorte', !inicializado);
+  forzarUltimoCorte = false;
   inicializado = true;
 }
-function ajustarCorte(){
-  const mes=$('#fMes').value, inp=$('#fCorte'); if(!mes) return;
+
+function ajustarCorteInput(mes, inp, storageKey, resetAyer){
+  if(!mes || !inp) return;
   const ult=new Date(+mes.slice(0,4), +mes.slice(5,7), 0);
   inp.min=mes+'-01'; inp.max=key(ult);
 
   const ayer = ayerKey();
-  if(!inicializado || forzarUltimoCorte){
-    forzarUltimoCorte = false;
+  if(resetAyer){
     if(mesDe(ayer) === mes){
       inp.value = ayer <= inp.max ? ayer : inp.max;
       return;
@@ -395,7 +570,7 @@ function ajustarCorte(){
     return;
   }
 
-  const preferida = inp.value || filtroGuardado('fCorte');
+  const preferida = inp.value || filtroGuardado(storageKey);
   if(preferida && mesDe(preferida)===mes && preferida<=inp.max) {
     inp.value = preferida;
     return;
@@ -421,7 +596,7 @@ function agruparDatos(metaRows, ejecRows, keyFn){
   return map;
 }
 
-function calcular(metaRows, ejecRows, corte, diasCache){
+function calcular(metaRows, ejecRows, corte, diasCache, sabadoActivo = $('#fSabado').checked){
   const dias = diasCache || diasDelMes(corte);
   const mD={}, eD={}, eTiene={};
   for(const r of metaRows) mD[r.fecha]=(mD[r.fecha]||0)+r.meta;
@@ -430,7 +605,7 @@ function calcular(metaRows, ejecRows, corte, diasCache){
   let metaMes=0, metaFecha=0, ejecFecha=0, ejecOrd=0;
   const ordHasta=[], ordRest=[];
   for(const k of dias){
-    const m = mD[k]||0, e = eD[k]||0, ord = esOrdinario(k);
+    const m = mD[k]||0, e = eD[k]||0, ord = esOrdinario(k, sabadoActivo);
     metaMes += m;
     if(k <= corte){
       metaFecha += m;
@@ -445,7 +620,8 @@ function calcular(metaRows, ejecRows, corte, diasCache){
   const ritmoReq = ordRest.length ? pendiente/ordRest.length : null;
   const proyeccion = ejecFecha + promOrd*ordRest.length;
   const cumpl = metaFecha ? ejecFecha/metaFecha : null;
-  return {dias,mD,eD,eTiene,metaMes,metaFecha,ejecFecha,ordHasta,ordRest,promOrd,ritmoReq,proyeccion,
+  const diffFecha = ejecFecha - metaFecha;
+  return {dias,mD,eD,eTiene,metaMes,metaFecha,ejecFecha,diffFecha,ordHasta,ordRest,promOrd,ritmoReq,proyeccion,
           cumpl, avance: metaMes? ejecFecha/metaMes : null,
           cumplProy: metaMes? proyeccion/metaMes : null,
           st: estado(cumpl)};
@@ -459,9 +635,9 @@ function estado(c){
   if(c>=u.alerta) return {k:'alerta', t:'Alerta',c:'var(--serious)',i:'◆'};
   return {k:'critico', t:'Crítico',c:'var(--critical)',i:'✖'};
 }
-const badge = e => `<span class="status"><span class="dot" style="background:${e.c}"></span>${e.t}</span>`;
+const badge = (e, textoExtra='') => `<span class="status"><span class="dot" style="background:${e.c}"></span>${esc(textoExtra || e.t)}</span>`;
 
-/* =================== RENDER =================== */
+/* =================== RENDER PRINCIPAL =================== */
 function safe(nombre, fn){ try{ fn(); }catch(e){ console.error(nombre,e); reportarError(`Error al dibujar "${nombre}": ${e.message}`); } }
 
 function render(){
@@ -475,43 +651,55 @@ function render(){
   const dias = diasDelMes(f.corte);
   const M=META.filter(r=>mesDe(r.fecha)===mes && pasa(r,f));
   const E=EJEC.filter(r=>mesDe(r.fecha)===mes && pasa(r,f));
-  const T=calcular(M,E,f.corte,dias);
+  const T=calcular(M,E,f.corte,dias,$('#fSabado').checked);
+
+  const ayer = ayerKey();
+  const ejecAyer = EJEC.filter(r => r.fecha === ayer && pasa(r, f)).reduce((s, r) => s + r.ejec, 0);
+  const metaAyer = META.filter(r => r.fecha === ayer && pasa(r, f)).reduce((s, r) => s + r.meta, 0);
 
   $('#subtitulo').textContent=`${nombreMes(mes)} · corte ${nombreDia(f.corte)}`;
   if(!M.length) aviso(`No hay meta cargada para ${nombreMes(mes)}. Los cumplimientos saldrán en "Sin meta".`, true);
 
-  safe('indicadores',()=>renderKPIs(T));
-  safe('gráficas',()=>renderCharts(T,f.corte));
+  if(vistaActiva === 'general'){
+    safe('indicadores',()=>renderKPIs(T, ejecAyer, metaAyer, ayer));
+    safe('gráficas',()=>renderCharts(T,f.corte));
 
-  const buckets = agruparDatos(M, E, r => grupoDe(r, f.grupo));
-  const G = [...buckets.entries()]
-    .sort((a,b)=>a[0].localeCompare(b[0],'es'))
-    .map(([g, b]) => ({g, R: calcular(b.meta, b.ejec, f.corte, dias)}));
+    const buckets = agruparDatos(M, E, r => grupoDe(r, f.grupo));
+    const G = [...buckets.entries()]
+      .sort((a,b)=>a[0].localeCompare(b[0],'es'))
+      .map(([g, b]) => ({g, R: calcular(b.meta, b.ejec, f.corte, dias, $('#fSabado').checked)}));
 
-  const GFiltrado = G.filter(({g, R}) => {
-    if(f.buscar && !norm(g).includes(f.buscar)) return false;
-    if(filtroEstado !== '*' && R.st.k !== filtroEstado) return false;
-    return true;
-  });
+    const GFiltrado = G.filter(({g, R}) => {
+      if(f.buscar && !norm(g).includes(f.buscar)) return false;
+      if(filtroEstado !== '*' && R.st.k !== filtroEstado) return false;
+      return true;
+    });
 
-  ultimoReporte = G;
-  safe('cumplimiento',()=>renderCumplimiento(G, GFiltrado, T));
-  safe('semanas',()=>renderSemanas(GFiltrado, T, f.corte));
-  safe('variación',()=>renderVariacion(GFiltrado, T, f.corte));
+    ultimoReporte = G;
+    safe('cumplimiento',()=>renderCumplimiento(G, GFiltrado, T));
+    safe('semanas',()=>renderSemanas(GFiltrado, T, f.corte));
+    safe('variación',()=>renderVariacion(GFiltrado, T, f.corte));
+  } else if(vistaActiva === 'deptos'){
+    safe('gráficas por departamento',()=>renderDeptosModule());
+  }
 
-  const bucketsFin = agruparDatos(M, E, r => grupoDe(r, 'depop'));
-  const GF = [...bucketsFin.entries()].map(([g, b]) => ({g, R: calcular(b.meta, b.ejec, f.corte, dias)}));
-  safe('alertas',()=>renderAlertas(GF, f.corte, E.some(r=>r.fecha===f.corte)));
   guardarFiltros();
 }
 
 let renderPendiente=false;
 function pedirRender(){ if(renderPendiente) return; renderPendiente=true; requestAnimationFrame(()=>{renderPendiente=false; render();}); }
 
-function renderKPIs(T){
+function renderKPIs(T, ejecAyer, metaAyer, ayer){
+  const diff = T.diffFecha;
+  const diffSign = diff > 0 ? '+' : '';
+  const diffCls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+  const diffSub = diff >= 0 ? 'Superávit sobre meta al corte' : 'Déficit vs. meta al corte';
+
   const k=[
     ['Meta del mes', nf0.format(T.metaMes), `${T.ordHasta.length+T.ordRest.length} días ordinarios`],
     ['Ejecutado a la fecha', nf0.format(T.ejecFecha), `Meta a la fecha: ${nf0.format(T.metaFecha)}`],
+    ['Diferencia al corte', `<span class="${diffCls}">${diffSign}${nf0.format(diff)}</span>`, diffSub],
+    ['Ejecución ayer', nf0.format(ejecAyer), `${nombreDia(ayer)} · Meta: ${nf0.format(metaAyer)}`],
     ['Cumplimiento a la fecha', pct(T.cumpl), badge(T.st)],
     ['Avance sobre meta del mes', pct(T.avance), `Faltan ${nf0.format(Math.max(0,T.metaMes-T.ejecFecha))}`],
     ['Promedio por día ordinario', nf1.format(T.promOrd), `${T.ordHasta.length} días ordinarios transcurridos`],
@@ -523,7 +711,7 @@ function renderKPIs(T){
 
 function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 function renderCharts(T,corte){
-  const c1=css('--series-1'), c2=css('--series-2'), tx=css('--text-secondary'), gr=css('--border');
+  const c1=css('--series-1'), c2=css('--series-2'), tx=css('--text-secondary'), txMain=css('--text-primary'), gr=css('--border');
   const labels=T.dias.map(k=>String(fromKey(k).getDate()));
   const hasta=T.dias.map(k=>k<=corte);
   const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:300};
@@ -539,9 +727,34 @@ function renderCharts(T,corte){
   T.dias.forEach((k,i)=>{ b+=T.mD[k]||0; acM.push(b); if(hasta[i]){a+=T.eD[k]||0; acE.push(a); proy.push(k===corte?a:null);} else {acE.push(null);} });
   let p=a; T.dias.forEach((k,i)=>{ if(!hasta[i]){ if(esOrdinario(k)) p+=T.promOrd; proy[i]=Math.round(p);} });
 
-  const baseOpts = {responsive:true,maintainAspectRatio:false,animation:anim,interaction:{mode:'index',intersect:false},
-    plugins:{legend:{display:false},tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}},
-    scales:{x:{grid:{display:false},ticks:{color:tx}},y:{beginAtZero:true,grid:{color:gr},border:{display:false},ticks:{color:tx}}}};
+  const dailyOpts = {
+    responsive:true, maintainAspectRatio:false, animation:anim,
+    layout:{padding:{top:20}},
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      datalabels:{
+        display: ctx => ctx.datasetIndex === 0 && ctx.dataset.data[ctx.dataIndex] != null && ctx.dataset.data[ctx.dataIndex] > 0,
+        anchor:'end', align:'top', offset:2,
+        color: txMain,
+        font:{size:10, weight:'600'},
+        formatter: v => nf0.format(v)
+      },
+      tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}
+    },
+    scales:{x:{grid:{display:false},ticks:{color:tx}},y:{beginAtZero:true,grace:'10%',grid:{color:gr},border:{display:false},ticks:{color:tx}}}
+  };
+
+  const acumOpts = {
+    responsive:true, maintainAspectRatio:false, animation:anim,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      datalabels:{display:false},
+      tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}
+    },
+    scales:{x:{grid:{display:false},ticks:{color:tx}},y:{beginAtZero:true,grid:{color:gr},border:{display:false},ticks:{color:tx}}}
+  };
 
   if(charts.chDiario && charts.chDiario.canvas.offsetParent){
     const ch = charts.chDiario;
@@ -549,17 +762,17 @@ function renderCharts(T,corte){
     ch.data.datasets[0].data = dataDaily[0];
     ch.data.datasets[0].backgroundColor = bgDaily;
     ch.data.datasets[1].data = dataDaily[1];
-    ch.options = baseOpts;
+    ch.options = dailyOpts;
     ch.update();
   } else {
     charts.chDiario?.destroy();
     charts.chDiario = new Chart($('#chDiario'), {
       type:'bar',
       data:{labels, datasets:[
-        {type:'bar',label:'Ejecutado',data:dataDaily[0],backgroundColor:bgDaily,borderRadius:4,maxBarThickness:18,order:2},
+        {type:'bar',label:'Ejecutado',data:dataDaily[0],backgroundColor:bgDaily,borderRadius:4,maxBarThickness:20,order:2},
         {type:'line',label:'Meta diaria',data:dataDaily[1],borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,stepped:'middle',order:1}
       ]},
-      options:baseOpts
+      options:dailyOpts
     });
   }
 
@@ -569,7 +782,7 @@ function renderCharts(T,corte){
     ch.data.datasets[0].data = acE;
     ch.data.datasets[1].data = acM;
     ch.data.datasets[2].data = proy;
-    ch.options = baseOpts;
+    ch.options = acumOpts;
     ch.update();
   } else {
     charts.chAcum?.destroy();
@@ -580,7 +793,7 @@ function renderCharts(T,corte){
         {label:'Meta acumulada',data:acM,borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,pointHoverRadius:4},
         {label:'Proyección',data:proy,borderColor:c1,borderDash:[5,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,spanGaps:true}
       ]},
-      options:baseOpts
+      options:acumOpts
     });
   }
 
@@ -588,6 +801,106 @@ function renderCharts(T,corte){
   $('#lblAcum').textContent=`Proyección: ${nf0.format(T.proyeccion)} (${pct(T.cumplProy)})`;
 }
 
+/* =================== MÓDULO GRÁFICAS POR DEPARTAMENTO (3 COLUMNAS) =================== */
+function renderDeptosModule(){
+  const corte = $('#dCorte').value;
+  const mes = $('#dMes').value;
+  const sabado = $('#dSabado').checked;
+  const buscar = norm($('#dBuscar').value);
+  const grid = $('#deptosGrid');
+  if(!corte || !mes){ grid.innerHTML=''; return; }
+
+  const pasaOp = r => selDeptOp === '*' || r.op === selDeptOp;
+  const M = META.filter(r => mesDe(r.fecha) === mes && pasaOp(r));
+  const E = EJEC.filter(r => mesDe(r.fecha) === mes && pasaOp(r));
+  const dias = diasDelMes(corte);
+
+  const buckets = agruparDatos(M, E, r => r.depto);
+  const deptos = [...buckets.keys()]
+    .filter(dep => !buscar || norm(dep).includes(buscar))
+    .sort((a,b) => a.localeCompare(b,'es'));
+
+  $('#lblDeptosSub').textContent = `${nombreMes(mes)} · corte ${nombreDia(corte)} · Operación: ${selDeptOp === '*' ? 'Todas' : selDeptOp}`;
+
+  deptCharts.forEach(c => c.destroy());
+  deptCharts.clear();
+
+  if(!deptos.length){
+    grid.innerHTML = '<p style="color:var(--text-secondary);grid-column:1/-1;text-align:center;padding:24px">No hay datos de departamentos para este filtro.</p>';
+    return;
+  }
+
+  const c1=css('--series-1'), c2=css('--series-2'), tx=css('--text-secondary'), txMain=css('--text-primary'), gr=css('--border');
+  const labels = dias.map(k => String(fromKey(k).getDate()));
+  const hasta = dias.map(k => k <= corte);
+  const bgDaily = dias.map(k => esOrdinario(k, sabado) ? c1 : css('--series-1-soft'));
+  const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:250};
+
+  grid.innerHTML = deptos.map((dep, idx) => {
+    const b = buckets.get(dep);
+    const R = calcular(b.meta, b.ejec, corte, dias, sabado);
+    const diff = R.diffFecha;
+    const diffStr = `${diff > 0 ? '+' : ''}${nf0.format(diff)}`;
+    const cumplText = R.cumpl != null ? `${pct(R.cumpl)} · ${R.st.t}` : R.st.t;
+    return `<article class="card" style="padding:12px 14px;background:var(--bg)">
+      <header style="margin-bottom:6px;align-items:flex-start">
+        <div>
+          <h3 style="margin:0;font-size:14px">${esc(dep)}</h3>
+          <p style="margin:2px 0 0;font-size:11px;color:var(--text-secondary)">Ejec: <strong>${nf0.format(R.ejecFecha)}</strong> / Meta: ${nf0.format(R.metaFecha)} (<span class="${diff>=0?'up':'down'}">${diffStr}</span>)</p>
+        </div>
+        <div style="text-align:right">
+          ${badge(R.st, cumplText)}
+          <div style="font-size:10px;color:var(--text-secondary);margin-top:1px">Cumpl. al corte</div>
+        </div>
+      </header>
+      <figure class="mini"><canvas id="chDep_${idx}"></canvas></figure>
+    </article>`;
+  }).join('');
+
+  deptos.forEach((dep, idx) => {
+    const b = buckets.get(dep);
+    const R = calcular(b.meta, b.ejec, corte, dias, sabado);
+    const dataEjec = dias.map((k,i) => hasta[i] ? (R.eD[k]||0) : null);
+    const dataMeta = dias.map(k => R.mD[k]||0);
+
+    const ch = new Chart(document.getElementById(`chDep_${idx}`), {
+      type:'bar',
+      data:{
+        labels,
+        datasets:[
+          {type:'bar', label:'Ejecutado', data:dataEjec, backgroundColor:bgDaily, borderRadius:3, maxBarThickness:14, order:2},
+          {type:'line', label:'Meta diaria', data:dataMeta, borderColor:c2, backgroundColor:c2, borderWidth:1.8, pointRadius:0, stepped:'middle', order:1}
+        ]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false, animation:anim,
+        layout:{padding:{top:16}},
+        interaction:{mode:'index', intersect:false},
+        plugins:{
+          legend:{display:false},
+          datalabels:{
+            display: ctx => ctx.datasetIndex === 0 && ctx.dataset.data[ctx.dataIndex] != null && ctx.dataset.data[ctx.dataIndex] > 0,
+            anchor:'end', align:'top', offset:1,
+            color: txMain,
+            font:{size:9, weight:'600'},
+            formatter: v => nf0.format(v)
+          },
+          tooltip:{callbacks:{
+            title: items => `${dep} · ${nombreDia(dias[items[0].dataIndex])}`,
+            label: c => `${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`
+          }}
+        },
+        scales:{
+          x:{grid:{display:false}, ticks:{color:tx, font:{size:10}, maxRotation:0}},
+          y:{beginAtZero:true, grace:'12%', grid:{color:gr}, border:{display:false}, ticks:{color:tx, font:{size:10}}}
+        }
+      }
+    });
+    deptCharts.set(dep, ch);
+  });
+}
+
+/* =================== TABLAS =================== */
 let orden={col:'cumpl',dir:1};
 function renderCumplimiento(GTodos, GFiltrado, T){
   const estados = [
@@ -603,21 +916,26 @@ function renderCumplimiento(GTodos, GFiltrado, T){
   }).join('');
   $('#estadoChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{ filtroEstado=b.dataset.est; render(); });
 
-  const cols=[['g','Zona'],['metaMes','Meta mes'],['metaFecha','Meta a la fecha'],['ejecFecha','Ejecutado'],['cumpl','% Cumpl.'],['avance','% Avance mes'],['promOrd','Prom. día ord.'],['ritmoReq','Ritmo req.'],['cumplProy','Proy. cierre'],['estado','Estado']];
+  const cols=[['g','Zona'],['metaMes','Meta mes'],['metaFecha','Meta a la fecha'],['ejecFecha','Ejecutado'],['diffFecha','Diferencia'],['cumpl','% Cumpl.'],['avance','% Avance mes'],['promOrd','Prom. día ord.'],['ritmoReq','Ritmo req.'],['cumplProy','Proy. cierre'],['estado','Estado']];
   const sorted=[...GFiltrado].sort((x,y)=>{
     const c=orden.col==='estado'?'cumpl':orden.col;
     const vx=c==='g'?x.g:x.R[c], vy=c==='g'?y.g:y.R[c];
     if(c==='g') return vx.localeCompare(vy,'es')*orden.dir;
     return ((vx??-1)-(vy??-1))*orden.dir;
   });
-  const fila=(n,R,tag='td')=>`<tr><${tag}>${esc(n)}</${tag}><td>${nf0.format(R.metaMes)}</td><td>${nf0.format(R.metaFecha)}</td><td>${nf0.format(R.ejecFecha)}</td>
+  const fila=(n,R,tag='td')=>{
+    const diff = R.diffFecha;
+    const diffCls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+    return `<tr><${tag}>${esc(n)}</${tag}><td>${nf0.format(R.metaMes)}</td><td>${nf0.format(R.metaFecha)}</td><td>${nf0.format(R.ejecFecha)}</td>
+    <td class="${diffCls}">${diff>0?'+':''}${nf0.format(diff)}</td>
     <td>${pct(R.cumpl)}<div class="bar" title="Marca = 100 %"><span style="width:${Math.min(100,(R.cumpl||0)*100/1.2)}%"></span><b style="left:${100/1.2}%"></b></div></td>
     <td>${pct(R.avance)}</td><td>${nf1.format(R.promOrd)}</td>
     <td>${R.ritmoReq==null?'—':nf1.format(R.ritmoReq)}${R.ritmoReq!=null&&R.promOrd&&R.ritmoReq>R.promOrd*CONFIG.aceleracionRequerida?' <span class="down" title="Debe acelerar">▲</span>':''}</td>
     <td>${pct(R.cumplProy)}</td><td>${badge(R.st)}</td></tr>`;
+  };
   $('#tCumpl').innerHTML=`<caption>Clic en un encabezado para ordenar. La barra llega a la marca negra al 100 %.</caption>
     <thead><tr>${cols.map(([c,t])=>`<th data-col="${c}" scope="col">${t}${orden.col===c?(orden.dir>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead>
-    <tbody>${sorted.length ? sorted.map(({g,R})=>fila(g,R)).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--text-secondary)">Ninguna zona coincide con el filtro actual</td></tr>'}</tbody>
+    <tbody>${sorted.length ? sorted.map(({g,R})=>fila(g,R)).join('') : '<tr><td colspan="11" style="text-align:center;color:var(--text-secondary)">Ninguna zona coincide con el filtro actual</td></tr>'}</tbody>
     <tfoot>${fila('Total General',T).replace(/^<tr>|<\/tr>$/g,'')}</tfoot>`;
   $('#tCumpl').querySelectorAll('th').forEach(th=>th.onclick=()=>{const c=th.dataset.col; orden={col:c,dir:orden.col===c?-orden.dir:1}; render();});
 }
@@ -661,29 +979,6 @@ function renderVariacion(G,T,corte){
     <tbody>${G.map(({g,R})=>`<tr>${fila(g,R)}</tr>`).join('')}</tbody><tfoot><tr>${fila('Total',T)}</tr></tfoot>`;
 }
 
-function renderAlertas(GF, corte, hayReporteCorte){
-  const A=[]; const S={critico:{c:'var(--critical)',i:'✖',t:'Crítico'},serio:{c:'var(--serious)',i:'◆',t:'Alerta'},aviso:{c:'var(--warning)',i:'▲',t:'Aviso'}};
-  for(const {g,R} of GF){
-    if(R.metaFecha===0) continue;
-    if(hayReporteCorte && esOrdinario(corte) && (R.mD[corte]||0)>0 && !R.eTiene[corte])
-      A.push({s:'critico',g,m:'Sin reporte de ejecución en la fecha de corte',d:`Meta del día: ${nf0.format(R.mD[corte])}`});
-    if(R.cumpl!=null && R.cumpl<CONFIG.umbrales.alerta)
-      A.push({s:'critico',g,m:`Cumplimiento acumulado de ${pct(R.cumpl)}`,d:`Ejecutado ${nf0.format(R.ejecFecha)} de ${nf0.format(R.metaFecha)} a la fecha`});
-    if(R.ritmoReq!=null && R.promOrd>0 && R.ritmoReq>R.promOrd*CONFIG.aceleracionRequerida)
-      A.push({s:'serio',g,m:`Debe acelerar ${pct(R.ritmoReq/R.promOrd-1)} para cerrar la meta`,d:`Requiere ${nf1.format(R.ritmoReq)}/día vs. promedio ${nf1.format(R.promOrd)}/día · proyección ${pct(R.cumplProy)}`});
-    const p=anteriorOrdinario(corte,R);
-    if(p && R.eTiene[corte]){ const a=R.eD[p]||0, h=R.eD[corte]||0;
-      if(a>0 && (a-h)/a>=CONFIG.caidaDiaAnterior) A.push({s:'aviso',g,m:`Caída de ${pct((a-h)/a)} vs. día anterior`,d:`${nf0.format(a)} → ${nf0.format(h)} (${nombreDia(p)} → ${nombreDia(corte)})`}); }
-    let racha=0; for(const k of [...R.ordHasta].reverse()){ if((R.mD[k]||0)>0 && (R.eD[k]||0)<R.mD[k]) racha++; else break; }
-    if(racha>=CONFIG.rachaBajoMeta) A.push({s:'aviso',g,m:`${racha} días ordinarios seguidos bajo la meta diaria`,d:'Tendencia sostenida, no un día aislado'});
-  }
-  const rank={critico:0,serio:1,aviso:2}; A.sort((x,y)=>rank[x.s]-rank[y.s]||x.g.localeCompare(y.g,'es'));
-  const cnt=k=>A.filter(a=>a.s===k).length;
-  $('#alertChips').innerHTML=Object.entries(S).map(([k,v])=>`<span class="chip" style="cursor:default"><span class="dot" style="background:${v.c};width:8px;height:8px"></span> ${v.t}: ${cnt(k)}</span>`).join('');
-  $('#alertas').innerHTML = A.length ? A.map(a=>`<li style="--c:${S[a.s].c}"><span class="ico" aria-hidden="true" style="color:${S[a.s].c}">${S[a.s].i}</span><div><strong>${esc(a.g)} — ${a.m}</strong><small>${S[a.s].t} · ${a.d}</small></div></li>`).join('')
-    : '<li style="--c:var(--good)"><span class="ico" style="color:var(--good)">✔</span><div><strong>Sin alertas</strong><small>Todas las zonas dentro de los umbrales</small></div></li>';
-}
-
 /* =================== EXPORTAR REPORTE =================== */
 function exportarExcel(){
   if(!ultimoReporte.length){ aviso('No hay datos cargados para exportar.', true); return; }
@@ -693,6 +988,7 @@ function exportarExcel(){
     'Meta Mes': R.metaMes,
     'Meta a la Fecha': R.metaFecha,
     'Ejecutado a la Fecha': R.ejecFecha,
+    'Diferencia al Corte': R.diffFecha,
     '% Cumplimiento': R.cumpl != null ? Number((R.cumpl*100).toFixed(1)) : 0,
     '% Avance Mes': R.avance != null ? Number((R.avance*100).toFixed(1)) : 0,
     'Promedio Día Ordinario': Number(R.promOrd.toFixed(1)),
@@ -750,7 +1046,7 @@ function reportarError(msg){
 window.addEventListener('error',e=>reportarError(`Error inesperado: ${e.message}`));
 window.addEventListener('unhandledrejection',e=>reportarError(`Error inesperado: ${e.reason?.message||e.reason}`));
 
-/* =================== CONFIRMAR CARGA =================== */
+/* =================== CONFIRMAR CARGA EXCEL =================== */
 function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas}){
   const dlg=$('#dlgCarga');
   const tot=resumen.reduce((s,r)=>s+r.nuevas+r.actualizadas,0);
@@ -766,6 +1062,32 @@ function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas}){
   return new Promise(res=>{ dlg.onclose=()=>res(dlg.returnValue==='ok'); });
 }
 
+/* =================== GUARDADO CENTRALIZADO (EXCEL O MANUAL) =================== */
+async function procesarGuardado(tipo, rows, fuenteNombre, porUsuario){
+  if(window.Store && Store.puedeEditar()){
+    aviso('Guardando en la nube…');
+    const r = await Store.guardar(tipo, rows, fuenteNombre, porUsuario);
+    aviso(r.mensaje, !r.ok);
+    if(r.ok && r.meses.length && r.meses[0] !== $('#fMes').value){
+      $('#fMes').value = r.meses[0];
+      cambiarMes();
+    }
+    return r.ok;
+  }
+  if(origen!=='local'){ META=[]; EJEC=[]; origen='local'; }
+  const k=r=>`${r.fecha}|${norm(r.depto)}|${norm(r.op)}`;
+  const dest = tipo==='meta' ? META : EJEC;
+  const idx=new Map(dest.map((r,i)=>[k(r),i]));
+  rows.forEach(r=>{ const i=idx.get(k(r)); if(i==null) dest.push(r); else dest[i]=r; });
+  const mesArchivo=rows.map(r=>mesDe(r.fecha)).sort().at(-1);
+  poblarFiltros();
+  if(mesArchivo){ $('#fMes').value=mesArchivo; ajustarCorteInput(mesArchivo, $('#fCorte'), 'fCorte', false); }
+  render();
+  const falta = !META.length?' Falta cargar la meta diaria.': !EJEC.length?' Falta cargar la ejecución diaria.':'';
+  aviso(`"${fuenteNombre}": ${nf0.format(rows.length)} registro(s) en pantalla (NO guardados: sin conexión).${falta}`);
+  return true;
+}
+
 /* =================== CARGA DE ARCHIVOS =================== */
 async function onFile(ev, tipo){
   const file=ev.target.files[0]; ev.target.value=''; if(!file) return;
@@ -777,23 +1099,41 @@ async function onFile(ev, tipo){
       if(!await confirmarCarga({tipo, archivo:file.name, resumen, descartadas, repetidas})){ aviso('Carga cancelada.'); return; }
       const por=$('#cargadoPor').value.trim();
       try{ localStorage.setItem('cargadoPor',por); }catch(e){}
-      aviso('Guardando en la nube…');
-      const r=await Store.guardar(tipo, rows, file.name, por);
-      aviso(r.mensaje, !r.ok);
-      if(r.ok && r.meses.length && r.meses[0]!==$('#fMes').value){ $('#fMes').value=r.meses[0]; cambiarMes(); }
+      await procesarGuardado(tipo, rows, file.name, por);
       return;
     }
-    if(origen!=='local'){ META=[]; EJEC=[]; origen='local'; }
-    const k=r=>`${r.fecha}|${norm(r.depto)}|${norm(r.op)}`;
-    const dest = tipo==='meta' ? META : EJEC;
-    const idx=new Map(dest.map((r,i)=>[k(r),i]));
-    rows.forEach(r=>{ const i=idx.get(k(r)); if(i==null) dest.push(r); else dest[i]=r; });
-    const mesArchivo=rows.map(r=>mesDe(r.fecha)).sort().at(-1);
-    poblarFiltros(); if(mesArchivo){ $('#fMes').value=mesArchivo; ajustarCorte(); } render();
-    const falta = !META.length?' Falta cargar la meta diaria.': !EJEC.length?' Falta cargar la ejecución diaria.':'';
-    aviso(`"${file.name}": ${nf0.format(rows.length)} filas en pantalla (NO guardadas: sin conexión).${descartadas?` ${descartadas} descartadas.`:''}${falta}`);
+    await procesarGuardado(tipo, rows, file.name, '');
   }catch(e){ aviso(e.message,true); }
 }
+
+/* =================== FORMULARIO DE INGRESO MANUAL =================== */
+$('#formManual').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const tipo = $('#mTipo').value;
+  const fecha = $('#mFecha').value;
+  const depto = normLabel($('#mDepto').value);
+  const op = normLabel($('#mOp').value);
+  const valor = Number($('#mValor').value);
+  const por = $('#mPor').value.trim();
+
+  if(!fecha || !depto || !op || !isFinite(valor) || valor < 0){
+    aviso('Por favor completa todos los campos del formulario con valores válidos.', true);
+    return;
+  }
+
+  const btn = $('#btnManualOk');
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+  try {
+    try { localStorage.setItem('cargadoPor', por); } catch(e) {}
+    const fila = { fecha, depto, op, [tipo]: valor };
+    const ok = await procesarGuardado(tipo, [fila], 'Formulario manual', por);
+    if(ok) $('#mValor').value = '';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Guardar dato';
+  }
+});
 
 /* =================== API PARA LA CAPA FIREBASE =================== */
 function cambiarMes(){
@@ -801,6 +1141,13 @@ function cambiarMes(){
   if(origen==='nube' && window.Store) { Store.suscribirMes($('#fMes').value); return; }
   poblarFiltros(); render();
 }
+
+function cambiarMesDeptos(){
+  ajustarCorteInput($('#dMes').value, $('#dCorte'), 'dCorte', true);
+  renderDeptosModule();
+  guardarFiltros();
+}
+
 window.App = {
   setMeses(meses){ MESES_NUBE=meses; },
   setDatos(meta, ejec){
@@ -815,7 +1162,8 @@ window.App = {
   modoDemo(){
     MESES_NUBE=null;
     const d=generarDemo(); META=d.meta; EJEC=d.ejec; origen='demo';
-    $('#fMes').value=''; $('#fCorte').value=''; filtroEstado='*'; inicializado=false;
+    $('#fMes').value=''; $('#fCorte').value=''; $('#dMes').value=''; $('#dCorte').value='';
+    filtroEstado='*'; inicializado=false;
     poblarFiltros(); render();
   },
   modoNubeVacio(){ MESES_NUBE=[]; META=[]; EJEC=[]; origen='nube'; poblarFiltros(); render(); },
@@ -836,9 +1184,16 @@ $('#btnPlantilla').addEventListener('click',()=>{
   XLSX.utils.book_append_sheet(wb2,XLSX.utils.json_to_sheet([{Fecha:'2026-12-01',Departamento:'Atlántico','Operación':'FTTH',Ejecutado:57}]),'Ejecucion');
   XLSX.writeFile(wb2,'plantilla_ejecucion_diaria.xlsx');
 });
+
 $('#fMes').addEventListener('change',cambiarMes);
-['#fDepto','#fOp','#fCorte','#fGrupo','#fSabado'].forEach(s=>$(s).addEventListener('change',render));
+['#fCorte','#fGrupo','#fSabado'].forEach(s=>$(s).addEventListener('change',render));
 $('#fBuscar').addEventListener('input', pedirRender);
+
+// Eventos del módulo de departamentos
+$('#dMes').addEventListener('change', cambiarMesDeptos);
+['#dCorte','#dGrupo','#dSabado'].forEach(s=>$(s).addEventListener('change',()=>{ renderDeptosModule(); guardarFiltros(); }));
+$('#dBuscar').addEventListener('input', ()=>{ renderDeptosModule(); });
+
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pedirRender(); });
 window.addEventListener('pageshow',e=>{ if(e.persisted) pedirRender(); });
@@ -865,7 +1220,7 @@ const $ = s => document.querySelector(s);
 const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||'Tiempo de espera agotado')), ms))]);
 const COLECCION = { meta:'meta', ejec:'ejecucion' };
 const CAMPO = { meta:'meta', ejec:'ejec' };
-const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const kf = r => `${r.f}|${norm(r.d)}|${norm(r.o)}`;
 const aFirestore = (r,tipo) => ({ f:r.fecha, d:r.depto, o:r.op, v:r[CAMPO[tipo]] });
 const deFirestore = (r,tipo) => ({ fecha:r.f, depto:r.d, op:r.o, [CAMPO[tipo]]:r.v });
@@ -904,6 +1259,7 @@ function suscribirMes(mes){
     if(datos.meta==null||datos.ejec==null) return;
     clearTimeout(timerTarda);
     $('#fMes').value=mes;
+    if(!$('#dMes').value) $('#dMes').value=mes;
     App.setDatos(datos.meta, datos.ejec);
     if(primera){ primera=false; App.aviso(''); }
   };
