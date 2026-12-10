@@ -2,11 +2,20 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Seguimiento presupuesto de instalaciones</title>
+<title>InstalaPresupuesto · Seguimiento de presupuesto de instalaciones</title>
+<meta name="theme-color" content="#013a9e">
+<meta name="description" content="Seguimiento y control diario de la ejecución del presupuesto de instalaciones.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="InstalaPresupuesto">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -106,6 +115,73 @@ footer{padding:0 24px 24px;color:var(--text-secondary);font-size:12px}
 @media (max-width:640px){.kpis{grid-template-columns:1fr 1fr} .kpi .v{font-size:21px} .grid-2,.grid-3{grid-template-columns:1fr} header.app,nav.view-menu,nav.filters,main{padding-left:12px;padding-right:12px}}
 
 body.booting .solo-editor{visibility:hidden}
+/* Roles: lo marcado .solo-editor solo lo ve el Administrador */
+body:not(.rol-admin) .solo-editor{display:none!important}
+
+/* Marca y sesión */
+.marca{display:flex;align-items:center;gap:12px;min-width:0}
+.marca img{width:44px;height:44px;border-radius:10px;flex:none}
+.sesion{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-secondary)}
+.rol-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--series-1-soft);color:var(--text-primary)}
+body.rol-admin .rol-tag{background:var(--series-1);color:#fff}
+
+/* Pantalla de ingreso */
+#login{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#013a9e 0%,#0a1f4d 100%);overflow:auto}
+#login .caja{background:var(--surface-1);color:var(--text-primary);border-radius:16px;padding:24px;width:min(380px,100%);box-shadow:0 20px 50px rgb(0 0 0 / .35);text-align:center}
+#login .caja img{width:132px;height:132px;border-radius:24px;margin:0 auto 8px;display:block}
+#login h1{font-size:18px;margin:4px 0}
+#login p{margin:0 0 14px;color:var(--text-secondary);font-size:13px}
+#login form{display:grid;gap:8px;text-align:left}
+#login input{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);width:100%}
+#login .btn{justify-content:center;width:100%;min-height:44px}
+#login .sep{display:flex;align-items:center;gap:8px;color:var(--text-secondary);font-size:12px;margin:12px 0}
+#login .sep::before,#login .sep::after{content:"";flex:1;height:1px;background:var(--border)}
+#login .enlaces{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+#login .enlaces button{background:none;border:0;color:var(--series-1);font:inherit;font-size:12px;cursor:pointer;padding:6px 0}
+#loginMsg{min-height:18px;font-size:12px;margin-top:10px;color:var(--text-secondary)}
+#loginMsg.error{color:var(--critical-ink)}
+
+/* Zoom de gráficas */
+figure{position:relative}
+.zoom-btn{position:absolute;top:-4px;right:0;z-index:3;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:.85}
+.zoom-btn:hover{opacity:1;border-color:var(--series-1)}
+#zoom{position:fixed;inset:0;z-index:70;background:var(--surface-1);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#zoom header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#zoom header h2{margin:0;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zoom .btn{min-height:40px}
+.zoom-cuerpo{flex:1;min-height:0;overflow:auto}
+.zoom-cuerpo figure{height:100%!important;min-height:300px}
+.zoom-cuerpo .zoom-btn{display:none}
+body.zoom-abierto{overflow:hidden}
+
+.filtros-toggle{display:none}
+@media (max-height:520px){ nav.filters{position:static} }
+@media (max-width:640px){
+  header.app{padding:10px 12px;gap:8px}
+  header.app h1{font-size:15px}
+  header.app p{font-size:12px}
+  .marca img{width:36px;height:36px}
+  .loaders{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .loaders .btn{flex:none;font-size:13px;padding:7px 10px}
+  /* menú de vistas como barra inferior tipo app */
+  nav.view-menu{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 6px max(6px,env(safe-area-inset-bottom));gap:4px;flex-wrap:nowrap;border-top:1px solid var(--border);border-bottom:0;box-shadow:0 -4px 14px rgb(0 0 0 / .08)}
+  .menu-btn{flex:1;flex-direction:column;gap:2px;padding:6px 4px;font-size:11px;border:0;background:transparent;min-height:48px;justify-content:center}
+  .menu-btn .ico{font-size:18px}
+  main{padding-bottom:90px}
+  footer{padding-bottom:90px}
+  /* filtros plegables */
+  .filtros-toggle{display:flex;width:100%;justify-content:space-between;min-height:44px}
+  nav.filters:not(.abierta), .sub-filters:not(.abierta){display:none}
+  nav.filters{position:static}
+  nav.filters label, nav.filters .filter-group, .sub-filters label, .sub-filters .filter-group{width:100%}
+  nav.filters select, nav.filters input, .sub-filters select, .sub-filters input{width:100%;min-height:40px}
+  .tile{min-height:36px}
+  /* tablas: primera columna fija al desplazar */
+  th:first-child,td:first-child{position:sticky;left:0;background:var(--surface-1);z-index:1}
+  thead th:first-child,tfoot td:first-child{z-index:3}
+  section.card{padding:12px}
+  figure{height:300px}
+}
 dialog{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-1);color:var(--text-primary);max-width:min(640px,94vw);padding:20px}
 dialog::backdrop{background:rgb(0 0 0 / .45)}
 dialog h2{margin:0 0 10px;font-size:16px}
@@ -117,9 +193,12 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 <body class="booting">
 
 <header class="app">
-  <div>
-    <h1>Seguimiento al presupuesto de instalaciones</h1>
-    <p id="subtitulo">Cumplimiento mensual por departamento y operación</p>
+  <div class="marca">
+    <img src="icons/icon-192.png" alt="" width="44" height="44">
+    <div>
+      <h1>Seguimiento al presupuesto de instalaciones</h1>
+      <p id="subtitulo">Cumplimiento mensual por departamento y operación</p>
+    </div>
   </div>
   <div class="loaders">
     <label class="btn primary solo-editor">📥 Meta diaria (.xlsx)<input type="file" id="fileMeta" accept=".xlsx,.xls,.csv"></label>
@@ -128,14 +207,20 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
     <button class="btn solo-editor" id="btnPlantilla" type="button">Plantillas</button>
     <button class="btn" id="btnLimpiarCache" type="button" title="Forzar actualización y borrar caché local">🔄 Actualizar app</button>
     <button class="btn" id="btnDemo" type="button" hidden>Datos de ejemplo</button>
+    <button class="btn" id="btnInstalar" type="button" hidden>📲 Instalar app</button>
+  </div>
+  <div class="sesion">
+    <span id="sesion"></span><span class="rol-tag" id="rolTag" hidden></span>
+    <button class="btn solo-editor" id="btnUsuarios" type="button">👥 Usuarios</button>
+    <button class="btn" id="btnLogout" type="button" hidden>Salir</button>
   </div>
 </header>
 
 <!-- MENÚ PRINCIPAL DE NAVEGACIÓN ENTRE VISTAS -->
 <nav class="view-menu" role="tablist" aria-label="Vistas del tablero">
-  <button type="button" class="menu-btn" data-vista="general" aria-selected="true">📊 Vista general</button>
-  <button type="button" class="menu-btn" data-vista="deptos" aria-selected="false">🗺️ Gráficas por departamento</button>
-  <button type="button" class="menu-btn solo-editor" data-vista="manual" aria-selected="false">✍️ Ingreso manual de datos</button>
+  <button type="button" class="menu-btn" data-vista="general" aria-selected="true"><span class="ico">📊</span><span>Vista general</span></button>
+  <button type="button" class="menu-btn" data-vista="deptos" aria-selected="false"><span class="ico">🗺️</span><span>Por departamento</span></button>
+  <button type="button" class="menu-btn solo-editor" data-vista="manual" aria-selected="false"><span class="ico">✍️</span><span>Ingreso manual</span></button>
 </nav>
 
 <div id="banner" class="banner" role="status" hidden></div>
@@ -144,7 +229,8 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 <main id="contenido">
   <!-- ================= VISTA 1: GENERAL ================= -->
   <div id="vista-general" class="vista">
-    <nav class="filters" aria-label="Filtros principales" style="border-radius:var(--radius);border:1px solid var(--border);margin:-4px 0 0">
+    <button type="button" class="btn filtros-toggle" aria-expanded="false" aria-controls="filtrosGeneral"><span>⚙️ Filtros</span><span class="wk" id="resumenFiltros"></span></button>
+    <nav class="filters" id="filtrosGeneral" aria-label="Filtros principales" style="border-radius:var(--radius);border:1px solid var(--border);margin:-4px 0 0">
       <label>Mes <select id="fMes"></select></label>
       <div class="filter-group">
         <span>Departamento</span>
@@ -171,12 +257,12 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
     <div class="grid-2">
       <section class="card">
         <header><h2>Ejecución diaria vs. meta diaria</h2><p id="lblDiario"></p></header>
-        <figure><canvas id="chDiario"></canvas></figure>
+        <figure id="figDiario"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="chDiario"></canvas></figure>
         <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado</span><span><i style="background:var(--series-2)"></i>Meta diaria</span></div>
       </section>
       <section class="card">
         <header><h2>Acumulado del mes y proyección</h2><p id="lblAcum"></p></header>
-        <figure><canvas id="chAcum"></canvas></figure>
+        <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="chAcum"></canvas></figure>
         <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado acumulado</span><span><i style="background:var(--series-2)"></i>Meta acumulada</span><span><i style="background:repeating-linear-gradient(90deg,var(--series-1) 0 4px,transparent 4px 7px)"></i>Proyección a ritmo actual</span></div>
       </section>
     </div>
@@ -213,7 +299,8 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
           <span><i style="background:var(--series-2)"></i>Meta diaria</span>
         </div>
       </header>
-      <div class="sub-filters" aria-label="Segmentadores por departamento">
+      <button type="button" class="btn filtros-toggle" aria-expanded="false" aria-controls="filtrosDeptos"><span>⚙️ Filtros</span><span class="wk" id="resumenFiltrosD"></span></button>
+      <div class="sub-filters" id="filtrosDeptos" aria-label="Segmentadores por departamento">
         <label>Mes <select id="dMes"></select></label>
         <div class="filter-group">
           <span>Operación</span>
@@ -264,9 +351,6 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
         <label>Cantidad (Instalaciones)
           <input type="number" id="mValor" min="0" step="any" placeholder="0" required>
         </label>
-        <label>Registrado por (opcional)
-          <input type="text" id="mPor" maxlength="80" placeholder="Tu nombre">
-        </label>
         <div>
           <button class="btn primary" type="submit" id="btnManualOk" style="width:100%;justify-content:center">💾 Guardar dato</button>
         </div>
@@ -280,9 +364,54 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
   <form method="dialog">
     <h2 id="dlgCargaTitulo">Guardar</h2>
     <div id="dlgCargaCuerpo"></div>
-    <label class="wk" for="cargadoPor">Cargado por (opcional, queda en el historial)</label>
-    <input id="cargadoPor" maxlength="80" autocomplete="name" placeholder="Tu nombre" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary)">
+    <p class="wk">Quedará registrado a nombre de <strong id="cargaUsuario"></strong>.</p>
     <menu><button class="btn" value="cancelar">Cancelar</button><button class="btn primary" id="dlgCargaOk" value="ok">Guardar en la nube</button></menu>
+  </form>
+</dialog>
+
+<!-- PANTALLA DE INGRESO -->
+<section id="login" aria-labelledby="loginTitulo">
+  <div class="caja">
+    <img src="icons/icon-512.png" alt="InstalaPresupuesto">
+    <h1 id="loginTitulo">InstalaPresupuesto</h1>
+    <p>Seguimiento de presupuesto de instalaciones</p>
+    <div id="loginCuerpo">
+      <button class="btn primary" id="btnGoogle" type="button" hidden>Ingresar con Google</button>
+      <form id="formLogin" novalidate>
+        <input type="email" id="lgCorreo" placeholder="Correo" autocomplete="username" required>
+        <input type="password" id="lgClave" placeholder="Contraseña" autocomplete="current-password" required minlength="6">
+        <button class="btn primary" type="submit" id="btnIngresar">Ingresar</button>
+        <div class="enlaces" hidden>
+          <button type="button" id="btnCrear">Crear cuenta</button>
+          <button type="button" id="btnOlvido">¿Olvidaste la contraseña?</button>
+        </div>
+        <p class="wk" style="text-align:center;margin:6px 0 0">¿Sin acceso o sin contraseña? Pídela al administrador del tablero.</p>
+      </form>
+    </div>
+    <div id="loginMsg" role="status">Verificando sesión…</div>
+  </div>
+</section>
+
+<!-- GRÁFICA EN PANTALLA COMPLETA -->
+<div id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoomTitulo" hidden>
+  <header>
+    <button class="btn" type="button" id="btnZoomVolver">← Volver</button>
+    <h2 id="zoomTitulo"></h2>
+  </header>
+  <div class="zoom-cuerpo" id="zoomCuerpo"></div>
+</div>
+
+<!-- ADMINISTRADORES -->
+<dialog id="dlgUsuarios">
+  <form id="formUsuarios">
+    <h2>Usuarios con acceso</h2>
+    <p class="wk">Un correo por línea. Cada cuenta se crea primero en Firebase → Authentication → Agregar usuario.
+    El propietario siempre es Administrador y no aparece aquí. Un correo que no esté en ninguna lista no puede ver el tablero.</p>
+    <label for="u_admins">Administradores (importan, ingresan datos y gestionan usuarios)</label>
+    <textarea id="u_admins" style="width:100%;min-height:80px;font:13px/1.4 var(--font);padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary)"></textarea>
+    <label for="u_visitantes">Visitantes (solo consultan)</label>
+    <textarea id="u_visitantes" style="width:100%;min-height:80px;font:13px/1.4 var(--font);padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary)"></textarea>
+    <menu><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancelar</button><button class="btn primary" type="submit">Guardar</button></menu>
   </form>
 </dialog>
 
@@ -293,7 +422,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v3.1 · 2026-12-07 · menú vistas + % cumpl deptos';
+const VERSION = 'v4.1 · 2026-12-10 · PWA + roles por lista + vista móvil';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -317,6 +446,7 @@ const CONFIG = {
 let META = [], EJEC = [], origen = 'demo';
 let ultimoReporte = [];
 let vistaActiva = 'general';
+let zoomState = null;
 const charts = {};
 const deptCharts = new Map();
 const $ = s => document.querySelector(s);
@@ -325,8 +455,17 @@ const nf1 = new Intl.NumberFormat('es-CO',{maximumFractionDigits:1});
 const pct = v => (v==null||!isFinite(v)) ? '—' : nf1.format(v*100)+' %';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+/* =================== ROL =================== */
+const esAdmin = () => document.body.classList.contains('rol-admin');
+function soloAdmin(){
+  if(esAdmin()) return true;
+  aviso('Tu usuario es Visitante: solo puede consultar el tablero. Pide a un administrador que te dé permisos de edición.', true);
+  return false;
+}
+
 /* =================== NAVEGACIÓN DE VISTAS =================== */
 function cambiarVista(vista){
+  if(vista === 'manual' && !esAdmin()) vista = 'general';
   vistaActiva = vista;
   document.querySelectorAll('.menu-btn').forEach(btn => {
     btn.setAttribute('aria-selected', btn.dataset.vista === vista);
@@ -546,7 +685,6 @@ function poblarFiltros(){
   $('#dlDeptos').innerHTML = allDeptos.map(d=>`<option value="${esc(d)}">`).join('');
   $('#dlOps').innerHTML = allOps.map(o=>`<option value="${esc(o)}">`).join('');
   if(!$('#mFecha').value) $('#mFecha').value = ayerKey();
-  try { if(!$('#mPor').value) $('#mPor').value = localStorage.getItem('cargadoPor') || ''; } catch(e) {}
 
   ajustarCorteInput($('#fMes').value, $('#fCorte'), 'fCorte', !inicializado || forzarUltimoCorte);
   ajustarCorteInput($('#dMes').value, $('#dCorte'), 'dCorte', !inicializado);
@@ -684,6 +822,7 @@ function render(){
   }
 
   guardarFiltros();
+  resumirFiltros();
 }
 
 let renderPendiente=false;
@@ -710,9 +849,24 @@ function renderKPIs(T, ejecAyer, metaAyer, ayer){
 }
 
 function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+/* 'h' = celular en vertical: barras horizontales (un renglón por día), más fáciles de leer.
+   'v' = escritorio, tableta o celular girado: barras verticales. */
+const MQ_VERTICAL = matchMedia('(max-width:640px) and (orientation:portrait)');
+const modoGrafica = () => MQ_VERTICAL.matches ? 'h' : 'v';
+const INICIAL_DIA = 'DLMMJVS';
+const etiquetaDia = (k, modo) => modo==='h' ? `${fromKey(k).getDate()} ${INICIAL_DIA[fromKey(k).getDay()]}` : String(fromKey(k).getDate());
+// En barras horizontales la meta se marca con un trazo naranja en cada renglón (no una línea en zigzag)
+const datasetMetaMarca = (datos, color) => ({type:'line', label:'Meta diaria', data:datos.map(v=>v||null), showLine:false,
+  pointStyle:'line', pointRadius:9, pointHoverRadius:11, rotation:90, borderWidth:3, pointBorderColor:color, borderColor:color, backgroundColor:color, order:1});
+const etiquetasVisibles = ctx => ctx.datasetIndex === 0 && ctx.dataset.data[ctx.dataIndex] != null && ctx.dataset.data[ctx.dataIndex] > 0 && (ctx.chart.options.indexAxis==='y' || ctx.chart.width > 520);
+
 function renderCharts(T,corte){
   const c1=css('--series-1'), c2=css('--series-2'), tx=css('--text-secondary'), txMain=css('--text-primary'), gr=css('--border');
-  const labels=T.dias.map(k=>String(fromKey(k).getDate()));
+  const modo = modoGrafica(), horiz = modo==='h';
+  const figD = $('#figDiario');
+  if(!figD.closest('#zoomCuerpo')) figD.style.height = horiz ? `${T.dias.length*17+60}px` : '';
+  for(const id of ['chDiario','chAcum']) if(charts[id] && charts[id]._modo !== modo){ charts[id].destroy(); charts[id]=null; }
+  const labels=T.dias.map(k=>etiquetaDia(k,modo));
   const hasta=T.dias.map(k=>k<=corte);
   const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:300};
   const tooltipTitle = items => nombreDia(T.dias[items[0].dataIndex]) + (esOrdinario(T.dias[items[0].dataIndex])?'':' · no ordinario');
@@ -727,22 +881,25 @@ function renderCharts(T,corte){
   T.dias.forEach((k,i)=>{ b+=T.mD[k]||0; acM.push(b); if(hasta[i]){a+=T.eD[k]||0; acE.push(a); proy.push(k===corte?a:null);} else {acE.push(null);} });
   let p=a; T.dias.forEach((k,i)=>{ if(!hasta[i]){ if(esOrdinario(k)) p+=T.promOrd; proy[i]=Math.round(p);} });
 
+  const ejeValor = {beginAtZero:true,grace:'10%',grid:{color:gr},border:{display:false},ticks:{color:tx}};
+  const ejeDias = {grid:{display:false},ticks:{color:tx,autoSkip:!horiz,font:{size:horiz?10:12}}};
   const dailyOpts = {
     responsive:true, maintainAspectRatio:false, animation:anim,
-    layout:{padding:{top:20}},
-    interaction:{mode:'index',intersect:false},
+    indexAxis: horiz ? 'y' : 'x',
+    layout:{padding: horiz ? {right:28, top:30} : {top:20}},
+    interaction:{mode:'index',intersect:false, axis: horiz ? 'y' : 'x'},
     plugins:{
       legend:{display:false},
       datalabels:{
-        display: ctx => ctx.datasetIndex === 0 && ctx.dataset.data[ctx.dataIndex] != null && ctx.dataset.data[ctx.dataIndex] > 0,
-        anchor:'end', align:'top', offset:2,
+        display: etiquetasVisibles,
+        anchor:'end', align: horiz ? 'right' : 'top', offset:2,
         color: txMain,
         font:{size:10, weight:'600'},
         formatter: v => nf0.format(v)
       },
       tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}
     },
-    scales:{x:{grid:{display:false},ticks:{color:tx}},y:{beginAtZero:true,grace:'10%',grid:{color:gr},border:{display:false},ticks:{color:tx}}}
+    scales: horiz ? {x:ejeValor, y:ejeDias} : {x:ejeDias, y:ejeValor}
   };
 
   const acumOpts = {
@@ -753,7 +910,7 @@ function renderCharts(T,corte){
       datalabels:{display:false},
       tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}
     },
-    scales:{x:{grid:{display:false},ticks:{color:tx}},y:{beginAtZero:true,grid:{color:gr},border:{display:false},ticks:{color:tx}}}
+    scales:{x:{grid:{display:false},ticks:{color:tx,maxTicksLimit: horiz ? 8 : undefined, maxRotation:0}},y:{beginAtZero:true,grid:{color:gr},border:{display:false},ticks:{color:tx}}}
   };
 
   if(charts.chDiario && charts.chDiario.canvas.offsetParent){
@@ -761,7 +918,7 @@ function renderCharts(T,corte){
     ch.data.labels = labels;
     ch.data.datasets[0].data = dataDaily[0];
     ch.data.datasets[0].backgroundColor = bgDaily;
-    ch.data.datasets[1].data = dataDaily[1];
+    ch.data.datasets[1].data = horiz ? dataDaily[1].map(v=>v||null) : dataDaily[1];
     ch.options = dailyOpts;
     ch.update();
   } else {
@@ -770,10 +927,12 @@ function renderCharts(T,corte){
       type:'bar',
       data:{labels, datasets:[
         {type:'bar',label:'Ejecutado',data:dataDaily[0],backgroundColor:bgDaily,borderRadius:4,maxBarThickness:20,order:2},
-        {type:'line',label:'Meta diaria',data:dataDaily[1],borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,stepped:'middle',order:1}
+        horiz ? datasetMetaMarca(dataDaily[1], c2)
+              : {type:'line',label:'Meta diaria',data:dataDaily[1],borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,stepped:'middle',order:1}
       ]},
       options:dailyOpts
     });
+    charts.chDiario._modo = modo;
   }
 
   if(charts.chAcum && charts.chAcum.canvas.offsetParent){
@@ -795,14 +954,17 @@ function renderCharts(T,corte){
       ]},
       options:acumOpts
     });
+    charts.chAcum._modo = modo;
   }
 
-  $('#lblDiario').textContent='Barras claras = domingo/festivo';
+  $('#lblDiario').textContent = horiz ? 'Un renglón por día · claros = domingo/festivo' : 'Barras claras = domingo/festivo';
   $('#lblAcum').textContent=`Proyección: ${nf0.format(T.proyeccion)} (${pct(T.cumplProy)})`;
 }
 
 /* =================== MÓDULO GRÁFICAS POR DEPARTAMENTO (3 COLUMNAS) =================== */
+let deptosPendiente = false;
 function renderDeptosModule(){
+  if(zoomState){ deptosPendiente = true; return; }   // no destruir la gráfica que se está viendo ampliada
   const corte = $('#dCorte').value;
   const mes = $('#dMes').value;
   const sabado = $('#dSabado').checked;
@@ -853,7 +1015,7 @@ function renderDeptosModule(){
           <div style="font-size:10px;color:var(--text-secondary);margin-top:1px">Cumpl. al corte</div>
         </div>
       </header>
-      <figure class="mini"><canvas id="chDep_${idx}"></canvas></figure>
+      <figure class="mini"><button type="button" class="zoom-btn" aria-label="Ver ${esc(dep)} en pantalla completa" title="Pantalla completa">⛶</button><canvas id="chDep_${idx}"></canvas></figure>
     </article>`;
   }).join('');
 
@@ -863,40 +1025,53 @@ function renderDeptosModule(){
     const dataEjec = dias.map((k,i) => hasta[i] ? (R.eD[k]||0) : null);
     const dataMeta = dias.map(k => R.mD[k]||0);
 
-    const ch = new Chart(document.getElementById(`chDep_${idx}`), {
-      type:'bar',
-      data:{
-        labels,
-        datasets:[
-          {type:'bar', label:'Ejecutado', data:dataEjec, backgroundColor:bgDaily, borderRadius:3, maxBarThickness:14, order:2},
-          {type:'line', label:'Meta diaria', data:dataMeta, borderColor:c2, backgroundColor:c2, borderWidth:1.8, pointRadius:0, stepped:'middle', order:1}
-        ]
-      },
-      options:{
-        responsive:true, maintainAspectRatio:false, animation:anim,
-        layout:{padding:{top:16}},
-        interaction:{mode:'index', intersect:false},
-        plugins:{
-          legend:{display:false},
-          datalabels:{
-            display: ctx => ctx.datasetIndex === 0 && ctx.dataset.data[ctx.dataIndex] != null && ctx.dataset.data[ctx.dataIndex] > 0,
-            anchor:'end', align:'top', offset:1,
-            color: txMain,
-            font:{size:9, weight:'600'},
-            formatter: v => nf0.format(v)
-          },
-          tooltip:{callbacks:{
-            title: items => `${dep} · ${nombreDia(dias[items[0].dataIndex])}`,
-            label: c => `${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`
-          }}
-        },
-        scales:{
-          x:{grid:{display:false}, ticks:{color:tx, font:{size:10}, maxRotation:0}},
-          y:{beginAtZero:true, grace:'12%', grid:{color:gr}, border:{display:false}, ticks:{color:tx, font:{size:10}}}
-        }
-      }
-    });
+    const params = {dep, dias, corte, sabado, dataEjec, dataMeta};
+    const cv = document.getElementById(`chDep_${idx}`);
+    cv._params = params;
+    const ch = crearGraficaDepto(cv, params, 'v');
     deptCharts.set(dep, ch);
+  });
+}
+
+function crearGraficaDepto(canvas, {dep, dias, corte, sabado, dataEjec, dataMeta}, modo){
+  Chart.getChart(canvas)?.destroy();
+  const horiz = modo === 'h';
+  const c1=css('--series-1'), c2=css('--series-2'), tx=css('--text-secondary'), txMain=css('--text-primary'), gr=css('--border');
+  const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:250};
+  const bgDaily = dias.map(k => esOrdinario(k, sabado) ? c1 : css('--series-1-soft'));
+  const ejeValor = {beginAtZero:true, grace:'12%', grid:{color:gr}, border:{display:false}, ticks:{color:tx, font:{size:10}}};
+  const ejeDias = {grid:{display:false}, ticks:{color:tx, font:{size:10}, maxRotation:0, autoSkip:!horiz}};
+  return new Chart(canvas, {
+    type:'bar',
+    data:{
+      labels: dias.map(k => etiquetaDia(k, modo)),
+      datasets:[
+        {type:'bar', label:'Ejecutado', data:dataEjec, backgroundColor:bgDaily, borderRadius:3, maxBarThickness:14, order:2},
+        horiz ? datasetMetaMarca(dataMeta, c2)
+              : {type:'line', label:'Meta diaria', data:dataMeta, borderColor:c2, backgroundColor:c2, borderWidth:1.8, pointRadius:0, stepped:'middle', order:1}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:anim,
+      indexAxis: horiz ? 'y' : 'x',
+      layout:{padding: horiz ? {right:26, top:30} : {top:16}},
+      interaction:{mode:'index', intersect:false, axis: horiz ? 'y' : 'x'},
+      plugins:{
+        legend:{display:false},
+        datalabels:{
+          display: etiquetasVisibles,
+          anchor:'end', align: horiz ? 'right' : 'top', offset:1,
+          color: txMain,
+          font:{size:9, weight:'600'},
+          formatter: v => nf0.format(v)
+        },
+        tooltip:{callbacks:{
+          title: items => `${dep} · ${nombreDia(dias[items[0].dataIndex])}`,
+          label: c => `${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`
+        }}
+      },
+      scales: horiz ? {x:ejeValor, y:ejeDias} : {x:ejeDias, y:ejeValor}
+    }
   });
 }
 
@@ -1007,10 +1182,12 @@ $('#btnLimpiarCache').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'Limpiando...';
   try {
-    const usuario = localStorage.getItem('cargadoPor');
     sessionStorage.clear();
     localStorage.clear();
-    if (usuario) localStorage.setItem('cargadoPor', usuario);
+    if (navigator.serviceWorker) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
 
     if (window.indexedDB && indexedDB.databases) {
       const dbs = await indexedDB.databases();
@@ -1057,7 +1234,7 @@ function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas}){
     <p class="wk">Las combinaciones fecha + departamento + operación que ya existen se reemplazan; las que no vienen en el archivo se conservan.
     ${descartadas?`<br>${descartadas} filas descartadas por datos vacíos o inválidos.`:''}${repetidas?`<br>${repetidas} filas repetidas en el archivo (se tomó la última).`:''}</p>`;
   $('#dlgCargaOk').disabled = tot===0;
-  try{ $('#cargadoPor').value=localStorage.getItem('cargadoPor')||''; }catch(e){}
+  $('#cargaUsuario').textContent = window.Store?.usuario?.() || '';
   dlg.showModal();
   return new Promise(res=>{ dlg.onclose=()=>res(dlg.returnValue==='ok'); });
 }
@@ -1074,6 +1251,7 @@ async function procesarGuardado(tipo, rows, fuenteNombre, porUsuario){
     }
     return r.ok;
   }
+  if(!esAdmin()) return false;
   if(origen!=='local'){ META=[]; EJEC=[]; origen='local'; }
   const k=r=>`${r.fecha}|${norm(r.depto)}|${norm(r.op)}`;
   const dest = tipo==='meta' ? META : EJEC;
@@ -1091,15 +1269,14 @@ async function procesarGuardado(tipo, rows, fuenteNombre, porUsuario){
 /* =================== CARGA DE ARCHIVOS =================== */
 async function onFile(ev, tipo){
   const file=ev.target.files[0]; ev.target.value=''; if(!file) return;
+  if(!soloAdmin()) return;
   try{
     const {rows,descartadas,repetidas}=await leerArchivo(file, tipo);
     if(window.Store && Store.puedeEditar()){
       aviso('Comparando con lo guardado…');
       const resumen=await Store.previsualizar(tipo, rows);
       if(!await confirmarCarga({tipo, archivo:file.name, resumen, descartadas, repetidas})){ aviso('Carga cancelada.'); return; }
-      const por=$('#cargadoPor').value.trim();
-      try{ localStorage.setItem('cargadoPor',por); }catch(e){}
-      await procesarGuardado(tipo, rows, file.name, por);
+      await procesarGuardado(tipo, rows, file.name, '');
       return;
     }
     await procesarGuardado(tipo, rows, file.name, '');
@@ -1114,8 +1291,8 @@ $('#formManual').addEventListener('submit', async (ev) => {
   const depto = normLabel($('#mDepto').value);
   const op = normLabel($('#mOp').value);
   const valor = Number($('#mValor').value);
-  const por = $('#mPor').value.trim();
 
+  if(!soloAdmin()) return;
   if(!fecha || !depto || !op || !isFinite(valor) || valor < 0){
     aviso('Por favor completa todos los campos del formulario con valores válidos.', true);
     return;
@@ -1125,9 +1302,8 @@ $('#formManual').addEventListener('submit', async (ev) => {
   btn.disabled = true;
   btn.textContent = 'Guardando...';
   try {
-    try { localStorage.setItem('cargadoPor', por); } catch(e) {}
     const fila = { fecha, depto, op, [tipo]: valor };
-    const ok = await procesarGuardado(tipo, [fila], 'Formulario manual', por);
+    const ok = await procesarGuardado(tipo, [fila], 'Formulario manual', '');
     if(ok) $('#mValor').value = '';
   } finally {
     btn.disabled = false;
@@ -1168,6 +1344,15 @@ window.App = {
   },
   modoNubeVacio(){ MESES_NUBE=[]; META=[]; EJEC=[]; origen='nube'; poblarFiltros(); render(); },
   mesActual(){ return $('#fMes').value || filtroGuardado('fMes'); },
+  setSesion(usuario, rol){
+    document.body.classList.toggle('rol-admin', rol==='admin');
+    document.body.classList.toggle('rol-visitante', rol==='visitante');
+    $('#sesion').textContent = usuario ? (usuario.displayName || usuario.email) : '';
+    $('#rolTag').hidden = !rol; $('#rolTag').textContent = rol==='admin' ? 'Administrador' : 'Visitante';
+    $('#btnLogout').hidden = !usuario;
+    $('#login').hidden = !!usuario && !!rol;
+    if(rol!=='admin' && vistaActiva==='manual') cambiarVista('general');
+  },
   aviso, confirmarCarga, render: pedirRender, VERSION
 };
 
@@ -1199,13 +1384,111 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pedirRen
 window.addEventListener('pageshow',e=>{ if(e.persisted) pedirRender(); });
 $('#version').textContent=VERSION;
 
+/* =================== ZOOM: GRÁFICA EN PANTALLA COMPLETA =================== */
+function graficaDe(fig){ const cv=fig.querySelector('canvas'); return cv ? Chart.getChart(cv) : null; }
+function abrirZoom(fig){
+  if(zoomState) return;
+  const card = fig.closest('.card, article');
+  const titulo = card?.querySelector('h2, h3')?.textContent?.trim() || 'Gráfica';
+  const marca = document.createComment('lugar-grafica');
+  fig.parentNode.insertBefore(marca, fig);
+  zoomState = { fig, marca, alto: fig.style.height };
+  $('#zoomTitulo').textContent = titulo;
+  $('#zoomCuerpo').append(fig);
+  $('#zoom').hidden = false;
+  document.body.classList.add('zoom-abierto');
+  history.pushState({zoom:true}, '');
+  // Pantalla completa real y, si el equipo lo permite (Android), girar a horizontal
+  const el = $('#zoom');
+  if(el.requestFullscreen && matchMedia('(pointer:coarse)').matches){
+    el.requestFullscreen({navigationUI:'hide'})
+      .then(()=> screen.orientation?.lock?.('landscape').catch(()=>{}))
+      .catch(()=>{});
+  }
+  requestAnimationFrame(()=>{ render(); ajustarZoomDepto(); graficaDe(fig)?.resize(); });
+  $('#btnZoomVolver').focus();
+}
+function ajustarZoomDepto(){
+  if(!zoomState) return;
+  const cv = zoomState.fig.querySelector('canvas');
+  if(cv?._params){ const ch = crearGraficaDepto(cv, cv._params, modoGrafica()); deptCharts.set(cv._params.dep, ch); }
+}
+function cerrarZoom(desdeHistorial=false){
+  if(!zoomState) return;
+  const { fig, marca, alto } = zoomState;
+  zoomState = null;
+  marca.parentNode.insertBefore(fig, marca); marca.remove();
+  fig.style.height = alto;
+  $('#zoom').hidden = true;
+  document.body.classList.remove('zoom-abierto');
+  try{ screen.orientation?.unlock?.(); }catch(e){}
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  if(!desdeHistorial && history.state?.zoom) history.back();
+  requestAnimationFrame(()=>{
+    render(); graficaDe(fig)?.resize();
+    if(deptosPendiente || fig.querySelector('canvas')?._params){ deptosPendiente=false; renderDeptosModule(); }
+    fig.querySelector('.zoom-btn')?.focus();
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest('.zoom-btn'); if(b) abrirZoom(b.closest('figure')); });
+$('#btnZoomVolver').addEventListener('click', ()=>cerrarZoom());
+document.addEventListener('keydown', e => { if(e.key==='Escape' && zoomState) cerrarZoom(); });
+window.addEventListener('popstate', ()=>{ if(zoomState) cerrarZoom(true); });   // botón Atrás del celular
+document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && zoomState) cerrarZoom(); });
+
+/* =================== VISTA MÓVIL =================== */
+// Al girar el celular o cambiar el tamaño, las gráficas cambian de barras verticales a horizontales
+MQ_VERTICAL.addEventListener('change', ()=>{ render(); ajustarZoomDepto(); if(vistaActiva==='deptos') renderDeptosModule(); });
+document.querySelectorAll('.filtros-toggle').forEach(btn => btn.addEventListener('click', ()=>{
+  const panel = document.getElementById(btn.getAttribute('aria-controls'));
+  const abierto = panel.classList.toggle('abierta');
+  btn.setAttribute('aria-expanded', abierto);
+}));
+function resumirFiltros(){
+  const m = $('#fMes').value, c = $('#fCorte').value;
+  if(m && c) $('#resumenFiltros').textContent = `${nombreMes(m)} · ${nombreDia(c)}${selDepto!=='*'?' · '+selDepto:''}${selOp!=='*'?' · '+selOp:''}`;
+  const md = $('#dMes').value, cd = $('#dCorte').value;
+  if(md && cd) $('#resumenFiltrosD').textContent = `${nombreMes(md)} · ${nombreDia(cd)}${selDeptOp!=='*'?' · '+selDeptOp:''}`;
+}
+
+/* =================== PWA: INSTALAR Y ACTUALIZAR =================== */
+let eventoInstalar = null;
+const enModoApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); eventoInstalar = e; $('#btnInstalar').hidden = false; });
+window.addEventListener('appinstalled', () => { $('#btnInstalar').hidden = true; aviso('App instalada. Ya la puedes abrir desde el inicio de tu equipo.'); });
+if(esIOS && !enModoApp()) $('#btnInstalar').hidden = false;
+$('#btnInstalar').addEventListener('click', async () => {
+  if(eventoInstalar){ eventoInstalar.prompt(); await eventoInstalar.userChoice; eventoInstalar = null; $('#btnInstalar').hidden = true; return; }
+  if(esIOS) aviso('En iPhone o iPad: toca el botón Compartir (cuadro con flecha) y luego "Agregar a inicio".');
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const nuevo = reg.installing;
+      nuevo?.addEventListener('statechange', () => {
+        if(nuevo.state === 'installed' && navigator.serviceWorker.controller)
+          aviso('Hay una versión nueva de la app.', false, {texto:'Actualizar ahora', fn:()=>nuevo.postMessage('saltar-espera')});
+      });
+    });
+  }).catch(e => console.warn('Service worker no registrado', e));
+  let recargando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(recargando) return; recargando = true; location.reload(); });
+}
+
 App.modoDemo();
-aviso('Conectando con la base de datos… mientras tanto ves datos de ejemplo.');
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDoc, getDocFromServer, setDoc, addDoc, onSnapshot, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
+/* ====== Ajustes ======
+   PROPIETARIO: correo de Google dueño del tablero. Siempre es Administrador y no se puede quitar desde la app.
+   Debe ser el MISMO correo que está en firestore.rules (en minúsculas). */
+const PROPIETARIO = 'admin@ppto.com';
+// Visitantes con los que se crea la lista la primera vez que entra el propietario
+const VISITANTES_INICIALES = ['visitante@ppto.com'];
 const CONFIG_RESPALDO = {
   apiKey: "AIzaSyDAMRyNAXKisffaMGAI4WNt65yDEp1Hujc",
   authDomain: "dashboard-77169.firebaseapp.com",
@@ -1226,20 +1509,86 @@ const aFirestore = (r,tipo) => ({ f:r.fecha, d:r.depto, o:r.op, v:r[CAMPO[tipo]]
 const deFirestore = (r,tipo) => ({ fecha:r.f, depto:r.d, op:r.o, [CAMPO[tipo]]:r.v });
 const explicar = e => {
   const c=e?.code||'';
-  if(c.includes('permission-denied')) return 'Las reglas de Firestore rechazaron la operación. Revisa firestore.rules.';
+  if(c.includes('permission-denied')) return 'No tienes permiso para esta acción (solo Administradores pueden modificar datos).';
   if(c.includes('unavailable')) return 'Sin conexión con la base de datos. Revisa la red.';
+  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')||c.includes('invalid-login')) return 'Correo o contraseña incorrectos.';
+  if(c.includes('email-already-in-use')) return 'Ese correo ya tiene cuenta. Usa "Ingresar".';
+  if(c.includes('weak-password')) return 'La contraseña debe tener al menos 6 caracteres.';
+  if(c.includes('invalid-email')) return 'El correo no es válido.';
+  if(c.includes('too-many-requests')) return 'Demasiados intentos. Espera unos minutos.';
+  if(c.includes('popup-closed')||c.includes('cancelled-popup')) return 'Se cerró la ventana de Google antes de terminar.';
+  if(c.includes('unauthorized-domain')) return 'Este dominio no está autorizado en Firebase Authentication (Configuración → Dominios autorizados).';
+  if(c.includes('operation-not-allowed')) return 'Ese método de ingreso no está activado en Firebase Authentication.';
+  if(c.includes('network-request-failed')) return 'Sin conexión a internet.';
   return e?.message || String(e);
 };
 
-let db, unsubPeriodos=null, unsubMes=[], timerTarda=null, mesSuscrito=null;
+let db, auth, usuario=null, rol=null, cfgAdmins=[], cfgVisitantes=[];
+let unsubPeriodos=null, unsubMes=[], timerTarda=null, mesSuscrito=null;
 
+/* ====== Pantalla de ingreso ====== */
+const loginMsg = (t, error=false) => { const m=$('#loginMsg'); m.textContent=t||''; m.className=error?'error':''; };
+function ocupado(si){ document.querySelectorAll('#loginCuerpo button, #loginCuerpo input').forEach(el=>el.disabled=si); }
+async function conGoogle(){
+  loginMsg('Abriendo Google…'); ocupado(true);
+  const prov = new GoogleAuthProvider(); prov.setCustomParameters({prompt:'select_account'});
+  try{ await signInWithPopup(auth, prov); }
+  catch(e){
+    // En la app instalada (sobre todo iPhone) la ventana emergente puede no abrir: se usa redirección
+    if(String(e.code).match(/popup-blocked|operation-not-supported|web-storage-unsupported/)) { await signInWithRedirect(auth, prov); return; }
+    loginMsg(explicar(e), true);
+  } finally { ocupado(false); }
+}
+async function conCorreo(crear){
+  const correo=$('#lgCorreo').value.trim(), clave=$('#lgClave').value;
+  if(!correo || clave.length<6){ loginMsg('Escribe tu correo y una contraseña de al menos 6 caracteres.', true); return; }
+  ocupado(true); loginMsg(crear?'Creando cuenta…':'Ingresando…');
+  try{
+    if(crear){ const c=await createUserWithEmailAndPassword(auth, correo, clave); sendEmailVerification(c.user).catch(()=>{}); }
+    else await signInWithEmailAndPassword(auth, correo, clave);
+  }catch(e){ loginMsg(explicar(e), true); }
+  finally{ ocupado(false); }
+}
+async function olvido(){
+  const correo=$('#lgCorreo').value.trim();
+  if(!correo){ loginMsg('Escribe tu correo arriba y vuelve a tocar "¿Olvidaste la contraseña?".', true); return; }
+  try{ await sendPasswordResetEmail(auth, correo); loginMsg(`Te enviamos un correo a ${correo} para cambiar la contraseña.`); }
+  catch(e){ loginMsg(explicar(e), true); }
+}
+
+/* ====== Rol ======
+   Propietario o lista "admins" → Administrador. Lista "visitantes" → Visitante. Cualquier otro → sin acceso.
+   Las reglas de Firestore aplican lo mismo, así que esto no se puede saltar desde el navegador. */
+async function resolverRol(user){
+  const email=(user.email||'').toLowerCase();
+  const ref=doc(db,'config','usuarios');
+  try{
+    const snap=await withTimeout(getDoc(ref),8000,'La verificación de permisos tardó demasiado');   // solo un Administrador puede leerla
+    if(!snap.exists() && email===PROPIETARIO.toLowerCase()){
+      await setDoc(ref,{admins:[], visitantes:VISITANTES_INICIALES, creado:serverTimestamp()});
+      cfgAdmins=[]; cfgVisitantes=[...VISITANTES_INICIALES];
+    } else { cfgAdmins=snap.data()?.admins||[]; cfgVisitantes=snap.data()?.visitantes||[]; }
+    return 'admin';
+  }catch(e){
+    if(!String(e.code).includes('permission-denied')) throw e;
+  }
+  // No es Administrador: ¿puede ver? (leer un periodo inexistente solo se permite a quien tiene acceso)
+  try{ await withTimeout(getDoc(doc(db,'periodos','0000-00')),8000,'La verificación de permisos tardó demasiado'); return 'visitante'; }
+  catch(e){ if(String(e.code).includes('permission-denied')) return 'sinacceso'; throw e; }
+}
+
+/* ====== Lectura en tiempo real ====== */
+function cancelarSuscripciones(){
+  unsubPeriodos?.(); unsubPeriodos=null;
+  unsubMes.forEach(u=>u()); unsubMes=[]; clearTimeout(timerTarda); mesSuscrito=null;
+}
 function suscribirPeriodos(){
   unsubPeriodos?.();
   let primera=true;
   unsubPeriodos=onSnapshot(collection(db,'periodos'), snap=>{
     const meses=snap.docs.map(d=>d.id).sort().reverse();
     App.setMeses(meses);
-    if(!meses.length){ App.modoNubeVacio(); App.aviso('La base está vacía. Carga la meta y la ejecución con los botones de arriba.'); primera=false; return; }
+    if(!meses.length){ App.modoNubeVacio(); App.aviso(rol==='admin'?'La base está vacía. Carga la meta y la ejecución con los botones de arriba.':'Todavía no hay datos cargados.'); primera=false; return; }
     const dAyer = new Date(); dAyer.setDate(dAyer.getDate()-1);
     const mesAyer = `${dAyer.getFullYear()}-${String(dAyer.getMonth()+1).padStart(2,'0')}`;
     const preferido = primera ? mesAyer : App.mesActual();
@@ -1249,7 +1598,6 @@ function suscribirPeriodos(){
     }
   }, e=>App.aviso('No se pudo leer la lista de meses: '+explicar(e), true, {texto:'Reintentar', fn:suscribirPeriodos}));
 }
-
 function suscribirMes(mes){
   if(!mes) return;
   unsubMes.forEach(u=>u()); unsubMes=[]; clearTimeout(timerTarda);
@@ -1272,6 +1620,7 @@ function suscribirMes(mes){
   timerTarda=setTimeout(()=>App.aviso('Los datos están tardando en llegar…', true, {texto:'Reintentar', fn:()=>suscribirMes(mes)}), 8000);
 }
 
+/* ====== Escritura (solo Administrador; las reglas lo vuelven a exigir) ====== */
 function agruparPorMes(rows,tipo){
   const g={};
   rows.forEach(r=>{ const m=r.fecha.slice(0,7); (g[m]=g[m]||[]).push(aFirestore(r,tipo)); });
@@ -1290,7 +1639,8 @@ async function leerFilas(tipo,mes){
 }
 
 window.Store = {
-  puedeEditar: ()=> !!db,
+  puedeEditar: ()=> !!db && rol==='admin',
+  usuario: ()=> usuario?.email || '',
   suscribirMes,
   async previsualizar(tipo, rows){
     const g=agruparPorMes(rows,tipo), out=[];
@@ -1301,9 +1651,10 @@ window.Store = {
     }
     return out;
   },
-  async guardar(tipo, rows, archivo, por){
+  async guardar(tipo, rows, archivo){
+    if(rol!=='admin') return {ok:false, meses:[], mensaje:'Solo un Administrador puede modificar datos.'};
     const g=agruparPorMes(rows,tipo), meses=Object.keys(g).sort().reverse();
-    por = (por||'').trim().slice(0,80) || 'sin nombre';
+    const por = usuario.email.toLowerCase();
     let enEquipo=false;
     try{
       for(const mes of meses){
@@ -1343,22 +1694,62 @@ window.Store = {
   registrarError: (()=>{
     const vistos=new Set(); let n=0;
     return msg=>{
-      if(!db||n>=10||vistos.has(msg)) return; vistos.add(msg); n++;
-      addDoc(collection(db,'logs'),{msg, version:App.VERSION, agente:navigator.userAgent, cuando:serverTimestamp()}).catch(()=>{});
+      if(!db||!usuario||n>=10||vistos.has(msg)) return; vistos.add(msg); n++;
+      addDoc(collection(db,'logs'),{msg, por:usuario.email||'', version:App.VERSION, agente:navigator.userAgent, cuando:serverTimestamp()}).catch(()=>{});
     };
   })()
 };
 
+/* ====== Administradores ====== */
+function abrirAdmins(){ $('#u_admins').value=cfgAdmins.join('\n'); $('#u_visitantes').value=cfgVisitantes.join('\n'); $('#dlgUsuarios').showModal(); }
+async function guardarAdmins(ev){
+  ev.preventDefault();
+  const lista=id=>[...new Set($(id).value.split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)))];
+  const admins=lista('#u_admins'), visitantes=lista('#u_visitantes').filter(c=>!admins.includes(c));
+  try{
+    await withTimeout(setDoc(doc(db,'config','usuarios'),{admins, visitantes, actualizado:serverTimestamp(), por:usuario.email}),10000,'Tiempo agotado');
+    cfgAdmins=admins; cfgVisitantes=visitantes; $('#dlgUsuarios').close();
+    App.aviso(`Usuarios actualizados: ${admins.length} administrador(es) y ${visitantes.length} visitante(s). Aplica cuando cada persona vuelva a abrir la app.`);
+  }catch(e){ App.aviso('No se pudo guardar la lista: '+explicar(e), true); }
+}
+
+/* ====== Arranque ====== */
 async function iniciar(){
   let config=CONFIG_RESPALDO;
   if(location.protocol.startsWith('http')) try{ const r=await withTimeout(fetch('/__/firebase/init.json'),3000); if(r.ok) config=await r.json(); }catch(e){}
   const app=initializeApp(config);
   db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-  document.body.classList.remove('booting');
-  App.aviso('Cargando datos…');
-  suscribirPeriodos();
+  auth=getAuth(app);
+  getRedirectResult(auth).catch(e=>loginMsg(explicar(e), true));
+
+  $('#btnGoogle').onclick=conGoogle;
+  $('#formLogin').addEventListener('submit', e=>{ e.preventDefault(); conCorreo(false); });
+  $('#btnCrear').onclick=()=>conCorreo(true);
+  $('#btnOlvido').onclick=olvido;
+  $('#btnLogout').onclick=()=>signOut(auth);
+  $('#btnUsuarios').onclick=abrirAdmins;
+  $('#formUsuarios').addEventListener('submit',guardarAdmins);
+
+  const t=setTimeout(()=>loginMsg('El servicio de ingreso no responde. Revisa la conexión y recarga.', true),10000);
+  onAuthStateChanged(auth, async user=>{
+    clearTimeout(t); cancelarSuscripciones();
+    usuario=user; rol=null;
+    document.body.classList.remove('booting');
+    if(!user){ App.setSesion(null,null); App.modoDemo(); if(!$('#loginMsg').classList.contains('error')) loginMsg(''); return; }
+    loginMsg('Verificando permisos…');
+    try{ rol=await resolverRol(user); }
+    catch(e){ loginMsg('No se pudo verificar tu acceso: '+explicar(e), true); return; }
+    if(rol==='sinacceso'){
+      await signOut(auth);
+      loginMsg(`${user.email} no tiene acceso a este tablero. Pide al administrador que lo agregue en 👥 Usuarios.`, true);
+      return;
+    }
+    App.setSesion(user, rol);
+    App.aviso('Cargando datos…');
+    suscribirPeriodos();
+  });
 }
-iniciar().catch(e=>{ document.body.classList.remove('booting'); App.aviso('No se pudo conectar con Firebase: '+explicar(e)+' Ves datos de ejemplo.', true, {texto:'Reintentar', fn:()=>location.reload()}); });
+iniciar().catch(e=>{ document.body.classList.remove('booting'); loginMsg('No se pudo conectar con Firebase: '+explicar(e), true); });
 </script>
 </body>
 </html>
