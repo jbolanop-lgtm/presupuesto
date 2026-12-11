@@ -151,9 +151,12 @@ figure{position:relative}
 #zoom .btn{min-height:40px}
 .zoom-cuerpo{flex:1;min-height:0;overflow:auto}
 .zoom-cuerpo figure{height:100%!important;min-height:300px}
+.zoom-cuerpo figure[style*="min-height"]{height:auto!important}
 .zoom-cuerpo .zoom-btn{display:none}
 body.zoom-abierto{overflow:hidden}
 
+.selector-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.selector-meta .tile{min-height:34px;font-size:13px}
 .filtros-toggle{display:none}
 @media (max-height:520px){ nav.filters{position:static} }
 @media (max-width:640px){
@@ -209,6 +212,11 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
     <button class="btn" id="btnDemo" type="button" hidden>Datos de ejemplo</button>
     <button class="btn" id="btnInstalar" type="button" hidden>📲 Instalar app</button>
   </div>
+  <div class="selector-meta" role="group" aria-label="Meta con la que se calcula">
+    <span>Meta:</span>
+    <button type="button" class="tile" data-meta="reg" aria-pressed="true">Regional</button>
+    <button type="button" class="tile" data-meta="plan" aria-pressed="false">Planeación</button>
+  </div>
   <div class="sesion">
     <span id="sesion"></span><span class="rol-tag" id="rolTag" hidden></span>
     <button class="btn solo-editor" id="btnUsuarios" type="button">👥 Usuarios</button>
@@ -258,12 +266,12 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
       <section class="card">
         <header><h2>Ejecución diaria vs. meta diaria</h2><p id="lblDiario"></p></header>
         <figure id="figDiario"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="chDiario"></canvas></figure>
-        <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado</span><span><i style="background:var(--series-2)"></i>Meta diaria</span></div>
+        <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado</span><span><i style="background:var(--series-2)"></i>Meta diaria <span class="nombre-meta">Regional</span></span></div>
       </section>
       <section class="card">
         <header><h2>Acumulado del mes y proyección</h2><p id="lblAcum"></p></header>
         <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="chAcum"></canvas></figure>
-        <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado acumulado</span><span><i style="background:var(--series-2)"></i>Meta acumulada</span><span><i style="background:repeating-linear-gradient(90deg,var(--series-1) 0 4px,transparent 4px 7px)"></i>Proyección a ritmo actual</span></div>
+        <div class="legend"><span><i style="background:var(--series-1)"></i>Ejecutado acumulado</span><span><i style="background:var(--series-2)"></i>Meta acumulada <span class="nombre-meta">Regional</span></span><span><i style="background:repeating-linear-gradient(90deg,var(--series-1) 0 4px,transparent 4px 7px)"></i>Proyección a ritmo actual</span></div>
       </section>
     </div>
 
@@ -296,7 +304,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
         </div>
         <div class="legend" style="margin:0">
           <span><i style="background:var(--series-1)"></i>Ejecutado</span>
-          <span><i style="background:var(--series-2)"></i>Meta diaria</span>
+          <span><i style="background:var(--series-2)"></i>Meta diaria <span class="nombre-meta">Regional</span></span>
         </div>
       </header>
       <button type="button" class="btn filtros-toggle" aria-expanded="false" aria-controls="filtrosDeptos"><span>⚙️ Filtros</span><span class="wk" id="resumenFiltrosD"></span></button>
@@ -334,7 +342,8 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
         <label>Tipo de dato
           <select id="mTipo" required>
             <option value="ejec">Ejecución diaria</option>
-            <option value="meta">Meta diaria</option>
+            <option value="meta">Meta Regional</option>
+            <option value="metaPlan">Meta Planeación</option>
           </select>
         </label>
         <label>Fecha
@@ -422,7 +431,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v4.1 · 2026-12-10 · PWA + roles por lista + vista móvil';
+const VERSION = 'v4.2 · 2026-12-11 · meta regional / planeación';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -542,7 +551,8 @@ const SINONIMOS = {
   fecha:['fecha','dia','date','fechadia'],
   depto:['departamento','depto','dpto','zona','region','plaza'],
   op:['operacion','tipooperacion','tipo','servicio','tecnologia','producto'],
-  meta:['meta','metadiaria','presupuesto','ppto','objetivo','budget'],
+  meta:['metaregional','meta','regional','metadiaria','presupuesto','ppto','objetivo','budget'],
+  plan:['metaplaneacion','planeacion','metaplan','metaplaneada','plan'],
   ejec:['ejecucion','ejecutado','ejecutada','real','instalaciones','instaladas','cantidad','valor','total']
 };
 function mapearColumnas(headers, campoValor){
@@ -559,19 +569,27 @@ async function leerArchivo(file, campoValor){
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws,{defval:null,raw:true});
   if(!rows.length) throw new Error(`"${file.name}" no tiene filas en la primera hoja.`);
-  const map = mapearColumnas(Object.keys(rows[0]), campoValor);
-  const falt = ['fecha','depto','op',campoValor].filter(c=>!map[c]);
-  if(falt.length) throw new Error(`En "${file.name}" no encontré las columnas: ${falt.join(', ')}. Encabezados: ${Object.keys(rows[0]).join(' | ')}`);
-  
+  const headers = Object.keys(rows[0]);
+  const map = mapearColumnas(headers, campoValor);
+  const esMeta = campoValor === 'meta';
+  if(esMeta){ const h=headers.find(h=>SINONIMOS.plan.includes(norm(h))); if(h) map.plan=h; }
+  const falt = ['fecha','depto','op'].filter(c=>!map[c]);
+  if(esMeta ? (!map.meta && !map.plan) : !map[campoValor]) falt.push(esMeta ? 'Meta_Regional o Meta Planeación' : campoValor);
+  if(falt.length) throw new Error(`En "${file.name}" no encontré las columnas: ${falt.join(', ')}. Encabezados: ${headers.join(' | ')}`);
+
   const out=new Map(); let descartadas=0;
   for(const r of rows){
     const fecha=parseFecha(r[map.fecha]);
-    const val=parseNumero(r[map[campoValor]]);
-    if(!fecha || r[map.depto]==null || r[map.op]==null || !isFinite(val)){ descartadas++; continue; }
+    const reg = map[campoValor] ? parseNumero(r[map[campoValor]]) : NaN;
+    const plan = esMeta && map.plan ? parseNumero(r[map.plan]) : NaN;
+    if(!fecha || r[map.depto]==null || r[map.op]==null || (!isFinite(reg) && !isFinite(plan))){ descartadas++; continue; }
     const depto = normLabel(r[map.depto]);
     const op = normLabel(r[map.op]);
     if(!depto || !op){ descartadas++; continue; }
-    const fila={fecha, depto, op, [campoValor]:val};
+    // Celda vacía = null: al guardar no borra el valor que ya estaba en la base
+    const fila = esMeta
+      ? {fecha, depto, op, metaReg: isFinite(reg)?reg:null, metaPlan: isFinite(plan)?plan:null}
+      : {fecha, depto, op, ejec:reg};
     out.set(`${fecha}|${norm(depto)}|${norm(op)}`, fila);
   }
   return {rows:[...out.values()], descartadas, repetidas: rows.length-descartadas-out.size};
@@ -592,7 +610,7 @@ function generarDemo(){
     const fest=festivosCO(y).has(k)||wd===0, sab=wd===6;
     for(const de of deptos) for(const op of ops){
       const mt=fest?0:Math.round(base[de]*fac[op]*(sab?.6:1));
-      meta.push({fecha:k,depto:de,op,meta:mt});
+      meta.push({fecha:k,depto:de,op,metaReg:mt,metaPlan:Math.round(mt*1.06)});
       if(d<=corte){
         let tend = de==='Magdalena' && d>17 ? .75 : 1;
         if(de==='Córdoba' && d===corte) tend=.55;
@@ -603,6 +621,24 @@ function generarDemo(){
   }
   return {meta,ejec};
 }
+
+/* =================== META SELECCIONADA =================== */
+let tipoMeta = (()=>{ try{ return localStorage.getItem('tipoMeta')==='plan' ? 'plan' : 'reg'; }catch(e){ return 'reg'; } })();
+const nombreMeta = () => tipoMeta==='plan' ? 'Planeación' : 'Regional';
+// Todos los cálculos leen r.meta: aquí se apunta a la meta escogida y el resto del tablero no cambia
+function aplicarMeta(){ for(const r of META) r.meta = (tipoMeta==='plan' ? r.metaPlan : r.metaReg) ?? 0; }
+const hayMetaPlan = mes => META.some(r => mesDe(r.fecha)===mes && r.metaPlan!=null);
+function pintarSelectorMeta(){
+  document.querySelectorAll('.selector-meta .tile').forEach(b=>b.setAttribute('aria-pressed', b.dataset.meta===tipoMeta));
+  document.querySelectorAll('.nombre-meta').forEach(el=>el.textContent=nombreMeta());
+}
+function cambiarTipoMeta(t){
+  tipoMeta = t; try{ localStorage.setItem('tipoMeta', t); }catch(e){}
+  aplicarMeta(); pintarSelectorMeta();
+  render();
+  if(vistaActiva==='deptos') renderDeptosModule();
+}
+document.querySelectorAll('.selector-meta .tile').forEach(b=>b.addEventListener('click',()=>cambiarTipoMeta(b.dataset.meta)));
 
 /* =================== FILTROS Y MOSAICOS =================== */
 let selDepto = '*', selOp = '*', selDeptOp = '*';
@@ -795,8 +831,9 @@ function render(){
   const ejecAyer = EJEC.filter(r => r.fecha === ayer && pasa(r, f)).reduce((s, r) => s + r.ejec, 0);
   const metaAyer = META.filter(r => r.fecha === ayer && pasa(r, f)).reduce((s, r) => s + r.meta, 0);
 
-  $('#subtitulo').textContent=`${nombreMes(mes)} · corte ${nombreDia(f.corte)}`;
+  $('#subtitulo').textContent=`${nombreMes(mes)} · corte ${nombreDia(f.corte)} · Meta ${nombreMeta()}`;
   if(!M.length) aviso(`No hay meta cargada para ${nombreMes(mes)}. Los cumplimientos saldrán en "Sin meta".`, true);
+  else if(tipoMeta==='plan' && !hayMetaPlan(mes)) aviso(`No hay Meta Planeación cargada para ${nombreMes(mes)}: los indicadores salen en cero. Carga el Excel con la columna "Meta Planeación" o cambia a Meta Regional.`, true);
 
   if(vistaActiva === 'general'){
     safe('indicadores',()=>renderKPIs(T, ejecAyer, metaAyer, ayer));
@@ -835,7 +872,7 @@ function renderKPIs(T, ejecAyer, metaAyer, ayer){
   const diffSub = diff >= 0 ? 'Superávit sobre meta al corte' : 'Déficit vs. meta al corte';
 
   const k=[
-    ['Meta del mes', nf0.format(T.metaMes), `${T.ordHasta.length+T.ordRest.length} días ordinarios`],
+    [`Meta del mes · ${nombreMeta()}`, nf0.format(T.metaMes), `${T.ordHasta.length+T.ordRest.length} días ordinarios`],
     ['Ejecutado a la fecha', nf0.format(T.ejecFecha), `Meta a la fecha: ${nf0.format(T.metaFecha)}`],
     ['Diferencia al corte', `<span class="${diffCls}">${diffSign}${nf0.format(diff)}</span>`, diffSub],
     ['Ejecución ayer', nf0.format(ejecAyer), `${nombreDia(ayer)} · Meta: ${nf0.format(metaAyer)}`],
@@ -853,20 +890,28 @@ function css(v){ return getComputedStyle(document.documentElement).getPropertyVa
    'v' = escritorio, tableta o celular girado: barras verticales. */
 const MQ_VERTICAL = matchMedia('(max-width:640px) and (orientation:portrait)');
 const modoGrafica = () => MQ_VERTICAL.matches ? 'h' : 'v';
+// Celular (vertical u horizontal): la gráfica diaria de la Vista general siempre va en barras horizontales
+const MQ_CELULAR = matchMedia('(max-width:640px), (pointer:coarse) and (max-height:520px)');
+const modoDiario = () => MQ_CELULAR.matches ? 'h' : 'v';
 const INICIAL_DIA = 'DLMMJVS';
 const etiquetaDia = (k, modo) => modo==='h' ? `${fromKey(k).getDate()} ${INICIAL_DIA[fromKey(k).getDay()]}` : String(fromKey(k).getDate());
 // En barras horizontales la meta se marca con un trazo naranja en cada renglón (no una línea en zigzag)
-const datasetMetaMarca = (datos, color) => ({type:'line', label:'Meta diaria', data:datos.map(v=>v||null), showLine:false,
+const datasetMetaMarca = (datos, color) => ({type:'line', label:`Meta ${nombreMeta()}`, data:datos.map(v=>v||null), showLine:false,
   pointStyle:'line', pointRadius:9, pointHoverRadius:11, rotation:90, borderWidth:3, pointBorderColor:color, borderColor:color, backgroundColor:color, order:1});
 const etiquetasVisibles = ctx => ctx.datasetIndex === 0 && ctx.dataset.data[ctx.dataIndex] != null && ctx.dataset.data[ctx.dataIndex] > 0 && (ctx.chart.options.indexAxis==='y' || ctx.chart.width > 520);
 
 function renderCharts(T,corte){
   const c1=css('--series-1'), c2=css('--series-2'), tx=css('--text-secondary'), txMain=css('--text-primary'), gr=css('--border');
-  const modo = modoGrafica(), horiz = modo==='h';
+  const modoA = modoGrafica();                 // acumulado: se adapta al giro
+  const modo = modoDiario(), horiz = modo==='h'; // diario: horizontal en cualquier celular
   const figD = $('#figDiario');
-  if(!figD.closest('#zoomCuerpo')) figD.style.height = horiz ? `${T.dias.length*17+60}px` : '';
-  for(const id of ['chDiario','chAcum']) if(charts[id] && charts[id]._modo !== modo){ charts[id].destroy(); charts[id]=null; }
+  const altoH = `${T.dias.length*17+60}px`;
+  if(!figD.closest('#zoomCuerpo')){ figD.style.height = horiz ? altoH : ''; figD.style.minHeight = ''; }
+  else figD.style.minHeight = horiz ? altoH : '';   // ampliada con el cel girado: renglones legibles y desplazamiento vertical
+  if(charts.chDiario && charts.chDiario._modo !== modo){ charts.chDiario.destroy(); charts.chDiario=null; }
+  if(charts.chAcum && charts.chAcum._modo !== modoA){ charts.chAcum.destroy(); charts.chAcum=null; }
   const labels=T.dias.map(k=>etiquetaDia(k,modo));
+  const labelsA=T.dias.map(k=>etiquetaDia(k,'v'));
   const hasta=T.dias.map(k=>k<=corte);
   const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:300};
   const tooltipTitle = items => nombreDia(T.dias[items[0].dataIndex]) + (esOrdinario(T.dias[items[0].dataIndex])?'':' · no ordinario');
@@ -910,7 +955,7 @@ function renderCharts(T,corte){
       datalabels:{display:false},
       tooltip:{callbacks:{title:tooltipTitle,label:c=>`${c.dataset.label}: ${c.raw==null?'—':nf0.format(c.raw)}`}}
     },
-    scales:{x:{grid:{display:false},ticks:{color:tx,maxTicksLimit: horiz ? 8 : undefined, maxRotation:0}},y:{beginAtZero:true,grid:{color:gr},border:{display:false},ticks:{color:tx}}}
+    scales:{x:{grid:{display:false},ticks:{color:tx,maxTicksLimit: modoA==='h' ? 8 : undefined, maxRotation:0}},y:{beginAtZero:true,grid:{color:gr},border:{display:false},ticks:{color:tx}}}
   };
 
   if(charts.chDiario && charts.chDiario.canvas.offsetParent){
@@ -919,6 +964,7 @@ function renderCharts(T,corte){
     ch.data.datasets[0].data = dataDaily[0];
     ch.data.datasets[0].backgroundColor = bgDaily;
     ch.data.datasets[1].data = horiz ? dataDaily[1].map(v=>v||null) : dataDaily[1];
+    ch.data.datasets[1].label = `Meta ${nombreMeta()}`;
     ch.options = dailyOpts;
     ch.update();
   } else {
@@ -928,7 +974,7 @@ function renderCharts(T,corte){
       data:{labels, datasets:[
         {type:'bar',label:'Ejecutado',data:dataDaily[0],backgroundColor:bgDaily,borderRadius:4,maxBarThickness:20,order:2},
         horiz ? datasetMetaMarca(dataDaily[1], c2)
-              : {type:'line',label:'Meta diaria',data:dataDaily[1],borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,stepped:'middle',order:1}
+              : {type:'line',label:`Meta ${nombreMeta()}`,data:dataDaily[1],borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,stepped:'middle',order:1}
       ]},
       options:dailyOpts
     });
@@ -937,9 +983,10 @@ function renderCharts(T,corte){
 
   if(charts.chAcum && charts.chAcum.canvas.offsetParent){
     const ch = charts.chAcum;
-    ch.data.labels = labels;
+    ch.data.labels = labelsA;
     ch.data.datasets[0].data = acE;
     ch.data.datasets[1].data = acM;
+    ch.data.datasets[1].label = `Meta acumulada ${nombreMeta()}`;
     ch.data.datasets[2].data = proy;
     ch.options = acumOpts;
     ch.update();
@@ -947,14 +994,14 @@ function renderCharts(T,corte){
     charts.chAcum?.destroy();
     charts.chAcum = new Chart($('#chAcum'), {
       type:'line',
-      data:{labels, datasets:[
+      data:{labels:labelsA, datasets:[
         {label:'Ejecutado acumulado',data:acE,borderColor:c1,backgroundColor:c1,borderWidth:2,pointRadius:0,pointHoverRadius:4},
-        {label:'Meta acumulada',data:acM,borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,pointHoverRadius:4},
+        {label:`Meta acumulada ${nombreMeta()}`,data:acM,borderColor:c2,backgroundColor:c2,borderWidth:2,pointRadius:0,pointHoverRadius:4},
         {label:'Proyección',data:proy,borderColor:c1,borderDash:[5,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,spanGaps:true}
       ]},
       options:acumOpts
     });
-    charts.chAcum._modo = modo;
+    charts.chAcum._modo = modoA;
   }
 
   $('#lblDiario').textContent = horiz ? 'Un renglón por día · claros = domingo/festivo' : 'Barras claras = domingo/festivo';
@@ -1048,7 +1095,7 @@ function crearGraficaDepto(canvas, {dep, dias, corte, sabado, dataEjec, dataMeta
       datasets:[
         {type:'bar', label:'Ejecutado', data:dataEjec, backgroundColor:bgDaily, borderRadius:3, maxBarThickness:14, order:2},
         horiz ? datasetMetaMarca(dataMeta, c2)
-              : {type:'line', label:'Meta diaria', data:dataMeta, borderColor:c2, backgroundColor:c2, borderWidth:1.8, pointRadius:0, stepped:'middle', order:1}
+              : {type:'line', label:`Meta ${nombreMeta()}`, data:dataMeta, borderColor:c2, backgroundColor:c2, borderWidth:1.8, pointRadius:0, stepped:'middle', order:1}
       ]
     },
     options:{
@@ -1160,7 +1207,7 @@ function exportarExcel(){
   const corte = $('#fCorte').value;
   const rows = ultimoReporte.map(({g, R}) => ({
     'Zona / Agrupación': g,
-    'Meta Mes': R.metaMes,
+    [`Meta Mes (${nombreMeta()})`]: R.metaMes,
     'Meta a la Fecha': R.metaFecha,
     'Ejecutado a la Fecha': R.ejecFecha,
     'Diferencia al Corte': R.diffFecha,
@@ -1256,7 +1303,14 @@ async function procesarGuardado(tipo, rows, fuenteNombre, porUsuario){
   const k=r=>`${r.fecha}|${norm(r.depto)}|${norm(r.op)}`;
   const dest = tipo==='meta' ? META : EJEC;
   const idx=new Map(dest.map((r,i)=>[k(r),i]));
-  rows.forEach(r=>{ const i=idx.get(k(r)); if(i==null) dest.push(r); else dest[i]=r; });
+  rows.forEach(r=>{
+    const i=idx.get(k(r));
+    if(i==null){ dest.push({...r}); return; }
+    const prev=dest[i], nuevo={...prev};
+    for(const [c,v] of Object.entries(r)) if(v!=null) nuevo[c]=v;
+    dest[i]=nuevo;
+  });
+  if(tipo==='meta') aplicarMeta();
   const mesArchivo=rows.map(r=>mesDe(r.fecha)).sort().at(-1);
   poblarFiltros();
   if(mesArchivo){ $('#fMes').value=mesArchivo; ajustarCorteInput(mesArchivo, $('#fCorte'), 'fCorte', false); }
@@ -1302,8 +1356,9 @@ $('#formManual').addEventListener('submit', async (ev) => {
   btn.disabled = true;
   btn.textContent = 'Guardando...';
   try {
-    const fila = { fecha, depto, op, [tipo]: valor };
-    const ok = await procesarGuardado(tipo, [fila], 'Formulario manual', '');
+    const fila = tipo==='ejec' ? { fecha, depto, op, ejec: valor }
+      : { fecha, depto, op, metaReg: tipo==='meta' ? valor : null, metaPlan: tipo==='metaPlan' ? valor : null };
+    const ok = await procesarGuardado(tipo==='ejec' ? 'ejec' : 'meta', [fila], 'Formulario manual', '');
     if(ok) $('#mValor').value = '';
   } finally {
     btn.disabled = false;
@@ -1329,7 +1384,7 @@ window.App = {
   setDatos(meta, ejec){
     const veniaDeDemo = origen === 'demo';
     const maxAntes=EJEC.map(r=>r.fecha).sort().at(-1)||'';
-    META=meta; EJEC=ejec; 
+    META=meta; EJEC=ejec; aplicarMeta();
     const llegoNueva=origen==='nube' && (EJEC.map(r=>r.fecha).sort().at(-1)||'')>maxAntes;
     origen='nube';
     if(veniaDeDemo || llegoNueva){ $('#fCorte').value=''; forzarUltimoCorte=true; }
@@ -1337,7 +1392,7 @@ window.App = {
   },
   modoDemo(){
     MESES_NUBE=null;
-    const d=generarDemo(); META=d.meta; EJEC=d.ejec; origen='demo';
+    const d=generarDemo(); META=d.meta; EJEC=d.ejec; origen='demo'; aplicarMeta();
     $('#fMes').value=''; $('#fCorte').value=''; $('#dMes').value=''; $('#dCorte').value='';
     filtroEstado='*'; inicializado=false;
     poblarFiltros(); render();
@@ -1363,7 +1418,7 @@ $('#btnExportar').addEventListener('click', exportarExcel);
 $('#btnDemo').addEventListener('click',()=>{ App.modoDemo(); aviso('Datos de ejemplo en pantalla. No se guardan.'); });
 $('#btnPlantilla').addEventListener('click',()=>{
   const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Fecha:'2026-12-01',Departamento:'Atlántico','Operación':'FTTH',Meta:60}]),'Meta');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Fecha:'2026-12-01',Departamento:'Atlántico','Operación':'FTTH','Meta_Regional':60,'Meta Planeación':64}]),'Meta');
   XLSX.writeFile(wb,'plantilla_meta_diaria.xlsx');
   const wb2=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb2,XLSX.utils.json_to_sheet([{Fecha:'2026-12-01',Departamento:'Atlántico','Operación':'FTTH',Ejecutado:57}]),'Ejecucion');
@@ -1383,6 +1438,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pedirRender(); });
 window.addEventListener('pageshow',e=>{ if(e.persisted) pedirRender(); });
 $('#version').textContent=VERSION;
+pintarSelectorMeta();
 
 /* =================== ZOOM: GRÁFICA EN PANTALLA COMPLETA =================== */
 function graficaDe(fig){ const cv=fig.querySelector('canvas'); return cv ? Chart.getChart(cv) : null; }
@@ -1438,6 +1494,7 @@ document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenEleme
 
 /* =================== VISTA MÓVIL =================== */
 // Al girar el celular o cambiar el tamaño, las gráficas cambian de barras verticales a horizontales
+MQ_CELULAR.addEventListener('change', ()=>render());
 MQ_VERTICAL.addEventListener('change', ()=>{ render(); ajustarZoomDepto(); if(vistaActiva==='deptos') renderDeptosModule(); });
 document.querySelectorAll('.filtros-toggle').forEach(btn => btn.addEventListener('click', ()=>{
   const panel = document.getElementById(btn.getAttribute('aria-controls'));
@@ -1505,8 +1562,13 @@ const COLECCION = { meta:'meta', ejec:'ejecucion' };
 const CAMPO = { meta:'meta', ejec:'ejec' };
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const kf = r => `${r.f}|${norm(r.d)}|${norm(r.o)}`;
-const aFirestore = (r,tipo) => ({ f:r.fecha, d:r.depto, o:r.op, v:r[CAMPO[tipo]] });
-const deFirestore = (r,tipo) => ({ fecha:r.f, depto:r.d, op:r.o, [CAMPO[tipo]]:r.v });
+// Meta: v = Meta_Regional, p = Meta Planeación (null = no venía en el archivo). Ejecución: v.
+const aFirestore = (r,tipo) => tipo==='meta'
+  ? { f:r.fecha, d:r.depto, o:r.op, v:r.metaReg ?? null, p:r.metaPlan ?? null }
+  : { f:r.fecha, d:r.depto, o:r.op, v:r.ejec };
+const deFirestore = (r,tipo) => tipo==='meta'
+  ? { fecha:r.f, depto:r.d, op:r.o, metaReg:r.v ?? null, metaPlan:r.p ?? null }
+  : { fecha:r.f, depto:r.d, op:r.o, ejec:r.v };
 const explicar = e => {
   const c=e?.code||'';
   if(c.includes('permission-denied')) return 'No tienes permiso para esta acción (solo Administradores pueden modificar datos).';
@@ -1629,7 +1691,15 @@ function agruparPorMes(rows,tipo){
 function fusionar(existentes, nuevas){
   const mapa=new Map(existentes.map(r=>[kf(r),r]));
   let n=0,a=0,i=0;
-  nuevas.forEach(r=>{ const prev=mapa.get(kf(r)); if(!prev) n++; else if(prev.v!==r.v) a++; else i++; mapa.set(kf(r),r); });
+  nuevas.forEach(r=>{
+    const prev=mapa.get(kf(r));
+    if(!prev){ n++; mapa.set(kf(r),r); return; }
+    // Un valor vacío en el archivo conserva el que ya estaba (p. ej. un Excel viejo sin Meta Planeación)
+    const m={...r, v: r.v ?? prev.v ?? null};
+    if('p' in r || 'p' in prev) m.p = r.p ?? prev.p ?? null;
+    if(prev.v!==m.v || (prev.p ?? null)!==(m.p ?? null)) a++; else i++;
+    mapa.set(kf(r),m);
+  });
   const filas=[...mapa.values()].sort((x,y)=>kf(x).localeCompare(kf(y)));
   return {filas, nuevas:n, actualizadas:a, iguales:i};
 }
