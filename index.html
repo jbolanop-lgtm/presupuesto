@@ -431,7 +431,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v4.2 · 2026-12-11 · meta regional / planeación';
+const VERSION = 'v4.3 · 2026-12-11 · meta regional / planeación · barras verticales';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -890,9 +890,9 @@ function css(v){ return getComputedStyle(document.documentElement).getPropertyVa
    'v' = escritorio, tableta o celular girado: barras verticales. */
 const MQ_VERTICAL = matchMedia('(max-width:640px) and (orientation:portrait)');
 const modoGrafica = () => MQ_VERTICAL.matches ? 'h' : 'v';
-// Celular (vertical u horizontal): la gráfica diaria de la Vista general siempre va en barras horizontales
+// La gráfica diaria de la Vista general siempre va en barras verticales (escritorio y celular, en cualquier posición)
 const MQ_CELULAR = matchMedia('(max-width:640px), (pointer:coarse) and (max-height:520px)');
-const modoDiario = () => MQ_CELULAR.matches ? 'h' : 'v';
+const modoDiario = () => 'v';
 const INICIAL_DIA = 'DLMMJVS';
 const etiquetaDia = (k, modo) => modo==='h' ? `${fromKey(k).getDate()} ${INICIAL_DIA[fromKey(k).getDay()]}` : String(fromKey(k).getDate());
 // En barras horizontales la meta se marca con un trazo naranja en cada renglón (no una línea en zigzag)
