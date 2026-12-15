@@ -188,6 +188,25 @@ a.marca:focus-visible{outline:3px solid var(--series-1);outline-offset:3px}
 .buscar-tec{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
 .buscar-tec input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);min-width:220px;min-height:38px}
 label.ocupado{opacity:.6;pointer-events:none}
+.tit-bloque{margin:4px 0 8px;font-size:13px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.kpis-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bloque-ayer .kpi{border-left:4px solid var(--series-1)}
+.kpi-nota{grid-column:1/-1}
+.kpi .s .up,.kpi .s .down{font-weight:600}
+.tile-fija{cursor:default;background:var(--series-1-soft);font-weight:600}
+figure.fig-dep{height:280px}
+figure.fig-rang{height:280px}
+figure.fig-tend{height:270px}
+#wipContenido{display:grid;gap:18px}
+#wipContenido[hidden]{display:none!important}
+@media (max-width:640px){
+  .kpis-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpis-3 .kpi{padding:10px}
+  .kpis-3 .kpi .v{font-size:19px}
+  .kpis-3 .kpi h3{font-size:11px}
+  figure.fig-rang{height:220px}
+  figure.fig-tend{height:250px}
+}
 @media (max-width:640px){
   .menu-btn.solo-movil{display:flex}
   .toolbar{padding:8px 12px;gap:8px}
@@ -273,12 +292,12 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
     </a>
     <a class="menu-card" href="#productividad">
       <span class="mc-ico" aria-hidden="true">⚙️</span>
-      <span class="mc-txt"><strong>Productividad y Efectividad</strong><small>Cierres por técnico y por actuación · Tigo, Coltel y Unificada</small></span>
+      <span class="mc-txt"><strong>Productividad y Efectividad</strong><small>Cierres por técnico y efectividad de Altas · Tigo, Coltel y Unificada</small></span>
       <span class="mc-ir" aria-hidden="true">›</span>
     </a>
     <a class="menu-card" href="#wip">
       <span class="mc-ico" aria-hidden="true">🧱</span>
-      <span class="mc-txt"><strong>WIP Instalaciones</strong><small><span class="badge-obra">En construcción</span></small></span>
+      <span class="mc-txt"><strong>WIP Instalaciones</strong><small>WIP actual y de compañía vs. gestionados · Wip Terreno y Wip Compañía</small></span>
       <span class="mc-ir" aria-hidden="true">›</span>
     </a>
     <a class="menu-card" href="https://jbolanop-lgtm.github.io/T0/index.html" target="_blank" rel="noopener">
@@ -481,31 +500,41 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
     <section id="prodVacio" class="card vacio" hidden></section>
 
     <div id="prodContenido">
-      <section class="kpis" aria-label="Indicadores de productividad" id="pKpis"></section>
+      <section class="bloque-ayer" aria-labelledby="pAyerTit">
+        <h2 id="pAyerTit" class="tit-bloque">Ayer</h2>
+        <div class="kpis kpis-3" id="pAyer"></div>
+      </section>
 
-      <section class="card">
-        <header><div><h2 id="pTitDep">Productividad por departamento</h2><p id="pSubDep"></p></div></header>
-        <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChDep"></canvas></figure>
-        <div class="legend bandas"></div>
+      <section aria-labelledby="pMesTit">
+        <h2 id="pMesTit" class="tit-bloque">Acumulado del mes</h2>
+        <div class="kpis" id="pKpis"></div>
       </section>
 
       <div class="grid-2">
         <section class="card">
-          <header><div><h2 id="pTitDia">Tendencia diaria</h2><p id="pSubDia"></p></div></header>
-          <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChDia"></canvas></figure>
-          <div class="legend"><span><i style="background:var(--text-primary)"></i>Acumulado del mes</span><span>Barras: valor del día, color por rango</span></div>
+          <header><div><h2 id="pTitDep">Productividad por departamento</h2><p id="pSubDep"></p></div></header>
+          <figure class="fig-dep"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChDep"></canvas></figure>
+          <div class="legend bandas"></div>
         </section>
         <section class="card">
-          <header><div><h2 id="pTitMes">Tendencia mensual</h2><p id="pSubMes"></p></div></header>
-          <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChMes"></canvas></figure>
+          <header><div><h2 id="pTitRang">Técnicos por rango</h2><p id="pSubRang"></p></div></header>
+          <figure class="fig-rang"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChRang"></canvas></figure>
           <div class="legend bandas"></div>
         </section>
       </div>
 
-      <section class="card">
-        <header><div><h2 id="pTitRang">Técnicos por rango</h2><p id="pSubRang"></p></div></header>
-        <figure class="mini"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChRang"></canvas></figure>
-      </section>
+      <div class="grid-2">
+        <section class="card">
+          <header><div><h2 id="pTitDia">Tendencia diaria</h2><p id="pSubDia"></p></div></header>
+          <figure class="fig-tend"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChDia"></canvas></figure>
+          <div class="legend"><span><i style="background:var(--text-primary)"></i>Acumulado del mes</span><span><b class="up">▲</b>/<b class="down">▼</b> % vs. día anterior</span></div>
+        </section>
+        <section class="card">
+          <header><div><h2 id="pTitMes">Tendencia mensual</h2><p id="pSubMes"></p></div></header>
+          <figure class="fig-tend"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChMes"></canvas></figure>
+          <div class="legend"><span><b class="up">▲</b>/<b class="down">▼</b> % vs. mes anterior</span><span>Mes seleccionado con borde</span></div>
+        </section>
+      </div>
 
       <section class="card">
         <header><div><h2>Detalle por departamento</h2><p id="pSubTabDep"></p></div></header>
@@ -523,16 +552,58 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
   </main>
 </section>
 
-<!-- ================= MÓDULO WIP (EN CONSTRUCCIÓN) ================= -->
+<!-- ================= MÓDULO WIP INSTALACIONES ================= -->
 <section id="mod-wip" class="modulo" hidden>
-  <div class="toolbar"><button type="button" class="btn btn-volver" data-ir="#menu">← Menú</button></div>
-  <main>
-    <section class="card obra">
-      <div class="obra-ico" aria-hidden="true">🚧</div>
-      <h2>WIP Instalaciones</h2>
-      <p>Este apartado está <strong>en construcción</strong>. Pronto podrás hacer aquí el seguimiento del trabajo en proceso de instalaciones.</p>
-      <button type="button" class="btn primary" data-ir="#menu">← Volver al menú</button>
-    </section>
+  <div class="toolbar">
+    <button type="button" class="btn btn-volver" data-ir="#menu">← Menú</button>
+    <div class="loaders">
+      <label class="btn primary solo-editor">📥 Importar WIP (.xlsx)<input type="file" id="fileWip" accept=".xlsx,.xls"></label>
+    </div>
+    <span class="wk" id="wipActualizado"></span>
+  </div>
+  <nav class="view-menu" aria-label="Navegación">
+    <button type="button" class="menu-btn solo-movil" data-ir="#menu"><span class="ico">🏠</span><span>Menú</span></button>
+    <button type="button" class="menu-btn" aria-selected="true"><span class="ico">🧱</span><span>WIP</span></button>
+  </nav>
+  <main class="prod-main">
+    <button type="button" class="btn filtros-toggle" aria-expanded="false" aria-controls="filtrosWip"><span>⚙️ Filtros</span><span class="wk" id="resumenFiltrosW"></span></button>
+    <nav class="filters" id="filtrosWip" aria-label="Filtros de WIP" style="border-radius:var(--radius);border:1px solid var(--border)">
+      <div class="filter-group"><span>Empresa</span><div class="tiles" id="wEmp" role="group" aria-label="Empresa"></div></div>
+      <label>Corte <select id="wFecha"></select></label>
+      <div class="filter-group"><span>Departamento</span><div class="tiles" id="wDep" role="group" aria-label="Departamento"></div></div>
+    </nav>
+    <section id="wipVacio" class="card vacio" hidden></section>
+    <div id="wipContenido">
+      <div class="kpis" id="wKpis"></div>
+      <div class="grid-2">
+        <section class="card">
+          <header><div><h2>WIP por departamento (Q)</h2><p id="wSubDep"></p></div></header>
+          <figure class="fig-dep"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="wChDep"></canvas></figure>
+          <div class="legend"><span><i style="background:var(--series-1)"></i>WIP actual en Q</span><span><i style="background:var(--series-2)"></i>Wip Compañía Q</span><span><i style="background:var(--text-secondary)"></i><span class="etq-gest">Gestionados</span></span></div>
+        </section>
+        <section class="card">
+          <header><div><h2>Wip Terreno y Wip Compañía por departamento</h2><p id="wSubRaz"></p></div></header>
+          <figure class="fig-dep"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="wChRaz"></canvas></figure>
+          <div class="legend"><span><i style="background:var(--series-1)"></i>Wip Terreno</span><span><i style="background:var(--series-2)"></i>Wip Compañía</span></div>
+        </section>
+      </div>
+      <div class="grid-2">
+        <section class="card">
+          <header><div><h2>Evolución del WIP (Q)</h2><p id="wSubEvo"></p></div></header>
+          <figure class="fig-tend"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="wChEvo"></canvas></figure>
+          <div class="legend"><span><i style="background:var(--series-1)"></i>WIP actual en Q</span><span><i style="background:var(--series-2)"></i>Wip Compañía Q</span><span><b class="up">▲</b>/<b class="down">▼</b> % vs. corte anterior</span></div>
+        </section>
+        <section class="card">
+          <header><div><h2>Evolución Wip Terreno y Wip Compañía</h2><p id="wSubEvoR"></p></div></header>
+          <figure class="fig-tend"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="wChEvoR"></canvas></figure>
+          <div class="legend"><span><i style="background:var(--series-1)"></i>Wip Terreno</span><span><i style="background:var(--series-2)"></i>Wip Compañía</span><span><b class="up">▲</b>/<b class="down">▼</b> % vs. corte anterior</span></div>
+        </section>
+      </div>
+      <section class="card">
+        <header><div><h2>Detalle por departamento</h2><p id="wSubTab"></p></div></header>
+        <div class="table-wrap"><table id="wTab"></table></div>
+      </section>
+    </div>
   </main>
 </section>
 
@@ -599,7 +670,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v5.2 · 2026-12-15 · productividad con técnicos con cierre';
+const VERSION = 'v6.0 · 2026-12-15 · efectividad Altas + ayer + WIP';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -1611,19 +1682,25 @@ window.addEventListener('pageshow',e=>{ if(e.persisted) pedirRender(); });
 $('#version').textContent=VERSION;
 pintarSelectorMeta();
 
-/* Lee el libro de productividad (hoja Coltel "Productividad" y hoja "Tigo") y lo agrega por
-   día + departamento + proceso + técnico. Función autocontenida: corre igual en un Web Worker,
-   en la página o en Node (pruebas). Devuelve filas compactas [dia, depto, proceso, tecnico, cierres, actuaciones].
-   - Coltel: cierre = Estado "Completado"; actuación = cada orden; proceso R = AVERIA, I = ALTA/POSVENTA.
-   - Tigo: cierre = ACTIVIDAD "Cierre" (columna Total); actuación = Total de todas las actividades;
-           proceso R = ASEGURAMIENTO, I = APROVISIONAMIENTO.
-   - Técnico vacío o con nombre de departamento (órdenes sin asignar) → "" : suma cierres y actuaciones,
-     pero no cuenta como técnico. */
-function procesarLibroProd(XLSX, buf, avisar){
-  avisar = avisar || function(){};
+/* Lee el libro de productividad y devuelve, por operación y mes, filas compactas:
+   prod: [dia, depto, proceso, tecnico, cierres, actuaciones]            → productividad
+   ef:   [dia, depto, tecnico, completadas, pedidos]                      → efectividad por técnico
+   efd:  [dia, depto, completadas, pedidos]                               → efectividad por depto (pedidos únicos del día)
+   y los cortes de la hoja Wip: wip[fecha] = [[empresa, depto, wipActual, wipCompania, denominador], ...]
+   Reglas:
+   - Coltel productividad: cierre = "Completado"; actuación = cada orden; proceso R = AVERIA, I = ALTA/POSVENTA.
+   - Coltel efectividad: solo Tipo de actividad ALTA con Subtipo que contiene "BA";
+       completadas = órdenes "Completado"; pedidos = "Número de pedido ATIS" únicos de cada día.
+   - Tigo productividad: cierre = ACTIVIDAD "Cierre" (columna Total); actuación = Total; proceso R = ASEGURAMIENTO.
+   - Tigo efectividad: solo PROCESO UNE "Altas"; cerrados = Total con ACTIVIDAD "Cierre"; total pedidos = Total.
+   - Técnico vacío o "bolsa" (nombre de departamento, con "_", con " - ", "TECNICO …", "… MANT") → "":
+       suma cierres y actuaciones pero no cuenta como técnico. */
+function procesarLibroProd(XLSX, buf, avisar, opciones){
+  avisar = avisar || function(){}; opciones = opciones || {};
   const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
   const H = s => N(s).replace(/[^A-Z0-9]/g,'');
-  const DEP = {'ATLANTICO':'Atlántico','BOLIVAR':'Bolívar','MAGDALENA':'Magdalena','CESAR':'Cesar','CORDOBA':'Córdoba','SUCRE':'Sucre','LA GUAJIRA':'La Guajira','GUAJIRA':'La Guajira'};
+  const DEP = {'ATLANTICO':'Atlántico','BOLIVAR':'Bolívar','MAGDALENA':'Magdalena','CESAR':'Cesar','CORDOBA':'Córdoba','SUCRE':'Sucre',
+               'LA GUAJIRA':'La Guajira','GUAJIRA':'La Guajira','SAN ANDRES Y PROVIDENCIA':'San Andrés y Providencia','SAN ANDRES':'San Andrés y Providencia'};
   const depto = s => { const n = N(s); return DEP[n] || n.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()); };
   const pad = n => String(n).padStart(2,'0');
   const fecha = v => {
@@ -1635,69 +1712,118 @@ function procesarLibroProd(XLSX, buf, avisar){
     if((m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/))) return `${m[3].length===2?'20'+m[3]:m[3]}-${pad(m[2])}-${pad(m[1])}`;
     return null;
   };
-  const tecnico = s => { const n = N(s); return (!n || n in DEP) ? '' : n; };
+  const esBolsa = n => !n || n in DEP || n.includes('_') || n.includes(' - ') || /^TECNICO\b/.test(n) || / MANT$/.test(n);
+  const tecnico = s => { const n = N(s); return esBolsa(n) ? '' : n; };
+  const num = v => { const x = typeof v === 'number' ? v : Number(String(v == null ? '' : v).replace(/\./g,'').replace(',','.')); return isFinite(x) ? x : 0; };
 
   avisar('Leyendo el archivo…');
-  const wb = XLSX.read(buf, {type:'array', dense:true});
-  const salida = { coltel:{}, tigo:{} }, stats = { coltel:null, tigo:null };
+  let wb;
+  if(opciones.soloWip){
+    const nombres = XLSX.read(buf, {type:'array', bookSheets:true}).SheetNames;
+    const hoja = nombres.find(n => H(n) === 'WIP') || nombres.find(n => H(n).includes('WIP'));
+    if(!hoja) throw new Error('El archivo no tiene una hoja llamada "Wip".');
+    wb = XLSX.read(buf, {type:'array', dense:true, sheets:[hoja]});
+  } else wb = XLSX.read(buf, {type:'array', dense:true});
+
+  const salida = { coltel:{}, tigo:{} }, stats = { coltel:null, tigo:null, wip:null };
+  let wip = null, etqWip = null;
+  const SEP = '\u0001';
 
   for(const nombre of wb.SheetNames){
     const filas = XLSX.utils.sheet_to_json(wb.Sheets[nombre], {header:1, raw:true, defval:null, blankrows:false});
     let tipo = null, hi = -1, ix = null;
     for(let i = 0; i < Math.min(25, filas.length) && !tipo; i++){
-      const h = (filas[i] || []).map(H), pos = k => h.indexOf(k);
-      if(pos('FECHADECITA') >= 0 && pos('TECNICO') >= 0 && pos('ESTADODELAORDEN') >= 0){
+      const hRaw = filas[i] || [], h = hRaw.map(H), pos = k => h.indexOf(k);
+      if(!opciones.soloWip && pos('FECHADECITA') >= 0 && pos('TECNICO') >= 0 && pos('ESTADODELAORDEN') >= 0){
         tipo = 'coltel'; hi = i;
-        ix = {f:pos('FECHADECITA'), t:pos('TECNICO'), p:pos('TIPODEACTIVIDAD'), d:pos('DEPARTAMENTO'), e:pos('ESTADODELAORDEN')};
-      } else if(pos('FECHA') >= 0 && pos('NOMBREFUNCIONARIO') >= 0 && pos('ACTIVIDAD') >= 0){
+        ix = {f:pos('FECHADECITA'), t:pos('TECNICO'), p:pos('TIPODEACTIVIDAD'), s:pos('SUBTIPODEORDEN'), d:pos('DEPARTAMENTO'), e:pos('ESTADODELAORDEN'),
+              ped:h.findIndex(x => x.startsWith('NUMERODEPEDIDO'))};
+      } else if(!opciones.soloWip && pos('FECHA') >= 0 && pos('NOMBREFUNCIONARIO') >= 0 && pos('ACTIVIDAD') >= 0){
         tipo = 'tigo'; hi = i;
-        ix = {f:pos('FECHA'), t:pos('NOMBREFUNCIONARIO'), p:pos('PROCESO'), d:pos('DEPARTAMENTODANE') >= 0 ? pos('DEPARTAMENTODANE') : pos('DEPARTAMENTO'), a:pos('ACTIVIDAD'), n:pos('TOTAL')};
+        ix = {f:pos('FECHA'), t:pos('NOMBREFUNCIONARIO'), p:pos('PROCESO'), pu:pos('PROCESOUNE'), d:pos('DEPARTAMENTODANE') >= 0 ? pos('DEPARTAMENTODANE') : pos('DEPARTAMENTO'), a:pos('ACTIVIDAD'), n:pos('TOTAL')};
+      } else if(pos('WIPACTUALENQ') >= 0 && pos('DEPARTAMENTO') >= 0){
+        tipo = 'wip'; hi = i;
+        // denominador: se prefiere "Cerrados en Q últimos 3 días"; si no, "Gestionados en Q última semana"
+        let g = h.findIndex(x => x.startsWith('CERRADOS')); if(g < 0) g = h.findIndex(x => x.startsWith('GESTIONADOS'));
+        ix = {f:pos('FECHA'), d:pos('DEPARTAMENTO'), w:pos('WIPACTUALENQ'), c:h.findIndex(x => x.startsWith('WIPCOMPANIA')), g, e:pos('EMPRESA')};
+        etqWip = g >= 0 ? String(hRaw[g]).trim() : null;
       }
     }
-    if(!tipo || stats[tipo]) continue;           // hoja sin el formato esperado, o operación ya leída
+    if(!tipo || (tipo !== 'wip' && stats[tipo]) || (tipo === 'wip' && wip)) continue;
+
+    if(tipo === 'wip'){
+      if(ix.g < 0 || ix.c < 0 || ix.e < 0) throw new Error('La hoja Wip debe tener las columnas Fecha, Departamento, WIP actual en Q, Wip Compañía Q, Empresa y "Gestionados en Q ultima semana" (o "Cerrados en Q últimos 3 días").');
+      wip = {}; let leidas = 0;
+      for(let i = hi + 1; i < filas.length; i++){
+        const r = filas[i]; if(!r) continue;
+        const f = fecha(r[ix.f]); if(!f || r[ix.d] == null) continue;
+        const emp = N(r[ix.e]).includes('TIGO') ? 'tigo' : N(r[ix.e]).includes('COLTEL') || N(r[ix.e]).includes('MOVISTAR') ? 'coltel' : N(r[ix.e]).toLowerCase();
+        (wip[f] = wip[f] || []).push([emp, depto(r[ix.d]), num(r[ix.w]), num(r[ix.c]), num(r[ix.g])]);
+        leidas++;
+      }
+      stats.wip = {hoja:nombre, leidas, fechas:Object.keys(wip).sort(), etiqueta:etqWip};
+      continue;
+    }
+
     avisar(`Procesando ${tipo==='coltel'?'Coltel':'Tigo'} (${(filas.length-hi-1).toLocaleString('es-CO')} filas)…`);
-    const acc = new Map(); let leidas = 0, descartadas = 0, desde = null, hasta = null;
+    const acc = new Map(), ef = new Map(), efd = new Map();
+    let leidas = 0, descartadas = 0, desde = null, hasta = null, filasEf = 0;
     for(let i = hi + 1; i < filas.length; i++){
       const r = filas[i]; if(!r) continue;
       const f = fecha(r[ix.f]);
       if(!f || r[ix.d] == null){ if(r.some(v => v != null && v !== '')) descartadas++; continue; }
-      let c, a, p;
+      const d = depto(r[ix.d]), t = tecnico(r[ix.t]);
+      let c, a, p, esEf = false, pedido = null;
       if(tipo === 'coltel'){
         a = 1; c = N(r[ix.e]) === 'COMPLETADO' ? 1 : 0;
-        p = N(r[ix.p]) === 'AVERIA' ? 'R' : 'I';
+        const tipoAct = N(r[ix.p]);
+        p = tipoAct === 'AVERIA' ? 'R' : 'I';
+        esEf = tipoAct === 'ALTA' && ix.s >= 0 && N(r[ix.s]).includes('BA');
+        pedido = ix.ped >= 0 ? r[ix.ped] : null;
+        if(esEf && (pedido == null || pedido === '')) pedido = 'fila' + i;   // sin número: cuenta como pedido propio
       } else {
         a = Number(r[ix.n]); if(!isFinite(a) || a <= 0){ descartadas++; continue; }
         c = N(r[ix.a]) === 'CIERRE' ? a : 0;
         p = N(r[ix.p]) === 'ASEGURAMIENTO' ? 'R' : 'I';
+        esEf = ix.pu >= 0 && N(r[ix.pu]) === 'ALTAS';
       }
-      const d = depto(r[ix.d]), t = tecnico(r[ix.t]);
-      const k = f + '\u0001' + d + '\u0001' + p + '\u0001' + t;
+      const k = f + SEP + d + SEP + p + SEP + t;
       const v = acc.get(k); if(v){ v[0] += c; v[1] += a; } else acc.set(k, [c, a]);
+      if(esEf){
+        filasEf++;
+        const ke = f + SEP + d + SEP + t, kd = f + SEP + d;
+        let e = ef.get(ke); if(!e){ e = [0, tipo==='coltel' ? new Set() : 0]; ef.set(ke, e); }
+        let g = efd.get(kd); if(!g){ g = [0, tipo==='coltel' ? new Set() : 0]; efd.set(kd, g); }
+        e[0] += c; g[0] += c;
+        if(tipo === 'coltel'){ e[1].add(String(pedido)); g[1].add(String(pedido)); } else { e[1] += a; g[1] += a; }
+      }
       leidas++; if(!desde || f < desde) desde = f; if(!hasta || f > hasta) hasta = f;
     }
-    const porMes = {};
-    for(const [k, [c, a]] of acc){
-      const [f, d, p, t] = k.split('\u0001'), mes = f.slice(0,7);
-      (porMes[mes] = porMes[mes] || []).push([+f.slice(8,10), d, p, t, c, a]);
-    }
+    const porMes = {}, mesDe = (f, m) => (porMes[m = f.slice(0,7)] = porMes[m] || {prod:[], ef:[], efd:[]});
+    for(const [k, [c, a]] of acc){ const [f, d, p, t] = k.split(SEP); mesDe(f).prod.push([+f.slice(8,10), d, p, t, c, a]); }
+    const n = x => typeof x === 'number' ? x : x.size;
+    for(const [k, [c, x]] of ef){ const [f, d, t] = k.split(SEP); mesDe(f).ef.push([+f.slice(8,10), d, t, c, n(x)]); }
+    for(const [k, [c, x]] of efd){ const [f, d] = k.split(SEP); mesDe(f).efd.push([+f.slice(8,10), d, c, n(x)]); }
     salida[tipo] = porMes;
-    stats[tipo] = {hoja:nombre, leidas, descartadas, desde, hasta, meses:Object.keys(porMes).sort()};
+    stats[tipo] = {hoja:nombre, leidas, descartadas, filasEf, desde, hasta, meses:Object.keys(porMes).sort()};
   }
-  if(!stats.coltel && !stats.tigo) throw new Error('No encontré hojas con el formato de productividad. Se espera la hoja de Coltel con "Fecha de cita, Técnico, Tipo de actividad, Departamento, Estado de la orden" y/o la hoja Tigo con "FECHA, PROCESO, NOMBRE FUNCIONARIO, DEPARTAMENTO DANE, ACTIVIDAD, Total".');
-  return {datos:salida, stats};
+  if(!stats.coltel && !stats.tigo && !stats.wip) throw new Error('No encontré hojas con el formato esperado: Coltel ("Fecha de cita, Técnico, Tipo de actividad, Subtipo de Orden, Departamento, Número de pedido ATIS, Estado de la orden"), Tigo ("FECHA, PROCESO, NOMBRE FUNCIONARIO, PROCESO UNE, DEPARTAMENTO DANE, ACTIVIDAD, Total") o Wip.');
+  return {datos:salida, stats, wip, etqWip};
 }
 
 /* =================== PRODUCTIVIDAD Y EFECTIVIDAD =================== */
-/* Productividad del día      = cierres del día ÷ técnicos distintos CON AL MENOS UN CIERRE ese día
-   Productividad acumulada    = cierres del periodo ÷ Σ técnicos con cierre de cada día (técnicos-día)
-   (un técnico que ese día solo tuvo cancelaciones, suspensiones o novedades no suma en el denominador)
-   Efectividad                = cierres ÷ total de actuaciones
-   Unificada: un técnico que trabaja para Tigo y Coltel el mismo día cuenta una sola vez ese día. */
+/* PRODUCTIVIDAD (según el proceso filtrado)
+     día       = cierres del día ÷ técnicos con al menos un cierre ese día
+     acumulada = cierres del mes ÷ Σ técnicos con cierre de cada día (técnicos-día)
+   EFECTIVIDAD (solo Altas)
+     Coltel: Tipo de actividad ALTA y Subtipo que contiene "BA"
+             día = completadas ÷ pedidos únicos del día · acumulada = completadas ÷ Σ pedidos únicos de cada día
+     Tigo:   PROCESO UNE "Altas" · cerrados ÷ total pedidos (columna Total)
+   Unificada: suma de las dos operaciones; un técnico de Tigo y Coltel el mismo día cuenta una vez. */
 const RANGOS = {
-  // Rangos que definiste: Bajo 0–1 · Medio 2–3 · Alto 4 · Excelente >4. Con decimales: <2, 2 a <4, 4 a <5, ≥5
   prod: { cortes:[2,4,5], ayuda:'Bajo < 2 · Medio 2 a < 4 · Alto 4 a < 5 · Excelente ≥ 5 cierres por técnico-día' },
   // Rangos de efectividad PROPUESTOS (no definidos aún): ajústalos aquí
-  efec: { cortes:[0.60,0.75,0.85], ayuda:'Bajo < 60 % · Medio 60 a < 75 % · Alto 75 a < 85 % · Excelente ≥ 85 % (rangos propuestos)' }
+  efec: { cortes:[0.60,0.75,0.85], ayuda:'Bajo < 60 % · Medio 60 a < 75 % · Alto 75 a < 85 % · Excelente ≥ 85 % (propuestos)' }
 };
 const BANDAS = [
   {k:'bajo',  t:'Bajo',      v:'--critical'},
@@ -1713,23 +1839,36 @@ const PROC_N = {I:'Instalaciones', R:'Reparaciones', T:'Ambos'};
 const IND_N  = {prod:'Productividad', efec:'Efectividad'};
 const MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const chipBanda = (ind, v) => { const b = bandaDe(ind, v); return b ? `<span class="status"><span class="dot" style="background:var(${b.v})"></span>${b.t}</span>` : '—'; };
+// variación relativa: (actual − anterior) ÷ anterior
+const variacion = (v, ant) => (v==null || ant==null || !isFinite(v) || !isFinite(ant) || ant===0) ? null : (v - ant) / ant;
+const fmtVar = x => x==null ? '' : `${x > 0 ? '▲' : x < 0 ? '▼' : '='} ${nf1.format(Math.abs(x*100))} %`;
+const chipVar = (x, texto) => x==null ? '' : `<span class="${x>0?'up':x<0?'down':''}" title="${esc(texto)}">${fmtVar(x)}</span> <span class="wk">${esc(texto)}</span>`;
 
 /* ---- Cálculo (también lo usa la capa de Firebase para el resumen mensual) ---- */
 window.ProdCalc = {
-  // documento guardado → filas {dia, dep, p, tec, c, a}
+  // documento guardado → {prod, ef, efd}
   expandir(doc){
-    if(!doc || !doc.datos) return [];
+    const vacio = {prod:[], ef:[], efd:[]};
+    if(!doc) return vacio;
     const D = doc.deptos || [], T = doc.tecnicos || [];
-    return doc.datos.split(';').filter(Boolean).map(s => { const [f,d,p,t,c,a] = s.split(','); return {dia:+f, dep:D[+d], p, tec: t==='' ? null : T[+t], c:+c, a:+a}; });
+    const partes = s => (s || '').split(';').filter(Boolean).map(x => x.split(','));
+    return {
+      prod: partes(doc.datos).map(([f,d,p,t,c,a]) => ({dia:+f, dep:D[+d], p, tec: t==='' ? null : T[+t], c:+c, a:+a})),
+      ef:   partes(doc.ef).map(([f,d,t,c,n]) => ({dia:+f, dep:D[+d], tec: t==='' ? null : T[+t], c:+c, n:+n})),
+      efd:  partes(doc.efd).map(([f,d,c,n]) => ({dia:+f, dep:D[+d], c:+c, n:+n}))
+    };
   },
-  // filas → documento compacto (índices de departamento y técnico; texto en vez de miles de objetos)
-  compactar(filas){
+  // {prod, ef, efd} → documento compacto (índices de departamento y técnico, en texto)
+  compactar(x){
     const D = [], T = [], iD = new Map(), iT = new Map();
     const idx = (m, arr, v) => { let i = m.get(v); if(i == null){ i = arr.length; arr.push(v); m.set(v, i); } return i; };
-    const datos = filas.slice().sort((x,y)=>x.dia-y.dia || (x.dep>y.dep?1:-1))
-      .map(r => [r.dia, idx(iD,D,r.dep), r.p, r.tec ? idx(iT,T,r.tec) : '', r.c, r.a].join(',')).join(';');
-    return {deptos:D, tecnicos:T, datos};
+    const ord = (a, b) => a.dia - b.dia || (a.dep > b.dep ? 1 : a.dep < b.dep ? -1 : 0);
+    const datos = x.prod.slice().sort(ord).map(r => [r.dia, idx(iD,D,r.dep), r.p, r.tec ? idx(iT,T,r.tec) : '', r.c, r.a].join(',')).join(';');
+    const ef    = x.ef.slice().sort(ord).map(r => [r.dia, idx(iD,D,r.dep), r.tec ? idx(iT,T,r.tec) : '', r.c, r.n].join(',')).join(';');
+    const efd   = x.efd.slice().sort(ord).map(r => [r.dia, idx(iD,D,r.dep), r.c, r.n].join(',')).join(';');
+    return {deptos:D, tecnicos:T, datos, ef, efd};
   },
+  // productividad: técnicos de cada día = solo los que tuvieron al menos un cierre ese día (dentro del filtro)
   calcular(filas){
     const dias = new Map(), tecs = new Set(), tecsTodos = new Set(); let C = 0, A = 0;
     for(const r of filas){
@@ -1738,25 +1877,41 @@ window.ProdCalc = {
       d.c += r.c; d.a += r.a;
       if(r.tec){ d.cpt.set(r.tec, (d.cpt.get(r.tec) || 0) + r.c); tecsTodos.add(r.tec); }
     }
-    // técnicos de cada día = solo los que tuvieron al menos un cierre ese día (dentro del filtro)
     let TD = 0;
     for(const d of dias.values()){
       d.t = new Set(); for(const [t, c] of d.cpt) if(c > 0){ d.t.add(t); tecs.add(t); }
-      d.tTodos = d.cpt.size; TD += d.t.size;
+      d.v = d.t.size ? d.c / d.t.size : null; TD += d.t.size;
     }
-    return {C, A, TD, tecs:tecs.size, tecsTodos:tecsTodos.size, dias, prod: TD ? C/TD : null, efec: A ? C/A : null};
+    return {C, A, TD, tecs:tecs.size, tecsTodos:tecsTodos.size, dias, v: TD ? C/TD : null};
   },
-  // Resumen de un mes para la tendencia mensual: operación × proceso × departamento
+  // efectividad: filas efd (pedidos únicos del día por departamento); se suman días y departamentos
+  calcularEf(filas){
+    const dias = new Map(); let C = 0, P = 0;
+    for(const r of filas){
+      C += r.c; P += r.n;
+      let d = dias.get(r.dia); if(!d){ d = {c:0, n:0}; dias.set(r.dia, d); }
+      d.c += r.c; d.n += r.n;
+    }
+    for(const d of dias.values()) d.v = d.n ? d.c / d.n : null;
+    return {C, P, dias, v: P ? C/P : null};
+  },
+  // Resumen de un mes para la tendencia mensual: operación × proceso (I, R, T, y E = efectividad) × departamento
   resumenMes(col, tig){
-    const s = {_v:2}, deps = new Set([...col, ...tig].map(r => r.dep));
-    const fuentes = {coltel:col, tigo:tig, uni:[...col, ...tig]};
-    for(const [o, filas] of Object.entries(fuentes)) for(const p of ['I','R','T']){
-      const fp = p==='T' ? filas : filas.filter(r => r.p===p);
-      if(!fp.length) continue;
-      const g = ProdCalc.calcular(fp); s[`${o}|${p}|*`] = {c:g.C, a:g.A, td:g.TD, t:g.tecs};
-      for(const d of deps){
-        const fd = fp.filter(r => r.dep===d); if(!fd.length) continue;
-        const h = ProdCalc.calcular(fd); s[`${o}|${p}|${d}`] = {c:h.C, a:h.A, td:h.TD, t:h.tecs};
+    const s = {_v:3};
+    const fuentes = {coltel:col, tigo:tig, uni:{prod:[...col.prod, ...tig.prod], efd:[...col.efd, ...tig.efd]}};
+    const deps = new Set([...fuentes.uni.prod, ...fuentes.uni.efd].map(r => r.dep));
+    for(const [o, x] of Object.entries(fuentes)){
+      for(const p of ['I','R','T']){
+        const fp = p==='T' ? x.prod : x.prod.filter(r => r.p===p);
+        if(!fp.length) continue;
+        const g = ProdCalc.calcular(fp); s[`${o}|${p}|*`] = {c:g.C, a:g.A, td:g.TD, t:g.tecs};
+        for(const d of deps){ const fd = fp.filter(r => r.dep===d); if(!fd.length) continue;
+          const h = ProdCalc.calcular(fd); s[`${o}|${p}|${d}`] = {c:h.C, a:h.A, td:h.TD, t:h.tecs}; }
+      }
+      if(x.efd.length){
+        const g = ProdCalc.calcularEf(x.efd); s[`${o}|E|*`] = {c:g.C, n:g.P};
+        for(const d of deps){ const fd = x.efd.filter(r => r.dep===d); if(!fd.length) continue;
+          const h = ProdCalc.calcularEf(fd); s[`${o}|E|${d}`] = {c:h.C, n:h.P}; }
       }
     }
     return s;
@@ -1773,35 +1928,31 @@ const PROD = (() => {
 function guardarFiltrosProd(){ try{ sessionStorage.setItem('prodFiltros', JSON.stringify({mes:PROD.mes, oper:PROD.oper, proc:PROD.proc, ind:PROD.ind, dep:PROD.dep})); }catch(e){} }
 const pCharts = {};
 
-function filasActuales(){
+function datosOper(tipo){                       // tipo: prod | ef | efd
   if(!PROD.det) return [];
-  const col = PROD.det.coltel || [], tig = PROD.det.tigo || [];
-  let f = PROD.oper==='coltel' ? col : PROD.oper==='tigo' ? tig : col.concat(tig);
-  if(PROD.proc !== 'T') f = f.filter(r => r.p === PROD.proc);
-  return f;
+  const col = PROD.det.coltel?.[tipo] || [], tig = PROD.det.tigo?.[tipo] || [];
+  return PROD.oper==='coltel' ? col : PROD.oper==='tigo' ? tig : col.concat(tig);
 }
+const filasProd = () => { const f = datosOper('prod'); return PROD.proc==='T' ? f : f.filter(r => r.p===PROD.proc); };
+const conDep = f => PROD.dep==='*' ? f : f.filter(r => r.dep===PROD.dep);
 
 function tilesSimples(cont, items, actual, alCambiar){
   cont.innerHTML = items.map(([v,t]) => `<button type="button" class="tile" data-val="${esc(v)}" aria-pressed="${v===actual}">${esc(t)}</button>`).join('');
   cont.querySelectorAll('.tile').forEach(b => b.onclick = () => alCambiar(b.dataset.val));
 }
-
 function pintarFiltrosProd(deps){
   tilesSimples($('#pOper'), [['coltel','Coltel'],['tigo','Tigo'],['uni','Unificada']], PROD.oper, v => { PROD.oper=v; renderProd(); });
-  tilesSimples($('#pProc'), [['I','Instalaciones'],['R','Reparaciones'],['T','Ambos']], PROD.proc, v => { PROD.proc=v; renderProd(); });
+  if(PROD.ind==='prod') tilesSimples($('#pProc'), [['I','Instalaciones'],['R','Reparaciones'],['T','Ambos']], PROD.proc, v => { PROD.proc=v; renderProd(); });
+  else $('#pProc').innerHTML = '<span class="tile tile-fija" title="Coltel: Tipo ALTA con subtipo que contiene BA · Tigo: PROCESO UNE Altas">Altas</span>';
   if(PROD.dep !== '*' && !deps.includes(PROD.dep)) PROD.dep = '*';
   tilesSimples($('#pDep'), [['*','Todos'], ...deps.map(d => [d,d])], PROD.dep, v => { PROD.dep=v; renderProd(); });
   const sel = $('#pMes');
   sel.innerHTML = PROD.meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
   if(PROD.mes) sel.value = PROD.mes;
   document.querySelectorAll('#mod-productividad .menu-btn[data-ind]').forEach(b => b.setAttribute('aria-selected', b.dataset.ind===PROD.ind));
-  $('#resumenFiltrosP').textContent = PROD.mes ? `${nombreMes(PROD.mes)} · ${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' · '+PROD.dep:''}` : '';
+  $('#resumenFiltrosP').textContent = PROD.mes ? `${nombreMes(PROD.mes)} · ${OPER_N[PROD.oper]} · ${PROD.ind==='prod' ? PROC_N[PROD.proc] : 'Altas'}${PROD.dep!=='*'?' · '+PROD.dep:''}` : '';
 }
-
-function vacioProd(msg){
-  $('#prodContenido').hidden = true;
-  const v = $('#prodVacio'); v.hidden = false; v.innerHTML = msg;
-}
+function vacioProd(msg){ $('#prodContenido').hidden = true; const v = $('#prodVacio'); v.hidden = false; v.innerHTML = msg; }
 
 function renderProd(){
   if(moduloActivo !== 'productividad') return;
@@ -1809,185 +1960,273 @@ function renderProd(){
   const ind = PROD.ind;
   $('#appTitulo').textContent = 'Productividad y efectividad';
   if(!PROD.meses.length){
-    pintarFiltrosProd([]);
-    $('#subtitulo').textContent = 'Sin datos cargados';
+    pintarFiltrosProd([]); $('#subtitulo').textContent = 'Sin datos cargados';
     return vacioProd(`<p style="font-size:40px;margin:0">📂</p><p><strong>Aún no hay datos de productividad.</strong></p>
-      <p>${esAdmin() ? 'Usa <strong>📥 Importar productividad</strong> con el Excel que trae la hoja de Coltel (“Productividad”) y/o la hoja “Tigo”.' : 'Un administrador debe importar el Excel de productividad.'}</p>`);
+      <p>${esAdmin() ? 'Usa <strong>📥 Importar productividad</strong> con el Excel que trae las hojas “Productividad” (Coltel), “Tigo” y “Wip”.' : 'Un administrador debe importar el Excel de productividad.'}</p>`);
   }
   if(!PROD.det || PROD.detMes !== PROD.mes){
-    pintarFiltrosProd([]);
-    $('#subtitulo').textContent = `${nombreMes(PROD.mes)} · cargando…`;
+    pintarFiltrosProd([]); $('#subtitulo').textContent = `${nombreMes(PROD.mes)} · cargando…`;
     return vacioProd('<p>Cargando datos del mes…</p>');
   }
-  const todas = filasActuales();
-  const deps = [...new Set(todas.map(r => r.dep))].sort((a,b) => a.localeCompare(b,'es'));
+  const base = ind==='prod' ? filasProd() : datosOper('efd');
+  const deps = [...new Set(base.map(r => r.dep))].sort((a,b) => a.localeCompare(b,'es'));
   pintarFiltrosProd(deps);
-  const filas = PROD.dep === '*' ? todas : todas.filter(r => r.dep === PROD.dep);
-  $('#subtitulo').textContent = `${nombreMes(PROD.mes)} · ${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*' ? ' · '+PROD.dep : ''}`;
-
-  const faltaTigo = PROD.oper !== 'coltel' && !(PROD.det.tigo || []).length;
-  const faltaColtel = PROD.oper !== 'tigo' && !(PROD.det.coltel || []).length;
-  if(!filas.length){
-    return vacioProd(`<p><strong>No hay registros</strong> de ${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' en '+esc(PROD.dep):''} para ${nombreMes(PROD.mes)}.</p><p>Prueba otra operación, proceso o mes.</p>`);
+  $('#subtitulo').textContent = `${nombreMes(PROD.mes)} · ${OPER_N[PROD.oper]} · ${ind==='prod' ? PROC_N[PROD.proc] : 'Altas'}${PROD.dep!=='*' ? ' · '+PROD.dep : ''}`;
+  if(!conDep(base).length){
+    return vacioProd(`<p><strong>No hay registros</strong> de ${OPER_N[PROD.oper]} · ${ind==='prod' ? PROC_N[PROD.proc] : 'Altas'}${PROD.dep!=='*'?' en '+esc(PROD.dep):''} para ${nombreMes(PROD.mes)}.</p>
+      <p>${ind==='efec' ? 'Si importaste el Excel antes de esta versión, vuelve a importarlo para cargar la efectividad por Altas.' : 'Prueba otra operación, proceso o mes.'}</p>`);
   }
   $('#prodVacio').hidden = true; $('#prodContenido').hidden = false;
-  if(PROD.oper==='uni' && (faltaTigo || faltaColtel)) aviso(`${faltaTigo ? 'Tigo' : 'Coltel'} no tiene datos en ${nombreMes(PROD.mes)}: la vista Unificada muestra solo ${faltaTigo ? 'Coltel' : 'Tigo'}.`);
+  const faltaT = PROD.oper !== 'coltel' && !(PROD.det.tigo?.prod || []).length, faltaC = PROD.oper !== 'tigo' && !(PROD.det.coltel?.prod || []).length;
+  if(PROD.oper==='uni' && (faltaT || faltaC)) aviso(`${faltaT ? 'Tigo' : 'Coltel'} no tiene datos en ${nombreMes(PROD.mes)}: la vista Unificada muestra solo ${faltaT ? 'Coltel' : 'Tigo'}.`);
 
-  const G = ProdCalc.calcular(filas);
-  // por departamento
-  const porDep = deps.filter(d => PROD.dep==='*' || d===PROD.dep).map(d => ({d, g:ProdCalc.calcular(todas.filter(r => r.dep===d))}));
-  // por técnico
-  const porTec = new Map();
-  for(const r of filas){ if(!r.tec) continue;
-    let t = porTec.get(r.tec); if(!t){ t = {tec:r.tec, c:0, a:0, cpd:new Map(), deps:new Map()}; porTec.set(r.tec, t); }
-    t.c += r.c; t.a += r.a; t.cpd.set(r.dia, (t.cpd.get(r.dia)||0) + r.c); t.deps.set(r.dep, (t.deps.get(r.dep)||0) + r.a);
-  }
-  // productividad del técnico = sus cierres ÷ días en que tuvo al menos un cierre
-  const tecs = [...porTec.values()].map(t => { const dias = [...t.cpd.values()].filter(c => c > 0).length;
-    return {tec:t.tec, dep:[...t.deps.entries()].sort((a,b)=>b[1]-a[1])[0][0], dias, c:t.c, a:t.a, prod: dias ? t.c/dias : null, efec: t.a ? t.c/t.a : null}; });
+  // cálculos del mes (con departamento filtrado) y por departamento
+  const G = ind==='prod' ? ProdCalc.calcular(conDep(base)) : ProdCalc.calcularEf(conDep(base));
+  const porDep = deps.filter(d => PROD.dep==='*' || d===PROD.dep).map(d => {
+    const fd = base.filter(r => r.dep===d);
+    return {d, g: ind==='prod' ? ProdCalc.calcular(fd) : ProdCalc.calcularEf(fd)};
+  });
+  // efectividad de apoyo (para la vista de productividad y las tablas)
+  const Gef = ProdCalc.calcularEf(conDep(datosOper('efd')));
+  const tecs = ind==='prod' ? tecnicosProd(conDep(filasProd())) : tecnicosEf(conDep(datosOper('ef')));
 
-  safe('indicadores de productividad', () => renderKpisProd(G, ind));
+  safe('tarjetas de ayer', () => renderAyer(ind, base));
+  safe('indicadores', () => renderKpisProd(G, Gef, ind));
   safe('gráfica por departamento', () => chartDepProd(porDep, ind));
+  safe('rangos', () => chartRangProd(tecs, ind));
   safe('tendencia diaria', () => chartDiaProd(G, ind));
   safe('tendencia mensual', () => chartMesProd(ind));
-  safe('rangos', () => chartRangProd(tecs, ind));
   safe('tabla por departamento', () => tablaDepProd(porDep, G, ind));
   safe('tabla de técnicos', () => { PROD.filasTabTec = tecs; tablaTecProd(); });
   const leg = BANDAS.map(b => `<span><i style="background:var(${b.v});height:10px;width:10px;border-radius:3px"></i>${b.t}</span>`).join('') + `<span class="wk">${RANGOS[ind].ayuda}</span>`;
   document.querySelectorAll('#mod-productividad .legend.bandas').forEach(el => el.innerHTML = leg);
 }
 
-function renderKpisProd(G, ind){
-  const diasOrd = [...G.dias.keys()].sort((a,b)=>a-b), hoy = key(new Date());
-  // último día con cierres y que no sea futuro (el Excel puede traer registros con fecha posterior a hoy)
-  const ult = [...diasOrd].reverse().find(d => G.dias.get(d).c > 0 && `${PROD.mes}-${pad(d)}` <= hoy) ?? diasOrd.at(-1), dU = G.dias.get(ult);
-  const fechaUlt = `${PROD.mes}-${pad(ult)}`;
-  const vU = ind==='prod' ? (dU.t.size ? dU.c/dU.t.size : null) : (dU.a ? dU.c/dU.a : null);
-  const prin = ind==='prod' ? G.prod : G.efec;
-  const k = [
-    [`${IND_N[ind]} acumulada`, fmtInd(ind, prin), chipBanda(ind, prin)],
-    [`${IND_N[ind]} último día`, fmtInd(ind, vU), `${nombreDia(fechaUlt)} · ${chipBanda(ind, vU)}${ind==='prod' ? ` · ${nf0.format(dU.c)} cierres ÷ ${nf0.format(dU.t.size)} técnicos` : ''}`],
-    ['Cierres', nf0.format(G.C), `${diasOrd.length} días con datos`],
-    ind==='prod' ? ['Técnicos-día con cierre', nf0.format(G.TD), 'Σ técnicos con cierre de cada día'] : ['Actuaciones', nf0.format(G.A), `${nf0.format(G.A - G.C)} sin cierre`],
-    ['Técnicos con cierre', nf0.format(G.tecs), `de ${nf0.format(G.tecsTodos)} con actuaciones · ${nf1.format(G.TD / (diasOrd.length||1))} por día`],
-    ind==='prod' ? ['Efectividad', pct(G.efec), `${nf0.format(G.C)} de ${nf0.format(G.A)} actuaciones`] : ['Productividad', fmtInd('prod', G.prod), 'cierres por técnico-día']
-  ];
+function tecnicosProd(filas){
+  const m = new Map();
+  for(const r of filas){ if(!r.tec) continue;
+    let t = m.get(r.tec); if(!t){ t = {tec:r.tec, c:0, a:0, cpd:new Map(), deps:new Map()}; m.set(r.tec, t); }
+    t.c += r.c; t.a += r.a; t.cpd.set(r.dia, (t.cpd.get(r.dia)||0) + r.c); t.deps.set(r.dep, (t.deps.get(r.dep)||0) + r.a);
+  }
+  // productividad del técnico = sus cierres ÷ días en que tuvo al menos un cierre
+  return [...m.values()].map(t => { const dias = [...t.cpd.values()].filter(c => c > 0).length;
+    return {tec:t.tec, dep:[...t.deps.entries()].sort((a,b)=>b[1]-a[1])[0][0], dias, c:t.c, a:t.a, v: dias ? t.c/dias : null}; });
+}
+function tecnicosEf(filas){
+  const m = new Map();
+  for(const r of filas){ if(!r.tec) continue;
+    let t = m.get(r.tec); if(!t){ t = {tec:r.tec, c:0, n:0, dias:new Set(), deps:new Map()}; m.set(r.tec, t); }
+    t.c += r.c; t.n += r.n; t.dias.add(r.dia); t.deps.set(r.dep, (t.deps.get(r.dep)||0) + r.n);
+  }
+  // efectividad del técnico = completadas ÷ Σ pedidos únicos de cada día
+  return [...m.values()].map(t => ({tec:t.tec, dep:[...t.deps.entries()].sort((a,b)=>b[1]-a[1])[0][0], dias:t.dias.size, c:t.c, a:t.n, v: t.n ? t.c/t.n : null}));
+}
+
+/* ---- Tarjetas: ayer ---- */
+function renderAyer(ind, base){
+  const ayer = key(addDays(new Date(), -1)), mesAyer = ayer.slice(0,7), dia = +ayer.slice(8,10);
+  $('#pAyerTit').textContent = `Ayer · ${nombreDia(ayer)}`;
+  if(PROD.mes !== mesAyer){
+    $('#pAyer').innerHTML = `<article class="kpi kpi-nota"><div class="s">Las tarjetas de ayer se ven al seleccionar <strong>${nombreMes(mesAyer)}</strong> en el filtro de mes.</div></article>`;
+    return;
+  }
+  const filas = conDep(base);
+  const hoyF = filas.filter(r => r.dia === dia);
+  // se compara con el día hábil anterior que tenga datos (lun–sáb sin festivos), no con un domingo
+  const diaAnt = [...new Set(filas.filter(r => r.dia < dia).map(r => r.dia))].sort((a,b)=>b-a).find(d => esOrdinario(`${PROD.mes}-${pad(d)}`, true));
+  const antF = diaAnt ? filas.filter(r => r.dia === diaAnt) : [];
+  const txtAnt = diaAnt ? `vs. ${fromKey(`${PROD.mes}-${pad(diaAnt)}`).toLocaleDateString('es-CO',{weekday:'short'}).replace('.','')} ${diaAnt}` : 'vs. día anterior';
+  const k = [];
+  if(ind==='prod'){
+    const h = ProdCalc.calcular(hoyF), a = ProdCalc.calcular(antF);
+    const sinDatos = !hoyF.length;
+    k.push(['FTEs con cierre', sinDatos ? '—' : nf0.format(h.TD), sinDatos ? 'Sin datos de ayer' : chipVar(variacion(h.TD, a.TD), txtAnt)]);
+    k.push(['Cierres', sinDatos ? '—' : nf0.format(h.C), sinDatos ? '' : chipVar(variacion(h.C, a.C), txtAnt)]);
+    k.push(['Productividad', fmtInd('prod', h.v), sinDatos ? '' : `${chipBanda('prod', h.v)} ${chipVar(variacion(h.v, a.v), txtAnt)}`]);
+  } else {
+    const h = ProdCalc.calcularEf(hoyF), a = ProdCalc.calcularEf(antF);
+    const sinDatos = !hoyF.length;
+    k.push(['Completadas', sinDatos ? '—' : nf0.format(h.C), sinDatos ? 'Sin datos de ayer' : chipVar(variacion(h.C, a.C), txtAnt)]);
+    k.push(['Pedidos únicos', sinDatos ? '—' : nf0.format(h.P), sinDatos ? '' : chipVar(variacion(h.P, a.P), txtAnt)]);
+    k.push(['Efectividad', fmtInd('efec', h.v), sinDatos ? '' : `${chipBanda('efec', h.v)} ${chipVar(variacion(h.v, a.v), txtAnt)}`]);
+  }
+  $('#pAyer').innerHTML = k.map(([h,v,s]) => `<article class="kpi kpi-ayer"><h3>${h}</h3><div class="v">${v}</div><div class="s">${s}</div></article>`).join('');
+}
+
+/* ---- Tarjetas: acumulado del mes (con variación vs. mes anterior) ---- */
+function resumenDe(mes, proc){ return PROD.resumen[mes]?.s?.[`${PROD.oper}|${proc}|${PROD.dep}`]; }
+function mesAnterior(m){ const d = new Date(+m.slice(0,4), +m.slice(5,7)-2, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+function renderKpisProd(G, Gef, ind){
+  const ant = mesAnterior(PROD.mes);
+  const txtAnt = `vs. ${nombreMes(ant).toLowerCase()}`;
+  const k = [];
+  if(ind==='prod'){
+    const sa = resumenDe(ant, PROD.proc), vAnt = sa?.td ? sa.c/sa.td : null;
+    k.push(['Productividad acumulada', fmtInd('prod', G.v), `${chipBanda('prod', G.v)} ${chipVar(variacion(G.v, vAnt), txtAnt)}`]);
+    k.push(['Cierres', nf0.format(G.C), `${G.dias.size} días con datos`]);
+    k.push(['FTEs-día con cierre', nf0.format(G.TD), 'Σ técnicos con cierre de cada día']);
+    k.push(['Técnicos con cierre', nf0.format(G.tecs), `de ${nf0.format(G.tecsTodos)} con actuaciones · ${nf1.format(G.TD/(G.dias.size||1))} por día`]);
+    k.push(['Efectividad Altas', pct(Gef.v), Gef.P ? `${nf0.format(Gef.C)} de ${nf0.format(Gef.P)} pedidos` : 'Sin datos de Altas']);
+  } else {
+    const sa = resumenDe(ant, 'E'), vAnt = sa?.n ? sa.c/sa.n : null;
+    k.push(['Efectividad acumulada', fmtInd('efec', G.v), `${chipBanda('efec', G.v)} ${chipVar(variacion(G.v, vAnt), txtAnt)}`]);
+    k.push(['Completadas', nf0.format(G.C), `${G.dias.size} días con datos`]);
+    k.push([PROD.oper==='tigo' ? 'Total pedidos' : 'Pedidos únicos (Σ por día)', nf0.format(G.P), PROD.oper==='tigo' ? 'columna Total de Altas' : 'pedidos distintos de cada día, sumados']);
+    k.push(['Sin completar', nf0.format(G.P - G.C), `${pct(G.P ? (G.P-G.C)/G.P : null)} de los pedidos`]);
+  }
   $('#pKpis').innerHTML = k.map(([h,v,s]) => `<article class="kpi"><h3>${h}</h3><div class="v">${v}</div><div class="s">${s}</div></article>`).join('');
 }
 
+/* ---- Gráficas ---- */
 function nuevoChartProd(id, cfg){
   pCharts[id]?.destroy();
   const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:300};
   cfg.options = Object.assign({responsive:true, maintainAspectRatio:false, animation:anim}, cfg.options);
   pCharts[id] = new Chart(document.getElementById(id), cfg);
+  return pCharts[id];
 }
-const ejeInd = (ind, extra={}) => ({beginAtZero:true, grace:'12%', grid:{color:css('--border')}, border:{display:false},
-  ticks:{color:css('--text-secondary'), callback: v => ind==='efec' ? Math.round(v*100)+' %' : v}, ...(ind==='efec' ? {max:1} : {}), ...extra});
-const etiquetaValor = (ind, siempre=true) => ({display: ctx => ctx.dataset.data[ctx.dataIndex] != null && (siempre || ctx.chart.width > 520),
-  anchor:'end', align:'top', offset:2, color:css('--text-primary'), font:{size:10, weight:'600'}, formatter: v => fmtInd(ind, v)});
+const ejeInd = (ind, extra={}) => ({beginAtZero:true, grace:'18%', grid:{color:css('--border')}, border:{display:false},
+  ticks:{color:css('--text-secondary'), font:{size:10}, callback: v => ind==='efec' ? Math.round(v*100)+' %' : v}, ...(ind==='efec' ? {suggestedMax:1} : {}), ...extra});
 const colorBanda = (ind, v) => { const b = bandaDe(ind, v); return b ? css(b.v) : css('--border'); };
+const angosto = ctx => ctx.chart.width < 520;
+// espacio horizontal disponible por barra (px): decide si caben las etiquetas
+const anchoBarra = ctx => (ctx.chart.chartArea ? ctx.chart.chartArea.width : ctx.chart.width) / Math.max(1, ctx.chart.data.labels.length);
+// Etiquetas de barra: valor y, encima, la variación vs. la barra anterior (▲ verde / ▼ roja)
+// inverso = true cuando subir es malo (WIP): ▲ en rojo y ▼ en verde
+function etiquetasTendencia(fmt, cambios, inverso=false){
+  return {display:true, labels:{
+    valor:{anchor:'end', align:'end', offset:2, clamp:true, color:css('--text-primary'),
+      font: ctx => ({size: angosto(ctx) ? 9 : 10, weight:'600'}),
+      rotation: ctx => anchoBarra(ctx) < 34 ? -90 : 0,
+      display: ctx => ctx.dataset.data[ctx.dataIndex] != null,
+      formatter: v => fmt(v)},
+    cambio:{anchor:'end', align:'end', offset: 16, clamp:true,
+      color: ctx => { const x = cambios[ctx.dataIndex] * (inverso ? -1 : 1); return x > 0 ? css('--good-ink') : x < 0 ? css('--critical-ink') : css('--text-secondary'); },
+      font:{size:9, weight:'600'},
+      display: ctx => cambios[ctx.dataIndex] != null && anchoBarra(ctx) / Math.max(1, ctx.chart.data.datasets.filter(d => d.type !== 'line').length) >= 46,
+      formatter: (v, ctx) => fmtVar(cambios[ctx.dataIndex])}
+  }};
+}
 
 function chartDepProd(porDep, ind){
-  const datos = porDep.map(x => ({d:x.d, v: ind==='prod' ? x.g.prod : x.g.efec, g:x.g})).sort((a,b) => (b.v??-1) - (a.v??-1));
+  const datos = porDep.map(x => ({d:x.d, v:x.g.v, g:x.g})).sort((a,b) => (b.v??-1) - (a.v??-1));
   $('#pTitDep').textContent = `${IND_N[ind]} por departamento`;
-  $('#pSubDep').textContent = ind==='prod' ? 'Cierres ÷ técnicos-día con cierre del mes' : 'Cierres ÷ actuaciones del mes';
-  // En celular: barras horizontales para que los nombres se lean (ampliada y girada vuelve a verticales)
+  $('#pSubDep').textContent = ind==='prod' ? 'Cierres ÷ técnicos-día con cierre del mes' : 'Completadas ÷ pedidos únicos de cada día (Altas)';
   const enZoom = !!$('#pChDep').closest('#zoomCuerpo');
-  const horiz = MQ_CELULAR.matches && (!enZoom || MQ_VERTICAL.matches);
-  $('#pChDep').parentElement.style.height = horiz && !enZoom ? `${datos.length*44+50}px` : '';
+  const horiz = MQ_CELULAR.matches && (!enZoom || MQ_VERTICAL.matches);   // celular: barras horizontales para leer los nombres
+  $('#pChDep').parentElement.style.height = horiz && !enZoom ? `${datos.length*40+40}px` : '';
   nuevoChartProd('pChDep', {type:'bar',
-    data:{labels:datos.map(x=>x.d), datasets:[{label:IND_N[ind], data:datos.map(x=>x.v), backgroundColor:datos.map(x=>colorBanda(ind,x.v)), borderRadius:4, maxBarThickness:46}]},
-    options:{indexAxis: horiz ? 'y' : 'x', layout:{padding: horiz ? {right:44} : {top:18}}, plugins:{legend:{display:false}, datalabels:{...etiquetaValor(ind), align: horiz ? 'right' : 'top'},
-      tooltip:{callbacks:{label: c => { const g = datos[c.dataIndex].g; return [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(g.C)}`, ind==='prod' ? `Técnicos-día con cierre: ${nf0.format(g.TD)}` : `Actuaciones: ${nf0.format(g.A)}`]; }}}},
+    data:{labels:datos.map(x=>x.d), datasets:[{label:IND_N[ind], data:datos.map(x=>x.v), backgroundColor:datos.map(x=>colorBanda(ind,x.v)), borderRadius:4, maxBarThickness:38, categoryPercentage:.7}]},
+    options:{indexAxis: horiz ? 'y' : 'x', layout:{padding: horiz ? {right:46} : {top:8}},
+      plugins:{legend:{display:false},
+        datalabels:{display:true, anchor:'end', align: horiz ? 'right' : 'end', offset:2, color:css('--text-primary'), font:{size:11, weight:'600'}, formatter: v => fmtInd(ind, v)},
+        tooltip:{callbacks:{label: c => { const g = datos[c.dataIndex].g; return [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`,
+          ind==='prod' ? `Cierres: ${nf0.format(g.C)} · Técnicos-día: ${nf0.format(g.TD)}` : `Completadas: ${nf0.format(g.C)} · Pedidos: ${nf0.format(g.P)}`]; }}}},
       scales: horiz ? {y:{grid:{display:false}, ticks:{color:css('--text-primary'), autoSkip:false, font:{size:12}}}, x:ejeInd(ind)}
                     : {x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0, autoSkip:false, font:{size:11}}}, y:ejeInd(ind)}}});
 }
 
 function chartDiaProd(G, ind){
   const dias = [...G.dias.keys()].sort((a,b)=>a-b);
-  let c = 0, td = 0, a = 0;
-  const vDia = [], vAcum = [];
-  for(const d of dias){
-    const x = G.dias.get(d); c += x.c; a += x.a; td += x.t.size;
-    vDia.push(ind==='prod' ? (x.t.size ? x.c/x.t.size : null) : (x.a ? x.c/x.a : null));
-    vAcum.push(ind==='prod' ? (td ? c/td : null) : (a ? c/a : null));
-  }
+  const vDia = dias.map(d => G.dias.get(d).v);
+  let c = 0, den = 0; const vAcum = dias.map(d => { const x = G.dias.get(d); c += x.c; den += ind==='prod' ? x.t.size : x.n; return den ? c/den : null; });
+  const cambios = vDia.map((v,i) => i ? variacion(v, vDia[i-1]) : null);
   $('#pTitDia').textContent = `${IND_N[ind]} diaria`;
   $('#pSubDia').textContent = `${nombreMes(PROD.mes)} · ${dias.length} días con datos`;
   nuevoChartProd('pChDia', {type:'bar',
     data:{labels:dias.map(String), datasets:[
-      {type:'bar', label:`${IND_N[ind]} del día`, data:vDia, backgroundColor:vDia.map(v=>colorBanda(ind,v)), borderRadius:3, maxBarThickness:22, order:2},
-      {type:'line', label:'Acumulado del mes', data:vAcum, borderColor:css('--text-primary'), backgroundColor:css('--text-primary'), borderWidth:2, pointRadius:0, pointHoverRadius:4, order:1}
+      {type:'bar', label:`${IND_N[ind]} del día`, data:vDia, backgroundColor:vDia.map(v=>colorBanda(ind,v)), borderRadius:3, maxBarThickness:26, order:2,
+       datalabels: etiquetasTendencia(v => fmtInd(ind, v), cambios)},
+      {type:'line', label:'Acumulado del mes', data:vAcum, borderColor:css('--text-primary'), backgroundColor:css('--text-primary'), borderWidth:2, pointRadius:0, pointHoverRadius:4, order:1, datalabels:{display:false}}
     ]},
-    options:{layout:{padding:{top:18}}, interaction:{mode:'index', intersect:false},
-      plugins:{legend:{display:false}, datalabels:{...etiquetaValor(ind,false), display: ctx => ctx.datasetIndex===0 && ctx.dataset.data[ctx.dataIndex]!=null && ctx.chart.width>640},
-        tooltip:{callbacks:{title: it => nombreDia(`${PROD.mes}-${pad(dias[it[0].dataIndex])}`), label: c => `${c.dataset.label}: ${fmtInd(ind,c.raw)}`}}},
-      scales:{x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0}}, y:ejeInd(ind)}}});
+    options:{layout:{padding:{top:30}}, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{title: it => nombreDia(`${PROD.mes}-${pad(dias[it[0].dataIndex])}`),
+          label: c => c.datasetIndex===0 ? `${c.dataset.label}: ${fmtInd(ind,c.raw)}${cambios[c.dataIndex]!=null ? ' · '+fmtVar(cambios[c.dataIndex])+' vs. día anterior' : ''}` : `${c.dataset.label}: ${fmtInd(ind,c.raw)}`}}},
+      scales:{x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0, font:{size:10}}}, y:ejeInd(ind)}}});
 }
 
 function chartMesProd(ind){
-  const clave = `${PROD.oper}|${PROD.proc}|${PROD.dep}`;
+  const proc = ind==='prod' ? PROD.proc : 'E';
+  const clave = `${PROD.oper}|${proc}|${PROD.dep}`;
   const meses = PROD.meses.slice().sort();
-  const v = meses.map(m => { const s = PROD.resumen[m]?.s?.[clave]; return s ? (ind==='prod' ? (s.td ? s.c/s.td : null) : (s.a ? s.c/s.a : null)) : null; });
+  const v = meses.map(m => { const s = PROD.resumen[m]?.s?.[clave]; return s ? (ind==='prod' ? (s.td ? s.c/s.td : null) : (s.n ? s.c/s.n : null)) : null; });
+  const cambios = v.map((x,i) => i ? variacion(x, v[i-1]) : null);
+  const viejos = meses.filter(m => PROD.resumen[m]?.s && PROD.resumen[m].s._v !== 3);
   $('#pTitMes').textContent = `${IND_N[ind]} mensual`;
-  const viejos = meses.filter(m => PROD.resumen[m]?.s && PROD.resumen[m].s._v !== 2);
-  $('#pSubMes').textContent = `${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' · '+PROD.dep:''} · acumulado de cada mes`
-    + (viejos.length && ind==='prod' ? ` · ⚠️ ${viejos.length} mes(es) calculados con la regla anterior: vuelve a importar el Excel` : '');
+  $('#pSubMes').textContent = `${OPER_N[PROD.oper]} · ${ind==='prod' ? PROC_N[PROD.proc] : 'Altas'}${PROD.dep!=='*'?' · '+PROD.dep:''}`
+    + (viejos.length ? ` · ⚠️ ${viejos.length} mes(es) con datos de una versión anterior: vuelve a importar el Excel` : '');
   nuevoChartProd('pChMes', {type:'bar',
     data:{labels:meses.map(m => `${MES_CORTO[+m.slice(5)-1]} ${m.slice(2,4)}`), datasets:[{label:IND_N[ind], data:v,
-      backgroundColor:v.map((x,i)=> meses[i]===PROD.mes ? colorBanda(ind,x) : colorBanda(ind,x)+'b3'), borderColor:meses.map(m=> m===PROD.mes ? css('--text-primary') : 'transparent'), borderWidth:meses.map(m=> m===PROD.mes ? 2 : 0), borderRadius:4, maxBarThickness:40}]},
-    options:{layout:{padding:{top:18}}, plugins:{legend:{display:false}, datalabels:etiquetaValor(ind, false),
-      tooltip:{callbacks:{title: it => nombreMes(meses[it[0].dataIndex]), label: c => { const s = PROD.resumen[meses[c.dataIndex]]?.s?.[clave]; return s ? [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(s.c)}`, ind==='prod' ? `Técnicos-día con cierre: ${nf0.format(s.td)}` : `Actuaciones: ${nf0.format(s.a)}`] : 'Sin datos'; }}}},
-      scales:{x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0}}, y:ejeInd(ind)}}});
+      backgroundColor:v.map((x,i)=> meses[i]===PROD.mes ? colorBanda(ind,x) : colorBanda(ind,x)+'b3'),
+      borderColor:meses.map(m=> m===PROD.mes ? css('--text-primary') : 'transparent'), borderWidth:meses.map(m=> m===PROD.mes ? 2 : 0), borderRadius:4, maxBarThickness:34,
+      datalabels: etiquetasTendencia(x => fmtInd(ind, x), cambios)}]},
+    options:{layout:{padding:{top:30}}, plugins:{legend:{display:false},
+      tooltip:{callbacks:{title: it => nombreMes(meses[it[0].dataIndex]), label: c => { const s = PROD.resumen[meses[c.dataIndex]]?.s?.[clave]; if(!s) return 'Sin datos';
+        return [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})${cambios[c.dataIndex]!=null ? ' · '+fmtVar(cambios[c.dataIndex])+' vs. mes anterior' : ''}`,
+          ind==='prod' ? `Cierres: ${nf0.format(s.c)} · Técnicos-día: ${nf0.format(s.td)}` : `Completadas: ${nf0.format(s.c)} · Pedidos: ${nf0.format(s.n)}`]; }}}},
+      scales:{x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0, font:{size:10}}}, y:ejeInd(ind)}}});
 }
 
 function chartRangProd(tecs, ind){
   const n = BANDAS.map(() => 0); let total = 0;
-  for(const t of tecs){ const b = bandaDe(ind, t[ind]); if(b){ n[BANDAS.indexOf(b)]++; total++; } }
-  const sinCierre = tecs.length - total;
+  for(const t of tecs){ const b = bandaDe(ind, t.v); if(b){ n[BANDAS.indexOf(b)]++; total++; } }
+  const sinDato = tecs.length - total;
   $('#pTitRang').textContent = `Técnicos por rango de ${IND_N[ind].toLowerCase()}`;
-  $('#pSubRang').textContent = `${nf0.format(total)} técnicos · ${ind==='prod' ? 'cierres ÷ días con cierre' : 'cierres ÷ actuaciones'} de cada técnico en el mes${ind==='prod' && sinCierre ? ` (no se incluyen ${nf0.format(sinCierre)} sin ningún cierre)` : ''} · ${RANGOS[ind].ayuda}`;
+  $('#pSubRang').textContent = `${nf0.format(total)} técnicos · ${ind==='prod' ? 'cierres ÷ días con cierre' : 'completadas ÷ pedidos'} de cada uno en el mes${ind==='prod' && sinDato ? ` (sin contar ${nf0.format(sinDato)} sin cierres)` : ''}`;
   nuevoChartProd('pChRang', {type:'bar',
-    data:{labels:BANDAS.map(b=>b.t), datasets:[{label:'Técnicos', data:n, backgroundColor:BANDAS.map(b=>css(b.v)), borderRadius:4, maxBarThickness:34}]},
-    options:{indexAxis:'y', layout:{padding:{right:70}}, plugins:{legend:{display:false},
+    data:{labels:BANDAS.map(b=>b.t), datasets:[{label:'Técnicos', data:n, backgroundColor:BANDAS.map(b=>css(b.v)), borderRadius:4, maxBarThickness:30}]},
+    options:{indexAxis:'y', layout:{padding:{right:78}}, plugins:{legend:{display:false},
       datalabels:{display:true, anchor:'end', align:'right', offset:4, color:css('--text-primary'), font:{size:11, weight:'600'}, formatter: v => `${nf0.format(v)} · ${total ? Math.round(v/total*100) : 0} %`},
       tooltip:{callbacks:{label: c => `${nf0.format(c.raw)} técnicos (${total ? pct(c.raw/total) : '—'})`}}},
-      scales:{x:{beginAtZero:true, grid:{color:css('--border')}, border:{display:false}, ticks:{color:css('--text-secondary'), precision:0}}, y:{grid:{display:false}, ticks:{color:css('--text-primary'), font:{weight:'600'}}}}}});
+      scales:{x:{beginAtZero:true, grid:{color:css('--border')}, border:{display:false}, ticks:{color:css('--text-secondary'), precision:0, font:{size:10}}}, y:{grid:{display:false}, ticks:{color:css('--text-primary'), font:{weight:'600'}}}}}});
 }
 
+/* ---- Tablas ---- */
 function tablaDepProd(porDep, G, ind){
-  const fila = (n, g, tag='td') => `<tr><${tag}>${esc(n)}</${tag}><td>${nf0.format(g.C)}</td><td>${nf0.format(g.A)}</td><td>${nf0.format(g.TD)}</td><td>${nf0.format(g.tecs)}</td>
-    <td><strong>${fmtInd('prod', g.prod)}</strong></td><td>${chipBanda('prod', g.prod)}</td><td><strong>${pct(g.efec)}</strong></td><td>${chipBanda('efec', g.efec)}</td></tr>`;
-  const orden = porDep.slice().sort((a,b) => ((b.g[ind]??-1) - (a.g[ind]??-1)));
-  PROD.filasTabDep = orden.map(x => ({Departamento:x.d, Cierres:x.g.C, Actuaciones:x.g.A, 'Técnicos-día con cierre':x.g.TD, 'Técnicos con cierre':x.g.tecs,
-    Productividad: x.g.prod!=null ? +x.g.prod.toFixed(2) : null, 'Rango productividad': bandaDe('prod',x.g.prod)?.t||'', 'Efectividad %': x.g.efec!=null ? +(x.g.efec*100).toFixed(1) : null, 'Rango efectividad': bandaDe('efec',x.g.efec)?.t||''}));
+  const efPorDep = new Map(deps_ef());
+  function deps_ef(){ const f = datosOper('efd'); return [...new Set(f.map(r=>r.dep))].map(d => [d, ProdCalc.calcularEf(f.filter(r=>r.dep===d))]); }
+  const orden = porDep.slice().sort((a,b) => ((b.g.v??-1) - (a.g.v??-1)));
+  let cab, fila, exp;
+  if(ind==='prod'){
+    cab = '<th>Departamento</th><th>Cierres</th><th>FTEs-día con cierre</th><th>Técnicos con cierre</th><th>Productividad</th><th>Rango</th><th>Efectividad Altas</th><th>Rango</th>';
+    fila = (n, g, e) => `<td>${esc(n)}</td><td>${nf0.format(g.C)}</td><td>${nf0.format(g.TD)}</td><td>${nf0.format(g.tecs)}</td><td><strong>${fmtInd('prod',g.v)}</strong></td><td>${chipBanda('prod',g.v)}</td><td>${pct(e?.v)}</td><td>${chipBanda('efec',e?.v)}</td>`;
+    exp = (n, g, e) => ({Departamento:n, Cierres:g.C, 'FTEs-día con cierre':g.TD, 'Técnicos con cierre':g.tecs, Productividad: g.v!=null ? +g.v.toFixed(2) : null, 'Rango productividad': bandaDe('prod',g.v)?.t||'', 'Efectividad Altas %': e?.v!=null ? +(e.v*100).toFixed(1) : null});
+  } else {
+    cab = '<th>Departamento</th><th>Completadas</th><th>Pedidos únicos (Σ por día)</th><th>Sin completar</th><th>Efectividad</th><th>Rango</th>';
+    fila = (n, g) => `<td>${esc(n)}</td><td>${nf0.format(g.C)}</td><td>${nf0.format(g.P)}</td><td>${nf0.format(g.P-g.C)}</td><td><strong>${pct(g.v)}</strong></td><td>${chipBanda('efec',g.v)}</td>`;
+    exp = (n, g) => ({Departamento:n, Completadas:g.C, 'Pedidos únicos':g.P, 'Sin completar':g.P-g.C, 'Efectividad %': g.v!=null ? +(g.v*100).toFixed(1) : null, Rango: bandaDe('efec',g.v)?.t||''});
+  }
+  const efTot = ProdCalc.calcularEf(conDep(datosOper('efd')));
+  PROD.filasTabDep = orden.map(x => exp(x.d, x.g, efPorDep.get(x.d)));
   $('#pSubTabDep').textContent = `Ordenado por ${IND_N[ind].toLowerCase()} de mayor a menor`;
-  $('#pTabDep').innerHTML = `<thead><tr><th>Departamento</th><th>Cierres</th><th>Actuaciones</th><th>Técnicos-día con cierre</th><th>Técnicos con cierre</th><th>Productividad</th><th>Rango</th><th>Efectividad</th><th>Rango</th></tr></thead>
-    <tbody>${orden.map(x => fila(x.d, x.g)).join('')}</tbody><tfoot>${fila('Total', G).replace(/^<tr>|<\/tr>$/g,'')}</tfoot>`;
+  $('#pTabDep').innerHTML = `<thead><tr>${cab}</tr></thead><tbody>${orden.map(x => `<tr>${fila(x.d, x.g, efPorDep.get(x.d))}</tr>`).join('')}</tbody>
+    <tfoot><tr>${fila('Total', G, efTot)}</tr></tfoot>`;
 }
-
-const COLS_TEC = [['tec','Técnico'],['dep','Departamento'],['dias','Días con cierre'],['c','Cierres'],['a','Actuaciones'],['prod','Productividad'],['efec','Efectividad'],['rango','Rango']];
 function tablaTecProd(){
   const ind = PROD.ind, q = norm(PROD.buscar);
-  const col = PROD.orden.col === 'v' ? ind : PROD.orden.col === 'rango' ? ind : PROD.orden.col, dir = PROD.orden.dir;
+  const cols = ind==='prod'
+    ? [['tec','Técnico'],['dep','Departamento'],['dias','Días con cierre'],['c','Cierres'],['v','Productividad'],['rango','Rango']]
+    : [['tec','Técnico'],['dep','Departamento'],['dias','Días'],['c','Completadas'],['a','Pedidos'],['v','Efectividad'],['rango','Rango']];
+  const col = PROD.orden.col==='rango' ? 'v' : PROD.orden.col, dir = PROD.orden.dir;
   let filas = PROD.filasTabTec.filter(t => !q || norm(t.tec).includes(q) || norm(t.dep).includes(q));
   filas.sort((x,y) => { const a = x[col], b = y[col]; if(typeof a === 'string') return a.localeCompare(b,'es')*dir; return ((a??-1) - (b??-1))*dir; });
   const LIM = 300, vis = filas.slice(0, LIM);
-  $('#pSubTabTec').textContent = `${nf0.format(filas.length)} técnicos${filas.length>LIM ? ` · se muestran ${LIM}; usa el buscador` : ''} · los de menor ${IND_N[ind].toLowerCase()} primero (clic en un encabezado para ordenar)`;
-  const flecha = c => (PROD.orden.col===c || (PROD.orden.col==='v' && c===ind)) ? (dir>0?' ↑':' ↓') : '';
-  $('#pTabTec').innerHTML = `<thead><tr>${COLS_TEC.map(([c,t]) => `<th data-col="${c}">${t}${flecha(c)}</th>`).join('')}</tr></thead>
-    <tbody>${vis.map(t => `<tr><td>${esc(t.tec)}</td><td>${esc(t.dep)}</td><td>${t.dias}</td><td>${nf0.format(t.c)}</td><td>${nf0.format(t.a)}</td>
-      <td>${fmtInd('prod',t.prod)}</td><td>${pct(t.efec)}</td><td>${chipBanda(ind, t[ind])}</td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center">Ningún técnico coincide con la búsqueda</td></tr>'}</tbody>`;
-  $('#pTabTec').querySelectorAll('th').forEach(th => th.onclick = () => { const c = th.dataset.col; const actual = PROD.orden.col==='v' ? ind : PROD.orden.col; PROD.orden = {col:c, dir: actual===c ? -dir : 1}; tablaTecProd(); });
+  $('#pSubTabTec').textContent = `${nf0.format(filas.length)} técnicos${filas.length>LIM ? ` · se muestran ${LIM}; usa el buscador` : ''} · de menor a mayor ${IND_N[ind].toLowerCase()} (clic en un encabezado para ordenar)`;
+  const flecha = c => (PROD.orden.col===c || (c==='v' && PROD.orden.col==='rango')) ? (dir>0?' ↑':' ↓') : '';
+  const celda = (t, c) => c==='tec'||c==='dep' ? esc(t[c]) : c==='v' ? fmtInd(ind, t.v) : c==='rango' ? chipBanda(ind, t.v) : nf0.format(t[c]);
+  $('#pTabTec').innerHTML = `<thead><tr>${cols.map(([c,t]) => `<th data-col="${c}">${t}${flecha(c)}</th>`).join('')}</tr></thead>
+    <tbody>${vis.map(t => `<tr>${cols.map(([c]) => `<td>${celda(t,c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}" style="text-align:center">Ningún técnico coincide con la búsqueda</td></tr>`}</tbody>`;
+  $('#pTabTec').querySelectorAll('th').forEach(th => th.onclick = () => { const c = th.dataset.col; PROD.orden = {col:c, dir: PROD.orden.col===c ? -dir : 1}; tablaTecProd(); });
 }
-
 function exportarProd(){
-  if(!PROD.filasTabDep.length){ aviso('No hay datos de productividad para exportar.', true); return; }
-  const wb = XLSX.utils.book_new();
+  if(!PROD.filasTabDep.length){ aviso('No hay datos para exportar.', true); return; }
+  const ind = PROD.ind, wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabDep), 'Por departamento');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabTec.map(t => ({Técnico:t.tec, Departamento:t.dep, 'Días con cierre':t.dias, Cierres:t.c, Actuaciones:t.a,
-    Productividad: t.prod!=null ? +t.prod.toFixed(2) : null, 'Rango productividad':bandaDe('prod',t.prod)?.t||'', 'Efectividad %': t.efec!=null ? +(t.efec*100).toFixed(1) : null, 'Rango efectividad':bandaDe('efec',t.efec)?.t||''}))), 'Por técnico');
-  XLSX.writeFile(wb, `Productividad_${OPER_N[PROD.oper]}_${PROC_N[PROD.proc]}_${PROD.mes}.xlsx`.replace(/\s+/g,'_'));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabTec.map(t => ind==='prod'
+    ? {Técnico:t.tec, Departamento:t.dep, 'Días con cierre':t.dias, Cierres:t.c, Productividad: t.v!=null ? +t.v.toFixed(2) : null, Rango: bandaDe('prod',t.v)?.t||''}
+    : {Técnico:t.tec, Departamento:t.dep, Días:t.dias, Completadas:t.c, Pedidos:t.a, 'Efectividad %': t.v!=null ? +(t.v*100).toFixed(1) : null, Rango: bandaDe('efec',t.v)?.t||''})), 'Por técnico');
+  XLSX.writeFile(wb, `${IND_N[ind]}_${OPER_N[PROD.oper]}_${ind==='prod' ? PROC_N[PROD.proc] : 'Altas'}_${PROD.mes}.xlsx`.replace(/\s+/g,'_'));
 }
 
 /* ---- Datos que llegan de Firebase ---- */
@@ -2012,34 +2251,37 @@ function entrarProd(){
 
 /* ---- Importación (en segundo plano para no congelar la página) ---- */
 const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-function leerProdEnSegundoPlano(file){
+function leerProdEnSegundoPlano(file, opciones){
   return file.arrayBuffer().then(buf => new Promise((resolver, rechazar) => {
-    const enPagina = () => { try{ resolver(procesarLibroProd(XLSX, new Uint8Array(buf), m => aviso(m))); }catch(err){ rechazar(err); } };
+    const enPagina = () => { try{ resolver(procesarLibroProd(XLSX, new Uint8Array(buf), m => aviso(m), opciones)); }catch(err){ rechazar(err); } };
     let w;
     try{
       const src = `importScripts('${XLSX_URL}');\n${procesarLibroProd.toString()}\n` +
-        `onmessage = e => { try{ postMessage({ok:true, r:procesarLibroProd(XLSX, new Uint8Array(e.data), m => postMessage({aviso:m}))}); }catch(err){ postMessage({ok:false, error:err.message}); } };`;
+        `onmessage = e => { try{ postMessage({ok:true, r:procesarLibroProd(XLSX, new Uint8Array(e.data.buf), m => postMessage({aviso:m}), e.data.opciones)}); }catch(err){ postMessage({ok:false, error:err.message}); } };`;
       w = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
     }catch(e){ return enPagina(); }
     w.onmessage = e => { if(e.data.aviso){ aviso(e.data.aviso + ' (no cierres esta pestaña)'); return; } w.terminate(); e.data.ok ? resolver(e.data.r) : rechazar(new Error(e.data.error)); };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); enPagina(); };
-    w.postMessage(buf);
+    w.postMessage({buf, opciones: opciones || {}});
   }));
 }
-function confirmarProd(r, archivo){
-  const dlg = $('#dlgCarga');
-  const filas = [];
-  for(const o of ['coltel','tigo']) for(const [mes, fs] of Object.entries(r.datos[o]).sort()){
-    let c = 0, a = 0, dmin = 99, dmax = 0; for(const x of fs){ c += x[4]; a += x[5]; dmin = Math.min(dmin, x[0]); dmax = Math.max(dmax, x[0]); }
-    filas.push(`<tr><td>${OPER_N[o]}</td><td>${nombreMes(mes)}</td><td>${pad(dmin)}–${pad(dmax)}</td><td>${nf0.format(c)}</td><td>${nf0.format(a)}</td></tr>`);
+function confirmarImportacion(r, archivo, titulo){
+  const dlg = $('#dlgCarga'), filas = [];
+  for(const o of ['coltel','tigo']) for(const [mes, x] of Object.entries(r.datos[o] || {}).sort()){
+    let c = 0, dmin = 99, dmax = 0, ce = 0, pe = 0;
+    for(const y of x.prod){ c += y[4]; dmin = Math.min(dmin, y[0]); dmax = Math.max(dmax, y[0]); }
+    for(const y of x.efd){ ce += y[2]; pe += y[3]; }
+    filas.push(`<tr><td>${OPER_N[o]}</td><td>${nombreMes(mes)}</td><td>${pad(dmin)}–${pad(dmax)}</td><td>${nf0.format(c)}</td><td>${pe ? pct(ce/pe) : '—'}</td></tr>`);
   }
-  const st = o => r.stats[o] ? `${OPER_N[o]}: hoja “${esc(r.stats[o].hoja)}”, ${nf0.format(r.stats[o].leidas)} filas${r.stats[o].descartadas ? `, ${nf0.format(r.stats[o].descartadas)} descartadas` : ''}` : `${OPER_N[o]}: no viene en el archivo (se conserva lo guardado)`;
-  $('#dlgCargaTitulo').textContent = 'Importar productividad y efectividad';
-  $('#dlgCargaCuerpo').innerHTML = `<p><strong>${esc(archivo)}</strong></p><p class="wk">${st('coltel')}<br>${st('tigo')}</p>
-    <div class="table-wrap" style="max-height:260px"><table><thead><tr><th>Operación</th><th>Mes</th><th>Días</th><th>Cierres</th><th>Actuaciones</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>
-    <p class="wk">Para cada día que trae el archivo se reemplaza lo guardado de esa operación; los demás días se conservan.</p>`;
+  const st = o => r.stats[o] ? `${OPER_N[o]}: hoja “${esc(r.stats[o].hoja)}”, ${nf0.format(r.stats[o].leidas)} filas (${nf0.format(r.stats[o].filasEf)} de Altas para efectividad)${r.stats[o].descartadas ? `, ${nf0.format(r.stats[o].descartadas)} descartadas` : ''}` : '';
+  const wipTxt = r.wip ? `WIP: hoja “${esc(r.stats.wip.hoja)}”, corte(s) ${r.stats.wip.fechas.map(f => nombreDia(f)).join(', ')} · ${nf0.format(r.stats.wip.leidas)} filas` : '';
+  $('#dlgCargaTitulo').textContent = titulo;
+  $('#dlgCargaCuerpo').innerHTML = `<p><strong>${esc(archivo)}</strong></p><p class="wk">${[st('coltel'), st('tigo'), wipTxt].filter(Boolean).join('<br>')}</p>
+    ${filas.length ? `<div class="table-wrap" style="max-height:260px"><table><thead><tr><th>Operación</th><th>Mes</th><th>Días</th><th>Cierres</th><th>Efect. Altas</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>
+    <p class="wk">Para cada día que trae el archivo se reemplaza lo guardado de esa operación; los demás días se conservan.</p>` : ''}
+    ${r.wip ? '<p class="wk">Cada corte de WIP reemplaza el corte de la misma fecha.</p>' : ''}`;
   $('#cargaUsuario').textContent = window.Store?.usuario?.() || '';
-  $('#dlgCargaOk').disabled = !filas.length;
+  $('#dlgCargaOk').disabled = !filas.length && !r.wip;
   dlg.showModal();
   return new Promise(res => { dlg.onclose = () => res(dlg.returnValue === 'ok'); });
 }
@@ -2047,15 +2289,16 @@ async function importarProd(ev){
   const file = ev.target.files[0]; ev.target.value = ''; if(!file) return;
   if(!soloAdmin()) return;
   if(!window.Store?.prod){ aviso('No hay conexión con la base de datos.', true); return; }
-  const btn = $('#fileProd').closest('label'); btn.classList.add('ocupado');
+  const btn = ev.target.closest('label'); btn.classList.add('ocupado');
   try{
     aviso(`Leyendo "${file.name}"… con archivos grandes puede tardar hasta un minuto.`);
     const r = await leerProdEnSegundoPlano(file);
     aviso('');
-    if(!await confirmarProd(r, file.name)){ aviso('Importación cancelada.'); return; }
+    if(!await confirmarImportacion(r, file.name, 'Importar productividad, efectividad y WIP')){ aviso('Importación cancelada.'); return; }
     const res = await Store.prod.importar(r.datos, file.name, m => aviso(m));
-    aviso(res.mensaje, !res.ok);
-    // tras importar se muestra el mes más reciente del archivo
+    let msg = res.mensaje;
+    if(res.ok && r.wip){ const w = await Store.wip.importar(r.wip, r.etqWip, file.name); msg += ' ' + w.mensaje; }
+    aviso(msg, !res.ok);
     if(res.ok && res.meses.length && PROD.mes !== res.meses.at(-1)){ PROD.mes = res.meses.at(-1); PROD.det = null; Store.prod.mes(PROD.mes); renderProd(); }
   }catch(e){ aviso('No se pudo leer el archivo: ' + e.message, true); }
   finally{ btn.classList.remove('ocupado'); }
@@ -2068,12 +2311,142 @@ $('#pMes').addEventListener('change', () => { PROD.mes = $('#pMes').value; PROD.
 $('#pBuscar').addEventListener('input', () => { PROD.buscar = $('#pBuscar').value; tablaTecProd(); });
 document.querySelectorAll('#mod-productividad .menu-btn[data-ind]').forEach(b => b.addEventListener('click', () => { PROD.ind = b.dataset.ind; PROD.orden = {col:'v', dir:1}; renderProd(); window.scrollTo({top:0}); }));
 
+/* =================== WIP INSTALACIONES =================== */
+/* Wip Terreno = WIP actual en Q ÷ denominador · Wip Compañía = Wip Compañía Q ÷ denominador
+   Denominador: columna "Gestionados en Q ultima semana" de la hoja Wip (o "Cerrados en Q últimos 3 días" si existe). */
+const WIP = (() => {
+  let f = {}; try{ f = JSON.parse(sessionStorage.getItem('wipFiltros') || '{}'); }catch(e){}
+  return {cortes:{}, fechas:[], fecha:f.fecha || null, emp:f.emp || 'uni', dep:f.dep || '*', suscrito:false};
+})();
+const EMP_N = {tigo:'Tigo', coltel:'Coltel', uni:'Unificada'};
+const wCharts = {};
+function guardarFiltrosWip(){ try{ sessionStorage.setItem('wipFiltros', JSON.stringify({fecha:WIP.fecha, emp:WIP.emp, dep:WIP.dep})); }catch(e){} }
+function filasWip(fecha){
+  const c = WIP.cortes[fecha]; if(!c) return [];
+  return c.filas.filter(r => (WIP.emp==='uni' || r.emp===WIP.emp));
+}
+function totWip(filas){
+  const t = filas.reduce((s,r) => (s.w += r.w, s.c += r.c, s.g += r.g, s), {w:0, c:0, g:0});
+  t.rt = t.g ? t.w/t.g : null; t.rc = t.g ? t.c/t.g : null; return t;
+}
+const fmtRaz = v => v==null ? '—' : nf2.format(v);
+function vacioWip(msg){ $('#wipContenido').hidden = true; const v = $('#wipVacio'); v.hidden = false; v.innerHTML = msg; }
+function renderWip(){
+  if(moduloActivo !== 'wip') return;
+  guardarFiltrosWip();
+  $('#appTitulo').textContent = 'WIP Instalaciones';
+  tilesSimples($('#wEmp'), [['coltel','Coltel'],['tigo','Tigo'],['uni','Unificada']], WIP.emp, v => { WIP.emp = v; renderWip(); });
+  if(!WIP.fechas.length){
+    $('#subtitulo').textContent = 'Sin cortes cargados'; $('#wFecha').innerHTML = ''; $('#wDep').innerHTML = '';
+    return vacioWip(`<p style="font-size:40px;margin:0">🧱</p><p><strong>Aún no hay cortes de WIP.</strong></p>
+      <p>${esAdmin() ? 'Usa <strong>📥 Importar WIP</strong> con el Excel que trae la hoja “Wip” (o importa el archivo completo desde Productividad).' : 'Un administrador debe importar la hoja Wip.'}</p>`);
+  }
+  if(!WIP.fechas.includes(WIP.fecha)) WIP.fecha = WIP.fechas.at(-1);
+  $('#wFecha').innerHTML = WIP.fechas.slice().reverse().map(f => `<option value="${f}">${nombreDia(f)} ${f.slice(0,4)}</option>`).join('');
+  $('#wFecha').value = WIP.fecha;
+  const etq = WIP.cortes[WIP.fecha].etq || 'Gestionados en Q ultima semana';
+  document.querySelectorAll('.etq-gest').forEach(e => e.textContent = etq);
+  const todas = filasWip(WIP.fecha);
+  const deps = [...new Set(todas.filter(r => r.w || r.c || r.g).map(r => r.dep))].sort((a,b)=>a.localeCompare(b,'es'));
+  if(WIP.dep !== '*' && !deps.includes(WIP.dep)) WIP.dep = '*';
+  tilesSimples($('#wDep'), [['*','Todos'], ...deps.map(d => [d,d])], WIP.dep, v => { WIP.dep = v; renderWip(); });
+  $('#subtitulo').textContent = `Corte ${nombreDia(WIP.fecha)} · ${EMP_N[WIP.emp]}${WIP.dep!=='*' ? ' · '+WIP.dep : ''}`;
+  $('#resumenFiltrosW').textContent = $('#subtitulo').textContent;
+  const sel = WIP.dep==='*' ? todas : todas.filter(r => r.dep===WIP.dep);
+  if(!sel.length) return vacioWip(`<p>No hay datos de ${EMP_N[WIP.emp]} en este corte.</p>`);
+  $('#wipVacio').hidden = true; $('#wipContenido').hidden = false;
+  const idx = WIP.fechas.indexOf(WIP.fecha), fAnt = idx > 0 ? WIP.fechas[idx-1] : null;
+  const T = totWip(sel), TA = fAnt ? totWip(filasWip(fAnt).filter(r => WIP.dep==='*' || r.dep===WIP.dep)) : null;
+  const vs = (a, b, entero) => { if(b==null) return '<span class="wk">Sin corte anterior</span>'; const d = a - b, x = variacion(a, b);
+    return `<span class="${d>0?'down':d<0?'up':''}">${d>0?'▲':d<0?'▼':'='} ${entero ? nf0.format(Math.abs(d)) : nf2.format(Math.abs(d))}${x!=null ? ` (${nf1.format(Math.abs(x*100))} %)` : ''}</span> <span class="wk">vs. ${nombreDia(fAnt)}</span>`; };
+  const k = [
+    ['WIP actual en Q', nf0.format(T.w), vs(T.w, TA?.w, true)],
+    ['Wip Compañía Q', nf0.format(T.c), vs(T.c, TA?.c, true)],
+    [etq, nf0.format(T.g), TA ? vs(T.g, TA.g, true).replace('class="down"','class="tmp"').replace('class="up"','class="down"').replace('class="tmp"','class="up"') : '<span class="wk">Sin corte anterior</span>'],
+    ['Wip Terreno', fmtRaz(T.rt), `WIP actual ÷ ${esc(etq)} · ${vs(T.rt, TA?.rt, false)}`],
+    ['Wip Compañía', fmtRaz(T.rc), `Wip Compañía Q ÷ ${esc(etq)} · ${vs(T.rc, TA?.rc, false)}`]
+  ];
+  $('#wKpis').innerHTML = k.map(([h,v,s]) => `<article class="kpi"><h3>${esc(h)}</h3><div class="v">${v}</div><div class="s">${s}</div></article>`).join('');
+
+  // por departamento
+  const porDep = deps.filter(d => WIP.dep==='*' || d===WIP.dep).map(d => ({d, t: totWip(todas.filter(r => r.dep===d))})).sort((a,b) => b.t.w - a.t.w);
+  const c1 = css('--series-1'), c2 = css('--series-2'), c3 = css('--text-secondary');
+  const enZ = id => !!$('#'+id).closest('#zoomCuerpo');
+  const horiz = id => MQ_CELULAR.matches && (!enZ(id) || MQ_VERTICAL.matches);
+  const etqBarra = (fmt, h) => ({display:true, anchor:'end', align: h ? 'right' : 'end', offset:2, color:css('--text-primary'), font:{size:10, weight:'600'}, formatter: v => fmt(v)});
+  const grafDep = (id, series, fmt, sub) => {
+    const h = horiz(id);
+    $('#'+id).parentElement.style.height = h && !enZ(id) ? `${porDep.length*series.length*24+60}px` : '';
+    const ch = wCharts[id]; ch?.destroy();
+    wCharts[id] = new Chart(document.getElementById(id), {type:'bar',
+      data:{labels:porDep.map(x=>x.d), datasets:series.map(s => ({label:s.l, data:porDep.map(x=>x.t[s.k]), backgroundColor:s.c, borderRadius:3, maxBarThickness:26, datalabels:etqBarra(fmt, h)}))},
+      options:{responsive:true, maintainAspectRatio:false, animation:{duration:300}, indexAxis: h ? 'y' : 'x', layout:{padding: h ? {right:40} : {top:14}},
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label: c => `${c.dataset.label}: ${fmt(c.raw)}`}}},
+        scales: h ? {y:{grid:{display:false}, ticks:{color:css('--text-primary'), autoSkip:false}}, x:{beginAtZero:true, grace:'15%', grid:{color:css('--border')}, ticks:{color:c3, font:{size:10}}}}
+                  : {x:{grid:{display:false}, ticks:{color:c3, maxRotation:0, autoSkip:false, font:{size:11}}}, y:{beginAtZero:true, grace:'15%', grid:{color:css('--border')}, ticks:{color:c3, font:{size:10}}}}}});
+    $('#'+sub).textContent = `Corte ${nombreDia(WIP.fecha)} · ${EMP_N[WIP.emp]}`;
+  };
+  safe('WIP por departamento', () => grafDep('wChDep', [{l:'WIP actual en Q', k:'w', c:c1}, {l:'Wip Compañía Q', k:'c', c:c2}, {l:etq, k:'g', c:c3}], v => nf0.format(v), 'wSubDep'));
+  safe('razones por departamento', () => grafDep('wChRaz', [{l:'Wip Terreno', k:'rt', c:c1}, {l:'Wip Compañía', k:'rc', c:c2}], fmtRaz, 'wSubRaz'));
+
+  // evolución por corte (Q y %)
+  const evo = WIP.fechas.map(f => ({f, t: totWip(filasWip(f).filter(r => WIP.dep==='*' || r.dep===WIP.dep))}));
+  const labels = evo.map(x => nombreDia(x.f));
+  const serieEvo = (id, series, fmt, sub) => {
+    wCharts[id]?.destroy();
+    wCharts[id] = new Chart(document.getElementById(id), {type:'bar',
+      data:{labels, datasets:series.map(s => { const vals = evo.map(x => x.t[s.k]); const cambios = vals.map((v,i) => i ? variacion(v, vals[i-1]) : null);
+        return {label:s.l, data:vals, backgroundColor:s.c, borderRadius:3, maxBarThickness:30, datalabels: etiquetasTendencia(fmt, cambios, true)}; })},
+      options:{responsive:true, maintainAspectRatio:false, animation:{duration:300}, layout:{padding:{top:30}},
+        plugins:{legend:{display:false}, tooltip:{callbacks:{label: c => `${c.dataset.label}: ${fmt(c.raw)}`}}},
+        scales:{x:{grid:{display:false}, ticks:{color:c3, maxRotation:0, font:{size:10}}}, y:{beginAtZero:true, grace:'18%', grid:{color:css('--border')}, ticks:{color:c3, font:{size:10}}}}}});
+    $('#'+sub).textContent = evo.length > 1 ? `${evo.length} cortes · ${EMP_N[WIP.emp]}${WIP.dep!=='*' ? ' · '+WIP.dep : ''}` : 'Hay un solo corte: la evolución se arma con cada corte que importes';
+  };
+  safe('evolución WIP', () => serieEvo('wChEvo', [{l:'WIP actual en Q', k:'w', c:c1}, {l:'Wip Compañía Q', k:'c', c:c2}], v => nf0.format(v), 'wSubEvo'));
+  safe('evolución razones', () => serieEvo('wChEvoR', [{l:'Wip Terreno', k:'rt', c:c1}, {l:'Wip Compañía', k:'rc', c:c2}], fmtRaz, 'wSubEvoR'));
+
+  // tabla
+  $('#wSubTab').textContent = `Corte ${nombreDia(WIP.fecha)} · ordenado por WIP actual`;
+  const fila = (n, t) => `<td>${esc(n)}</td><td>${nf0.format(t.w)}</td><td>${nf0.format(t.c)}</td><td>${nf0.format(t.g)}</td><td><strong>${fmtRaz(t.rt)}</strong></td><td><strong>${fmtRaz(t.rc)}</strong></td>`;
+  $('#wTab').innerHTML = `<thead><tr><th>Departamento</th><th>WIP actual en Q</th><th>Wip Compañía Q</th><th>${esc(etq)}</th><th>Wip Terreno</th><th>Wip Compañía</th></tr></thead>
+    <tbody>${porDep.map(x => `<tr>${fila(x.d, x.t)}</tr>`).join('')}</tbody><tfoot><tr>${fila('Total', T)}</tr></tfoot>`;
+}
+App.wipSet = cortes => {
+  WIP.cortes = cortes; WIP.fechas = Object.keys(cortes).sort();
+  const ult = Object.values(cortes).map(c => c.actualizado?.toDate?.()).filter(Boolean).sort((a,b)=>b-a)[0];
+  $('#wipActualizado').textContent = ult ? `Última importación: ${ult.toLocaleString('es-CO',{dateStyle:'medium', timeStyle:'short'})}` : '';
+  renderWip();
+};
+function entrarWip(){
+  if(!window.Store?.wip){ vacioWip('<p>Conectando con la base de datos…</p>'); return; }
+  if(!WIP.suscrito){ WIP.suscrito = true; vacioWip('<p>Cargando cortes…</p>'); Store.wip.suscribir(); }
+  renderWip();
+}
+async function importarWip(ev){
+  const file = ev.target.files[0]; ev.target.value = ''; if(!file) return;
+  if(!soloAdmin()) return;
+  const btn = ev.target.closest('label'); btn.classList.add('ocupado');
+  try{
+    aviso(`Leyendo la hoja Wip de "${file.name}"…`);
+    const r = await leerProdEnSegundoPlano(file, {soloWip:true});
+    aviso('');
+    if(!r.wip){ aviso('El archivo no trae la hoja Wip con el formato esperado.', true); return; }
+    if(!await confirmarImportacion(r, file.name, 'Importar WIP')){ aviso('Importación cancelada.'); return; }
+    const w = await Store.wip.importar(r.wip, r.etqWip, file.name);
+    aviso(w.mensaje, !w.ok);
+    if(w.ok) WIP.fecha = Object.keys(r.wip).sort().at(-1);
+  }catch(e){ aviso('No se pudo leer el archivo: ' + e.message, true); }
+  finally{ btn.classList.remove('ocupado'); }
+}
+$('#fileWip').addEventListener('change', importarWip);
+$('#wFecha').addEventListener('change', () => { WIP.fecha = $('#wFecha').value; renderWip(); });
+
 /* =================== NAVEGACIÓN ENTRE MÓDULOS (MENÚ) =================== */
 const MODULOS = {
   menu:          {t:'InstalaPresupuesto',                         s:'Menú principal'},
   presupuesto:   {t:'Seguimiento al presupuesto de instalaciones', s:''},
   productividad: {t:'Productividad y efectividad',                s:''},
-  wip:           {t:'WIP Instalaciones',                          s:'En construcción'}
+  wip:           {t:'WIP Instalaciones',                          s:''}
 };
 let sesionLista = false;
 function irA(hash){
@@ -2088,6 +2461,7 @@ function irA(hash){
   aviso('');
   if(mod === 'presupuesto'){ render(); if(vistaActiva === 'deptos') renderDeptosModule(); }
   if(mod === 'productividad') entrarProd();
+  if(mod === 'wip') entrarWip();
   window.scrollTo({top:0});
 }
 window.addEventListener('hashchange', () => { if(sesionLista) irA(location.hash); });
@@ -2099,6 +2473,7 @@ document.addEventListener('click', e => {
 function renderModulo(){
   if(moduloActivo === 'presupuesto') render();
   else if(moduloActivo === 'productividad') renderProd();
+  else if(moduloActivo === 'wip') renderWip();
 }
 
 /* =================== ZOOM: GRÁFICA EN PANTALLA COMPLETA =================== */
@@ -2433,9 +2808,10 @@ window.Store = {
 
 
 /* ====== Productividad y efectividad ======
-   productividad/{coltel|tigo}_{AAAA-MM}: detalle agregado por día+depto+proceso+técnico (texto compacto)
-   prod_resumen/{AAAA-MM}: totales del mes por operación × proceso × departamento (tendencia mensual) */
-let unsubProdIdx = null, unsubProdMes = [];
+   productividad/{coltel|tigo}_{AAAA-MM}: detalle por día (texto compacto): datos = productividad, ef / efd = efectividad Altas
+   prod_resumen/{AAAA-MM}: totales del mes por operación × proceso × departamento (tendencia mensual)
+   wip/{AAAA-MM-DD}: corte de la hoja Wip */
+let unsubProdIdx = null, unsubProdMes = [], unsubWip = null;
 const LIMITE_PROD = 950_000;
 Store.prod = {
   suscribir(){
@@ -2458,36 +2834,64 @@ Store.prod = {
   },
   async importar(datos, archivo, progreso){
     if(rol !== 'admin') return {ok:false, meses:[], mensaje:'Solo un Administrador puede importar datos.'};
-    if(!navigator.onLine) return {ok:false, meses:[], mensaje:'Sin conexión: la importación de productividad necesita internet.'};
+    if(!navigator.onLine) return {ok:false, meses:[], mensaje:'Sin conexión: la importación necesita internet.'};
     const por = usuario.email.toLowerCase();
     const meses = [...new Set([...Object.keys(datos.coltel||{}), ...Object.keys(datos.tigo||{})])].sort();
     try{
       for(const [i, mes] of meses.entries()){
         progreso(`Guardando ${nombreMesFb(mes)} (${i+1} de ${meses.length})… no cierres esta pestaña.`);
-        const filasMes = {};
+        const mesX = {};
         for(const o of ['coltel','tigo']){
           const ref = doc(db,'productividad',`${o}_${mes}`);
           const snap = await withTimeout(getDoc(ref), 15000, 'La lectura tardó demasiado');
-          let filas = snap.exists() ? ProdCalc.expandir(snap.data()) : [];
-          const nuevas = datos[o]?.[mes];
-          if(nuevas?.length){
-            const dias = new Set(nuevas.map(r => r[0]));
-            filas = filas.filter(r => !dias.has(r.dia)).concat(nuevas.map(([dia,dep,p,tec,c,a]) => ({dia, dep, p, tec: tec || null, c, a})));
-            const comp = ProdCalc.compactar(filas);
-            const bytes = new Blob([comp.datos]).size + new Blob([JSON.stringify(comp.tecnicos)]).size;
+          let x = ProdCalc.expandir(snap.exists() ? snap.data() : null);
+          const nv = datos[o]?.[mes];
+          if(nv && (nv.prod.length || nv.ef.length || nv.efd.length)){
+            // los días que trae el archivo reemplazan lo guardado de esos días; los demás se conservan
+            const dias = new Set([...nv.prod, ...nv.ef, ...nv.efd].map(r => r[0]));
+            const sin = arr => arr.filter(r => !dias.has(r.dia));
+            x = {
+              prod: sin(x.prod).concat(nv.prod.map(([dia,dep,p,tec,c,a]) => ({dia, dep, p, tec: tec || null, c, a}))),
+              ef:   sin(x.ef).concat(nv.ef.map(([dia,dep,tec,c,n]) => ({dia, dep, tec: tec || null, c, n}))),
+              efd:  sin(x.efd).concat(nv.efd.map(([dia,dep,c,n]) => ({dia, dep, c, n})))
+            };
+            const comp = ProdCalc.compactar(x);
+            const bytes = new Blob([comp.datos, comp.ef, comp.efd, JSON.stringify(comp.tecnicos)]).size;
             if(bytes > LIMITE_PROD) throw new Error(`${o} ${mes} supera el tamaño de un documento (${Math.round(bytes/1024)} KB).`);
-            await withTimeout(setDoc(ref, {oper:o, mes, ...comp, filas:filas.length, actualizado:serverTimestamp(), por, archivo}), 30000, 'El guardado tardó demasiado');
+            await withTimeout(setDoc(ref, {oper:o, mes, ...comp, filas:x.prod.length, actualizado:serverTimestamp(), por, archivo}), 30000, 'El guardado tardó demasiado');
           }
-          filasMes[o] = filas;
+          mesX[o] = x;
         }
-        await setDoc(doc(db,'prod_resumen',mes), {mes, s:ProdCalc.resumenMes(filasMes.coltel, filasMes.tigo),
-          coltel:filasMes.coltel.length, tigo:filasMes.tigo.length, actualizado:serverTimestamp(), por});
+        await setDoc(doc(db,'prod_resumen',mes), {mes, s:ProdCalc.resumenMes(mesX.coltel, mesX.tigo),
+          coltel:mesX.coltel.prod.length, tigo:mesX.tigo.prod.length, actualizado:serverTimestamp(), por});
       }
       addDoc(collection(db,'cargas'),{tipo:'productividad', archivo, meses, por, cuando:serverTimestamp()}).catch(()=>{});
-      return {ok:true, meses, mensaje:`"${archivo}" importado: ${meses.length} mes${meses.length>1?'es':''} (${meses.map(nombreMesFb).join(', ')}).`};
+      return {ok:true, meses, mensaje: meses.length ? `"${archivo}" importado: ${meses.length} mes${meses.length>1?'es':''} (${meses.map(nombreMesFb).join(', ')}).` : `"${archivo}": no traía productividad.`};
     }catch(e){
       return {ok:false, meses:[], mensaje:'No se pudo importar: ' + explicar(e) + ' Los meses anteriores al error sí quedaron guardados; puedes volver a importar el archivo.'};
     }
+  }
+};
+Store.wip = {
+  suscribir(){
+    unsubWip?.();
+    unsubWip = onSnapshot(collection(db,'wip'), snap => {
+      const r = {};
+      snap.docs.forEach(d => { const x = d.data();
+        r[d.id] = {etq:x.etq, actualizado:x.actualizado, filas:(x.datos||'').split(';').filter(Boolean).map(s => { const [emp,dep,w,c,g] = s.split('|'); return {emp, dep, w:+w, c:+c, g:+g}; })}; });
+      App.wipSet(r);
+    }, e => App.aviso('No se pudo leer el WIP: ' + explicar(e), true, {texto:'Reintentar', fn:()=>Store.wip.suscribir()}));
+  },
+  async importar(wip, etq, archivo){
+    if(rol !== 'admin') return {ok:false, mensaje:'Solo un Administrador puede importar datos.'};
+    const por = usuario.email.toLowerCase(), fechas = Object.keys(wip||{}).sort();
+    try{
+      for(const f of fechas){
+        const datos = wip[f].map(r => r.map(v => String(v).replace(/[|;]/g,' ')).join('|')).join(';');
+        await withTimeout(setDoc(doc(db,'wip',f), {fecha:f, etq: etq || 'Gestionados en Q ultima semana', datos, actualizado:serverTimestamp(), por, archivo}), 20000, 'El guardado tardó demasiado');
+      }
+      return {ok:true, mensaje:`WIP: ${fechas.length} corte(s) guardado(s) (${fechas.join(', ')}).`};
+    }catch(e){ return {ok:false, mensaje:'No se pudo guardar el WIP: ' + explicar(e)}; }
   }
 };
 function nombreMesFb(m){ const s = new Date(+m.slice(0,4), +m.slice(5,7)-1, 1).toLocaleDateString('es-CO',{month:'long', year:'numeric'}); return s[0].toUpperCase()+s.slice(1); }
