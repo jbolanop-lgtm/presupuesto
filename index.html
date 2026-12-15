@@ -599,7 +599,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v5.0 · 2026-12-15 · menú + productividad y efectividad';
+const VERSION = 'v5.2 · 2026-12-15 · productividad con técnicos con cierre';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -1398,20 +1398,14 @@ function exportarExcel(){
 $('#btnLimpiarCache').addEventListener('click', async () => {
   const btn = $('#btnLimpiarCache');
   btn.disabled = true;
-  btn.textContent = 'Limpiando...';
+  btn.textContent = 'Actualizando...';
   try {
+    // Solo se renuevan los archivos de la app. NO se borran las bases internas del navegador (IndexedDB):
+    // con la app abierta en otra pestaña ese borrado queda en espera y bloquea el inicio de sesión de Firebase.
     sessionStorage.clear();
-    localStorage.clear();
     if (navigator.serviceWorker) {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(r => r.unregister()));
-    }
-
-    if (window.indexedDB && indexedDB.databases) {
-      const dbs = await indexedDB.databases();
-      for (const dbInfo of dbs) {
-        if (dbInfo.name) indexedDB.deleteDatabase(dbInfo.name);
-      }
     }
 
     if ('caches' in window) {
@@ -1694,8 +1688,9 @@ function procesarLibroProd(XLSX, buf, avisar){
 }
 
 /* =================== PRODUCTIVIDAD Y EFECTIVIDAD =================== */
-/* Productividad del día      = cierres del día ÷ técnicos distintos del día
-   Productividad acumulada    = cierres del periodo ÷ Σ técnicos distintos de cada día (técnicos-día)
+/* Productividad del día      = cierres del día ÷ técnicos distintos CON AL MENOS UN CIERRE ese día
+   Productividad acumulada    = cierres del periodo ÷ Σ técnicos con cierre de cada día (técnicos-día)
+   (un técnico que ese día solo tuvo cancelaciones, suspensiones o novedades no suma en el denominador)
    Efectividad                = cierres ÷ total de actuaciones
    Unificada: un técnico que trabaja para Tigo y Coltel el mismo día cuenta una sola vez ese día. */
 const RANGOS = {
@@ -1736,19 +1731,24 @@ window.ProdCalc = {
     return {deptos:D, tecnicos:T, datos};
   },
   calcular(filas){
-    const dias = new Map(), tecs = new Set(); let C = 0, A = 0;
+    const dias = new Map(), tecs = new Set(), tecsTodos = new Set(); let C = 0, A = 0;
     for(const r of filas){
       C += r.c; A += r.a;
-      let d = dias.get(r.dia); if(!d){ d = {c:0, a:0, t:new Set()}; dias.set(r.dia, d); }
+      let d = dias.get(r.dia); if(!d){ d = {c:0, a:0, cpt:new Map()}; dias.set(r.dia, d); }
       d.c += r.c; d.a += r.a;
-      if(r.tec){ d.t.add(r.tec); tecs.add(r.tec); }
+      if(r.tec){ d.cpt.set(r.tec, (d.cpt.get(r.tec) || 0) + r.c); tecsTodos.add(r.tec); }
     }
-    let TD = 0; for(const d of dias.values()) TD += d.t.size;
-    return {C, A, TD, tecs:tecs.size, dias, prod: TD ? C/TD : null, efec: A ? C/A : null};
+    // técnicos de cada día = solo los que tuvieron al menos un cierre ese día (dentro del filtro)
+    let TD = 0;
+    for(const d of dias.values()){
+      d.t = new Set(); for(const [t, c] of d.cpt) if(c > 0){ d.t.add(t); tecs.add(t); }
+      d.tTodos = d.cpt.size; TD += d.t.size;
+    }
+    return {C, A, TD, tecs:tecs.size, tecsTodos:tecsTodos.size, dias, prod: TD ? C/TD : null, efec: A ? C/A : null};
   },
   // Resumen de un mes para la tendencia mensual: operación × proceso × departamento
   resumenMes(col, tig){
-    const s = {}, deps = new Set([...col, ...tig].map(r => r.dep));
+    const s = {_v:2}, deps = new Set([...col, ...tig].map(r => r.dep));
     const fuentes = {coltel:col, tigo:tig, uni:[...col, ...tig]};
     for(const [o, filas] of Object.entries(fuentes)) for(const p of ['I','R','T']){
       const fp = p==='T' ? filas : filas.filter(r => r.p===p);
@@ -1839,10 +1839,12 @@ function renderProd(){
   // por técnico
   const porTec = new Map();
   for(const r of filas){ if(!r.tec) continue;
-    let t = porTec.get(r.tec); if(!t){ t = {tec:r.tec, c:0, a:0, dias:new Set(), deps:new Map()}; porTec.set(r.tec, t); }
-    t.c += r.c; t.a += r.a; t.dias.add(r.dia); t.deps.set(r.dep, (t.deps.get(r.dep)||0) + r.a);
+    let t = porTec.get(r.tec); if(!t){ t = {tec:r.tec, c:0, a:0, cpd:new Map(), deps:new Map()}; porTec.set(r.tec, t); }
+    t.c += r.c; t.a += r.a; t.cpd.set(r.dia, (t.cpd.get(r.dia)||0) + r.c); t.deps.set(r.dep, (t.deps.get(r.dep)||0) + r.a);
   }
-  const tecs = [...porTec.values()].map(t => ({tec:t.tec, dep:[...t.deps.entries()].sort((a,b)=>b[1]-a[1])[0][0], dias:t.dias.size, c:t.c, a:t.a, prod:t.c/t.dias.size, efec: t.a ? t.c/t.a : null}));
+  // productividad del técnico = sus cierres ÷ días en que tuvo al menos un cierre
+  const tecs = [...porTec.values()].map(t => { const dias = [...t.cpd.values()].filter(c => c > 0).length;
+    return {tec:t.tec, dep:[...t.deps.entries()].sort((a,b)=>b[1]-a[1])[0][0], dias, c:t.c, a:t.a, prod: dias ? t.c/dias : null, efec: t.a ? t.c/t.a : null}; });
 
   safe('indicadores de productividad', () => renderKpisProd(G, ind));
   safe('gráfica por departamento', () => chartDepProd(porDep, ind));
@@ -1864,10 +1866,10 @@ function renderKpisProd(G, ind){
   const prin = ind==='prod' ? G.prod : G.efec;
   const k = [
     [`${IND_N[ind]} acumulada`, fmtInd(ind, prin), chipBanda(ind, prin)],
-    [`${IND_N[ind]} último día`, fmtInd(ind, vU), `${nombreDia(fechaUlt)} · ${chipBanda(ind, vU)}`],
+    [`${IND_N[ind]} último día`, fmtInd(ind, vU), `${nombreDia(fechaUlt)} · ${chipBanda(ind, vU)}${ind==='prod' ? ` · ${nf0.format(dU.c)} cierres ÷ ${nf0.format(dU.t.size)} técnicos` : ''}`],
     ['Cierres', nf0.format(G.C), `${diasOrd.length} días con datos`],
-    ind==='prod' ? ['Técnicos-día', nf0.format(G.TD), 'Σ técnicos distintos de cada día'] : ['Actuaciones', nf0.format(G.A), `${nf0.format(G.A - G.C)} sin cierre`],
-    ['Técnicos distintos', nf0.format(G.tecs), `Promedio ${nf1.format(G.TD / diasOrd.length)} por día`],
+    ind==='prod' ? ['Técnicos-día con cierre', nf0.format(G.TD), 'Σ técnicos con cierre de cada día'] : ['Actuaciones', nf0.format(G.A), `${nf0.format(G.A - G.C)} sin cierre`],
+    ['Técnicos con cierre', nf0.format(G.tecs), `de ${nf0.format(G.tecsTodos)} con actuaciones · ${nf1.format(G.TD / (diasOrd.length||1))} por día`],
     ind==='prod' ? ['Efectividad', pct(G.efec), `${nf0.format(G.C)} de ${nf0.format(G.A)} actuaciones`] : ['Productividad', fmtInd('prod', G.prod), 'cierres por técnico-día']
   ];
   $('#pKpis').innerHTML = k.map(([h,v,s]) => `<article class="kpi"><h3>${h}</h3><div class="v">${v}</div><div class="s">${s}</div></article>`).join('');
@@ -1888,7 +1890,7 @@ const colorBanda = (ind, v) => { const b = bandaDe(ind, v); return b ? css(b.v) 
 function chartDepProd(porDep, ind){
   const datos = porDep.map(x => ({d:x.d, v: ind==='prod' ? x.g.prod : x.g.efec, g:x.g})).sort((a,b) => (b.v??-1) - (a.v??-1));
   $('#pTitDep').textContent = `${IND_N[ind]} por departamento`;
-  $('#pSubDep').textContent = ind==='prod' ? 'Cierres ÷ técnicos-día del mes' : 'Cierres ÷ actuaciones del mes';
+  $('#pSubDep').textContent = ind==='prod' ? 'Cierres ÷ técnicos-día con cierre del mes' : 'Cierres ÷ actuaciones del mes';
   // En celular: barras horizontales para que los nombres se lean (ampliada y girada vuelve a verticales)
   const enZoom = !!$('#pChDep').closest('#zoomCuerpo');
   const horiz = MQ_CELULAR.matches && (!enZoom || MQ_VERTICAL.matches);
@@ -1896,7 +1898,7 @@ function chartDepProd(porDep, ind){
   nuevoChartProd('pChDep', {type:'bar',
     data:{labels:datos.map(x=>x.d), datasets:[{label:IND_N[ind], data:datos.map(x=>x.v), backgroundColor:datos.map(x=>colorBanda(ind,x.v)), borderRadius:4, maxBarThickness:46}]},
     options:{indexAxis: horiz ? 'y' : 'x', layout:{padding: horiz ? {right:44} : {top:18}}, plugins:{legend:{display:false}, datalabels:{...etiquetaValor(ind), align: horiz ? 'right' : 'top'},
-      tooltip:{callbacks:{label: c => { const g = datos[c.dataIndex].g; return [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(g.C)}`, ind==='prod' ? `Técnicos-día: ${nf0.format(g.TD)}` : `Actuaciones: ${nf0.format(g.A)}`]; }}}},
+      tooltip:{callbacks:{label: c => { const g = datos[c.dataIndex].g; return [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(g.C)}`, ind==='prod' ? `Técnicos-día con cierre: ${nf0.format(g.TD)}` : `Actuaciones: ${nf0.format(g.A)}`]; }}}},
       scales: horiz ? {y:{grid:{display:false}, ticks:{color:css('--text-primary'), autoSkip:false, font:{size:12}}}, x:ejeInd(ind)}
                     : {x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0, autoSkip:false, font:{size:11}}}, y:ejeInd(ind)}}});
 }
@@ -1928,20 +1930,23 @@ function chartMesProd(ind){
   const meses = PROD.meses.slice().sort();
   const v = meses.map(m => { const s = PROD.resumen[m]?.s?.[clave]; return s ? (ind==='prod' ? (s.td ? s.c/s.td : null) : (s.a ? s.c/s.a : null)) : null; });
   $('#pTitMes').textContent = `${IND_N[ind]} mensual`;
-  $('#pSubMes').textContent = `${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' · '+PROD.dep:''} · acumulado de cada mes`;
+  const viejos = meses.filter(m => PROD.resumen[m]?.s && PROD.resumen[m].s._v !== 2);
+  $('#pSubMes').textContent = `${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' · '+PROD.dep:''} · acumulado de cada mes`
+    + (viejos.length && ind==='prod' ? ` · ⚠️ ${viejos.length} mes(es) calculados con la regla anterior: vuelve a importar el Excel` : '');
   nuevoChartProd('pChMes', {type:'bar',
     data:{labels:meses.map(m => `${MES_CORTO[+m.slice(5)-1]} ${m.slice(2,4)}`), datasets:[{label:IND_N[ind], data:v,
       backgroundColor:v.map((x,i)=> meses[i]===PROD.mes ? colorBanda(ind,x) : colorBanda(ind,x)+'b3'), borderColor:meses.map(m=> m===PROD.mes ? css('--text-primary') : 'transparent'), borderWidth:meses.map(m=> m===PROD.mes ? 2 : 0), borderRadius:4, maxBarThickness:40}]},
     options:{layout:{padding:{top:18}}, plugins:{legend:{display:false}, datalabels:etiquetaValor(ind, false),
-      tooltip:{callbacks:{title: it => nombreMes(meses[it[0].dataIndex]), label: c => { const s = PROD.resumen[meses[c.dataIndex]]?.s?.[clave]; return s ? [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(s.c)}`, ind==='prod' ? `Técnicos-día: ${nf0.format(s.td)}` : `Actuaciones: ${nf0.format(s.a)}`] : 'Sin datos'; }}}},
+      tooltip:{callbacks:{title: it => nombreMes(meses[it[0].dataIndex]), label: c => { const s = PROD.resumen[meses[c.dataIndex]]?.s?.[clave]; return s ? [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(s.c)}`, ind==='prod' ? `Técnicos-día con cierre: ${nf0.format(s.td)}` : `Actuaciones: ${nf0.format(s.a)}`] : 'Sin datos'; }}}},
       scales:{x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0}}, y:ejeInd(ind)}}});
 }
 
 function chartRangProd(tecs, ind){
   const n = BANDAS.map(() => 0); let total = 0;
   for(const t of tecs){ const b = bandaDe(ind, t[ind]); if(b){ n[BANDAS.indexOf(b)]++; total++; } }
+  const sinCierre = tecs.length - total;
   $('#pTitRang').textContent = `Técnicos por rango de ${IND_N[ind].toLowerCase()}`;
-  $('#pSubRang').textContent = `${nf0.format(total)} técnicos · ${ind==='prod' ? 'cierres ÷ días trabajados' : 'cierres ÷ actuaciones'} de cada técnico en el mes · ${RANGOS[ind].ayuda}`;
+  $('#pSubRang').textContent = `${nf0.format(total)} técnicos · ${ind==='prod' ? 'cierres ÷ días con cierre' : 'cierres ÷ actuaciones'} de cada técnico en el mes${ind==='prod' && sinCierre ? ` (no se incluyen ${nf0.format(sinCierre)} sin ningún cierre)` : ''} · ${RANGOS[ind].ayuda}`;
   nuevoChartProd('pChRang', {type:'bar',
     data:{labels:BANDAS.map(b=>b.t), datasets:[{label:'Técnicos', data:n, backgroundColor:BANDAS.map(b=>css(b.v)), borderRadius:4, maxBarThickness:34}]},
     options:{indexAxis:'y', layout:{padding:{right:70}}, plugins:{legend:{display:false},
@@ -1954,14 +1959,14 @@ function tablaDepProd(porDep, G, ind){
   const fila = (n, g, tag='td') => `<tr><${tag}>${esc(n)}</${tag}><td>${nf0.format(g.C)}</td><td>${nf0.format(g.A)}</td><td>${nf0.format(g.TD)}</td><td>${nf0.format(g.tecs)}</td>
     <td><strong>${fmtInd('prod', g.prod)}</strong></td><td>${chipBanda('prod', g.prod)}</td><td><strong>${pct(g.efec)}</strong></td><td>${chipBanda('efec', g.efec)}</td></tr>`;
   const orden = porDep.slice().sort((a,b) => ((b.g[ind]??-1) - (a.g[ind]??-1)));
-  PROD.filasTabDep = orden.map(x => ({Departamento:x.d, Cierres:x.g.C, Actuaciones:x.g.A, 'Técnicos-día':x.g.TD, 'Técnicos distintos':x.g.tecs,
+  PROD.filasTabDep = orden.map(x => ({Departamento:x.d, Cierres:x.g.C, Actuaciones:x.g.A, 'Técnicos-día con cierre':x.g.TD, 'Técnicos con cierre':x.g.tecs,
     Productividad: x.g.prod!=null ? +x.g.prod.toFixed(2) : null, 'Rango productividad': bandaDe('prod',x.g.prod)?.t||'', 'Efectividad %': x.g.efec!=null ? +(x.g.efec*100).toFixed(1) : null, 'Rango efectividad': bandaDe('efec',x.g.efec)?.t||''}));
   $('#pSubTabDep').textContent = `Ordenado por ${IND_N[ind].toLowerCase()} de mayor a menor`;
-  $('#pTabDep').innerHTML = `<thead><tr><th>Departamento</th><th>Cierres</th><th>Actuaciones</th><th>Técnicos-día</th><th>Técnicos</th><th>Productividad</th><th>Rango</th><th>Efectividad</th><th>Rango</th></tr></thead>
+  $('#pTabDep').innerHTML = `<thead><tr><th>Departamento</th><th>Cierres</th><th>Actuaciones</th><th>Técnicos-día con cierre</th><th>Técnicos con cierre</th><th>Productividad</th><th>Rango</th><th>Efectividad</th><th>Rango</th></tr></thead>
     <tbody>${orden.map(x => fila(x.d, x.g)).join('')}</tbody><tfoot>${fila('Total', G).replace(/^<tr>|<\/tr>$/g,'')}</tfoot>`;
 }
 
-const COLS_TEC = [['tec','Técnico'],['dep','Departamento'],['dias','Días'],['c','Cierres'],['a','Actuaciones'],['prod','Productividad'],['efec','Efectividad'],['rango','Rango']];
+const COLS_TEC = [['tec','Técnico'],['dep','Departamento'],['dias','Días con cierre'],['c','Cierres'],['a','Actuaciones'],['prod','Productividad'],['efec','Efectividad'],['rango','Rango']];
 function tablaTecProd(){
   const ind = PROD.ind, q = norm(PROD.buscar);
   const col = PROD.orden.col === 'v' ? ind : PROD.orden.col === 'rango' ? ind : PROD.orden.col, dir = PROD.orden.dir;
@@ -1980,8 +1985,8 @@ function exportarProd(){
   if(!PROD.filasTabDep.length){ aviso('No hay datos de productividad para exportar.', true); return; }
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabDep), 'Por departamento');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabTec.map(t => ({Técnico:t.tec, Departamento:t.dep, Días:t.dias, Cierres:t.c, Actuaciones:t.a,
-    Productividad:+t.prod.toFixed(2), 'Rango productividad':bandaDe('prod',t.prod)?.t||'', 'Efectividad %': t.efec!=null ? +(t.efec*100).toFixed(1) : null, 'Rango efectividad':bandaDe('efec',t.efec)?.t||''}))), 'Por técnico');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabTec.map(t => ({Técnico:t.tec, Departamento:t.dep, 'Días con cierre':t.dias, Cierres:t.c, Actuaciones:t.a,
+    Productividad: t.prod!=null ? +t.prod.toFixed(2) : null, 'Rango productividad':bandaDe('prod',t.prod)?.t||'', 'Efectividad %': t.efec!=null ? +(t.efec*100).toFixed(1) : null, 'Rango efectividad':bandaDe('efec',t.efec)?.t||''}))), 'Por técnico');
   XLSX.writeFile(wb, `Productividad_${OPER_N[PROD.oper]}_${PROC_N[PROD.proc]}_${PROD.mes}.xlsx`.replace(/\s+/g,'_'));
 }
 
@@ -2517,9 +2522,15 @@ async function iniciar(){
   $('#btnUsuarios').onclick=abrirAdmins;
   $('#formUsuarios').addEventListener('submit',guardarAdmins);
 
-  const t=setTimeout(()=>loginMsg('El servicio de ingreso no responde. Revisa la conexión y recarga.', true),10000);
+  const t=setTimeout(()=>{
+    loginMsg('El servicio de ingreso no responde. Cierra las demás pestañas o ventanas de esta app (también la app instalada) y toca Reintentar. Si sigue igual, prueba en una ventana de incógnito.', true);
+    if(!$('#btnReintentarLogin')){
+      const b=document.createElement('button'); b.type='button'; b.id='btnReintentarLogin'; b.className='btn'; b.style.marginTop='8px'; b.textContent='🔄 Reintentar';
+      b.onclick=()=>location.reload(); $('#loginMsg').after(b);
+    }
+  },10000);
   onAuthStateChanged(auth, async user=>{
-    clearTimeout(t); cancelarSuscripciones();
+    clearTimeout(t); cancelarSuscripciones(); $('#btnReintentarLogin')?.remove();
     usuario=user; rol=null;
     document.body.classList.remove('booting');
     if(!user){ App.setSesion(null,null); App.modoDemo(); if(!$('#loginMsg').classList.contains('error')) loginMsg(''); return; }
