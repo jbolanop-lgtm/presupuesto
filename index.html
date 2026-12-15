@@ -158,6 +158,51 @@ body.zoom-abierto{overflow:hidden}
 .selector-meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
 .selector-meta .tile{min-height:34px;font-size:13px}
 .filtros-toggle{display:none}
+/* ---- Menú principal y módulos ---- */
+a.marca{color:inherit;text-decoration:none;border-radius:10px}
+a.marca:focus-visible{outline:3px solid var(--series-1);outline-offset:3px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 24px;background:var(--surface-1);border-bottom:1px solid var(--border)}
+.toolbar .loaders{flex:1;min-width:0}
+.btn-volver{font-weight:600;min-height:40px}
+.menu-btn.solo-movil{display:none}
+#mod-menu{padding:28px 24px 40px;max-width:1100px;margin:0 auto}
+.menu-cab h2{margin:0 0 4px;font-size:22px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.menu-card{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;background:var(--surface-1);border:1px solid var(--border);color:var(--text-primary);text-decoration:none;min-height:112px;box-shadow:0 1px 2px rgb(0 0 0 / .05);transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
+.menu-card:hover{border-color:var(--series-1);box-shadow:0 8px 20px rgb(0 0 0 / .08)}
+.menu-card:active{transform:scale(.98)}
+.menu-card:focus-visible{outline:3px solid var(--series-1);outline-offset:2px}
+.mc-ico{font-size:30px;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--series-1-soft);flex:none}
+.mc-txt{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.mc-txt strong{font-size:16px}
+.mc-txt small{font-size:13px;color:var(--text-secondary);line-height:1.35}
+.mc-ir{font-size:26px;color:var(--text-secondary);flex:none}
+.badge-obra{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--warning);color:#191919;font-weight:600;font-size:11px}
+.obra{text-align:center;padding:40px 20px;max-width:540px;margin:24px auto}
+.obra-ico{font-size:56px;line-height:1}
+.obra p{color:var(--text-secondary)}
+.prod-main{display:grid;gap:18px}
+#prodContenido{display:grid;gap:18px}
+#prodContenido[hidden]{display:none!important}
+.legend.bandas{align-items:center}
+.buscar-tec{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
+.buscar-tec input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);min-width:220px;min-height:38px}
+label.ocupado{opacity:.6;pointer-events:none}
+@media (max-width:640px){
+  .menu-btn.solo-movil{display:flex}
+  .toolbar{padding:8px 12px;gap:8px}
+  #mod-menu{padding:18px 12px 32px}
+  .menu-cab h2{font-size:19px}
+  .menu-grid{grid-template-columns:1fr;gap:10px}
+  .menu-card{min-height:84px;padding:14px;border-radius:14px}
+  .mc-ico{width:48px;height:48px;font-size:26px}
+  .sesion{width:100%;flex-wrap:nowrap}
+  #sesion{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .txt-largo{display:none}
+  .sesion .btn{min-width:40px;min-height:38px;justify-content:center}
+  .sesion .btn{padding:6px 10px;font-size:12px}
+  .buscar-tec,.buscar-tec input{width:100%;min-width:0}
+}
 @media (max-height:520px){ nav.filters{position:static} }
 @media (max-width:640px){
   header.app{padding:10px 12px;gap:8px}
@@ -196,42 +241,80 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 <body class="booting">
 
 <header class="app">
-  <div class="marca">
+  <a class="marca" href="#menu" title="Ir al menú principal">
     <img src="icons/icon-192.png" alt="" width="44" height="44">
     <div>
-      <h1>Seguimiento al presupuesto de instalaciones</h1>
-      <p id="subtitulo">Cumplimiento mensual por departamento y operación</p>
+      <h1 id="appTitulo">InstalaPresupuesto</h1>
+      <p id="subtitulo">Menú principal</p>
     </div>
+  </a>
+  <div class="sesion">
+    <span id="sesion"></span><span class="rol-tag" id="rolTag" hidden></span>
+    <button class="btn solo-editor" id="btnUsuarios" type="button" title="Usuarios">👥<span class="txt-largo"> Usuarios</span></button>
+    <button class="btn" id="btnInstalar" type="button" hidden>📲 Instalar app</button>
+    <button class="btn" id="btnLimpiarCache" type="button" title="Forzar actualización y borrar caché local">🔄<span class="txt-largo"> Actualizar app</span></button>
+    <button class="btn" id="btnLogout" type="button" hidden>Salir</button>
   </div>
+</header>
+
+<div id="banner" class="banner" role="status" hidden></div>
+
+<!-- ================= MENÚ PRINCIPAL ================= -->
+<section id="mod-menu" class="modulo" aria-labelledby="menuTitulo" hidden>
+  <div class="menu-cab">
+    <h2 id="menuTitulo">¿Qué quieres consultar?</h2>
+    <p class="wk" id="menuSub"></p>
+  </div>
+  <nav class="menu-grid" aria-label="Módulos de la app">
+    <a class="menu-card" href="#presupuesto">
+      <span class="mc-ico" aria-hidden="true">📊</span>
+      <span class="mc-txt"><strong>Presupuesto</strong><small>Meta vs. ejecución diaria de instalaciones por departamento y operación</small></span>
+      <span class="mc-ir" aria-hidden="true">›</span>
+    </a>
+    <a class="menu-card" href="#productividad">
+      <span class="mc-ico" aria-hidden="true">⚙️</span>
+      <span class="mc-txt"><strong>Productividad y Efectividad</strong><small>Cierres por técnico y por actuación · Tigo, Coltel y Unificada</small></span>
+      <span class="mc-ir" aria-hidden="true">›</span>
+    </a>
+    <a class="menu-card" href="#wip">
+      <span class="mc-ico" aria-hidden="true">🧱</span>
+      <span class="mc-txt"><strong>WIP Instalaciones</strong><small><span class="badge-obra">En construcción</span></small></span>
+      <span class="mc-ir" aria-hidden="true">›</span>
+    </a>
+    <a class="menu-card" href="https://jbolanop-lgtm.github.io/T0/index.html" target="_blank" rel="noopener">
+      <span class="mc-ico" aria-hidden="true">🛰️</span>
+      <span class="mc-txt"><strong>T0</strong><small>Operación en terreno · se abre en otra pestaña</small></span>
+      <span class="mc-ir" aria-hidden="true">↗</span>
+    </a>
+  </nav>
+</section>
+
+<!-- ================= MÓDULO PRESUPUESTO ================= -->
+<section id="mod-presupuesto" class="modulo" hidden>
+<div class="toolbar">
+  <button type="button" class="btn btn-volver" data-ir="#menu">← Menú</button>
   <div class="loaders">
     <label class="btn primary solo-editor">📥 Meta diaria (.xlsx)<input type="file" id="fileMeta" accept=".xlsx,.xls,.csv"></label>
     <label class="btn primary solo-editor">📥 Ejecución diaria (.xlsx)<input type="file" id="fileEjec" accept=".xlsx,.xls,.csv"></label>
     <button class="btn" id="btnExportar" type="button" title="Descargar resumen actual en Excel">📤 Exportar</button>
     <button class="btn solo-editor" id="btnPlantilla" type="button">Plantillas</button>
-    <button class="btn" id="btnLimpiarCache" type="button" title="Forzar actualización y borrar caché local">🔄 Actualizar app</button>
     <button class="btn" id="btnDemo" type="button" hidden>Datos de ejemplo</button>
-    <button class="btn" id="btnInstalar" type="button" hidden>📲 Instalar app</button>
   </div>
   <div class="selector-meta" role="group" aria-label="Meta con la que se calcula">
     <span>Meta:</span>
     <button type="button" class="tile" data-meta="reg" aria-pressed="true">Regional</button>
     <button type="button" class="tile" data-meta="plan" aria-pressed="false">Planeación</button>
   </div>
-  <div class="sesion">
-    <span id="sesion"></span><span class="rol-tag" id="rolTag" hidden></span>
-    <button class="btn solo-editor" id="btnUsuarios" type="button">👥 Usuarios</button>
-    <button class="btn" id="btnLogout" type="button" hidden>Salir</button>
-  </div>
-</header>
+</div>
 
-<!-- MENÚ PRINCIPAL DE NAVEGACIÓN ENTRE VISTAS -->
-<nav class="view-menu" role="tablist" aria-label="Vistas del tablero">
+<!-- MENÚ DE VISTAS DEL PRESUPUESTO -->
+<nav class="view-menu" role="tablist" aria-label="Vistas del presupuesto">
+  <button type="button" class="menu-btn solo-movil" data-ir="#menu"><span class="ico">🏠</span><span>Menú</span></button>
   <button type="button" class="menu-btn" data-vista="general" aria-selected="true"><span class="ico">📊</span><span>Vista general</span></button>
   <button type="button" class="menu-btn" data-vista="deptos" aria-selected="false"><span class="ico">🗺️</span><span>Por departamento</span></button>
   <button type="button" class="menu-btn solo-editor" data-vista="manual" aria-selected="false"><span class="ico">✍️</span><span>Ingreso manual</span></button>
 </nav>
 
-<div id="banner" class="banner" role="status" hidden></div>
 <section id="vacio" class="vacio" hidden><p>No hay datos para mostrar.</p></section>
 
 <main id="contenido">
@@ -367,6 +450,91 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
     </section>
   </div>
 </main>
+</section><!-- /mod-presupuesto -->
+
+<!-- ================= MÓDULO PRODUCTIVIDAD Y EFECTIVIDAD ================= -->
+<section id="mod-productividad" class="modulo" hidden>
+  <div class="toolbar">
+    <button type="button" class="btn btn-volver" data-ir="#menu">← Menú</button>
+    <div class="loaders">
+      <label class="btn primary solo-editor">📥 Importar productividad (.xlsx)<input type="file" id="fileProd" accept=".xlsx,.xls"></label>
+      <button class="btn" id="btnExportarProd" type="button" title="Descargar las tablas actuales en Excel">📤 Exportar</button>
+    </div>
+    <span class="wk" id="prodActualizado"></span>
+  </div>
+
+  <nav class="view-menu" role="tablist" aria-label="Indicador">
+    <button type="button" class="menu-btn solo-movil" data-ir="#menu"><span class="ico">🏠</span><span>Menú</span></button>
+    <button type="button" class="menu-btn" data-ind="prod" aria-selected="true"><span class="ico">⚙️</span><span>Productividad</span></button>
+    <button type="button" class="menu-btn" data-ind="efec" aria-selected="false"><span class="ico">🎯</span><span>Efectividad</span></button>
+  </nav>
+
+  <main class="prod-main">
+    <button type="button" class="btn filtros-toggle" aria-expanded="false" aria-controls="filtrosProd"><span>⚙️ Filtros</span><span class="wk" id="resumenFiltrosP"></span></button>
+    <nav class="filters" id="filtrosProd" aria-label="Filtros de productividad" style="border-radius:var(--radius);border:1px solid var(--border)">
+      <div class="filter-group"><span>Operación</span><div class="tiles" id="pOper" role="group" aria-label="Operación"></div></div>
+      <div class="filter-group"><span>Proceso</span><div class="tiles" id="pProc" role="group" aria-label="Proceso"></div></div>
+      <label>Mes <select id="pMes"></select></label>
+      <div class="filter-group"><span>Departamento</span><div class="tiles" id="pDep" role="group" aria-label="Departamento"></div></div>
+    </nav>
+
+    <section id="prodVacio" class="card vacio" hidden></section>
+
+    <div id="prodContenido">
+      <section class="kpis" aria-label="Indicadores de productividad" id="pKpis"></section>
+
+      <section class="card">
+        <header><div><h2 id="pTitDep">Productividad por departamento</h2><p id="pSubDep"></p></div></header>
+        <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChDep"></canvas></figure>
+        <div class="legend bandas"></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <header><div><h2 id="pTitDia">Tendencia diaria</h2><p id="pSubDia"></p></div></header>
+          <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChDia"></canvas></figure>
+          <div class="legend"><span><i style="background:var(--text-primary)"></i>Acumulado del mes</span><span>Barras: valor del día, color por rango</span></div>
+        </section>
+        <section class="card">
+          <header><div><h2 id="pTitMes">Tendencia mensual</h2><p id="pSubMes"></p></div></header>
+          <figure><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChMes"></canvas></figure>
+          <div class="legend bandas"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <header><div><h2 id="pTitRang">Técnicos por rango</h2><p id="pSubRang"></p></div></header>
+        <figure class="mini"><button type="button" class="zoom-btn" aria-label="Ver en pantalla completa" title="Pantalla completa">⛶</button><canvas id="pChRang"></canvas></figure>
+      </section>
+
+      <section class="card">
+        <header><div><h2>Detalle por departamento</h2><p id="pSubTabDep"></p></div></header>
+        <div class="table-wrap"><table id="pTabDep"></table></div>
+      </section>
+
+      <section class="card">
+        <header>
+          <div><h2>Detalle por técnico</h2><p id="pSubTabTec"></p></div>
+          <label class="buscar-tec">Buscar técnico <input type="search" id="pBuscar" placeholder="Nombre…"></label>
+        </header>
+        <div class="table-wrap"><table id="pTabTec"></table></div>
+      </section>
+    </div>
+  </main>
+</section>
+
+<!-- ================= MÓDULO WIP (EN CONSTRUCCIÓN) ================= -->
+<section id="mod-wip" class="modulo" hidden>
+  <div class="toolbar"><button type="button" class="btn btn-volver" data-ir="#menu">← Menú</button></div>
+  <main>
+    <section class="card obra">
+      <div class="obra-ico" aria-hidden="true">🚧</div>
+      <h2>WIP Instalaciones</h2>
+      <p>Este apartado está <strong>en construcción</strong>. Pronto podrás hacer aquí el seguimiento del trabajo en proceso de instalaciones.</p>
+      <button type="button" class="btn primary" data-ir="#menu">← Volver al menú</button>
+    </section>
+  </main>
+</section>
 
 <!-- DIÁLOGO DE CONFIRMACIÓN DE CARGA EXCEL -->
 <dialog id="dlgCarga">
@@ -431,7 +599,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v4.3 · 2026-12-11 · meta regional / planeación · barras verticales';
+const VERSION = 'v5.0 · 2026-12-15 · menú + productividad y efectividad';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -455,6 +623,7 @@ const CONFIG = {
 let META = [], EJEC = [], origen = 'demo';
 let ultimoReporte = [];
 let vistaActiva = 'general';
+let moduloActivo = 'menu';   // menu | presupuesto | productividad | wip
 let zoomState = null;
 const charts = {};
 const deptCharts = new Map();
@@ -476,7 +645,7 @@ function soloAdmin(){
 function cambiarVista(vista){
   if(vista === 'manual' && !esAdmin()) vista = 'general';
   vistaActiva = vista;
-  document.querySelectorAll('.menu-btn').forEach(btn => {
+  document.querySelectorAll('#mod-presupuesto .menu-btn[data-vista]').forEach(btn => {
     btn.setAttribute('aria-selected', btn.dataset.vista === vista);
   });
   $('#vista-general').hidden = vista !== 'general';
@@ -487,7 +656,7 @@ function cambiarVista(vista){
   if(vista === 'deptos') renderDeptosModule();
 }
 
-document.querySelectorAll('.menu-btn').forEach(btn => {
+document.querySelectorAll('#mod-presupuesto .menu-btn[data-vista]').forEach(btn => {
   btn.addEventListener('click', () => cambiarVista(btn.dataset.vista));
 });
 
@@ -815,6 +984,7 @@ const badge = (e, textoExtra='') => `<span class="status"><span class="dot" styl
 function safe(nombre, fn){ try{ fn(); }catch(e){ console.error(nombre,e); reportarError(`Error al dibujar "${nombre}": ${e.message}`); } }
 
 function render(){
+  if(moduloActivo!=='presupuesto') return;   // el presupuesto solo se dibuja cuando está a la vista
   const f=filtros();
   const vacio = !META.length && !EJEC.length;
   $('#contenido').hidden = vacio || !f.corte;
@@ -1012,6 +1182,7 @@ function renderCharts(T,corte){
 let deptosPendiente = false;
 function renderDeptosModule(){
   if(zoomState){ deptosPendiente = true; return; }   // no destruir la gráfica que se está viendo ampliada
+  if(moduloActivo!=='presupuesto') return;
   const corte = $('#dCorte').value;
   const mes = $('#dMes').value;
   const sabado = $('#dSabado').checked;
@@ -1406,9 +1577,15 @@ window.App = {
     $('#rolTag').hidden = !rol; $('#rolTag').textContent = rol==='admin' ? 'Administrador' : 'Visitante';
     $('#btnLogout').hidden = !usuario;
     $('#login').hidden = !!usuario && !!rol;
+    sesionLista = !!usuario && !!rol;
+    if(sesionLista){
+      $('#menuSub').textContent = `${usuario.displayName || usuario.email} · ${rol==='admin' ? 'Administrador' : 'Visitante (solo consulta)'}`;
+      irA(location.hash || '#menu');
+    } else { for(const m of Object.keys(MODULOS)) $('#mod-'+m).hidden = true; }
     if(rol!=='admin' && vistaActiva==='manual') cambiarVista('general');
   },
-  aviso, confirmarCarga, render: pedirRender, VERSION
+  aviso, confirmarCarga, render: pedirRender, VERSION,
+  avisoDe(modulo, ...args){ if(moduloActivo===modulo) aviso(...args); }
 };
 
 /* =================== EVENTOS =================== */
@@ -1434,11 +1611,490 @@ $('#dMes').addEventListener('change', cambiarMesDeptos);
 ['#dCorte','#dGrupo','#dSabado'].forEach(s=>$(s).addEventListener('change',()=>{ renderDeptosModule(); guardarFiltros(); }));
 $('#dBuscar').addEventListener('input', ()=>{ renderDeptosModule(); });
 
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pedirRender(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>renderModulo());
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderModulo(); });
 window.addEventListener('pageshow',e=>{ if(e.persisted) pedirRender(); });
 $('#version').textContent=VERSION;
 pintarSelectorMeta();
+
+/* Lee el libro de productividad (hoja Coltel "Productividad" y hoja "Tigo") y lo agrega por
+   día + departamento + proceso + técnico. Función autocontenida: corre igual en un Web Worker,
+   en la página o en Node (pruebas). Devuelve filas compactas [dia, depto, proceso, tecnico, cierres, actuaciones].
+   - Coltel: cierre = Estado "Completado"; actuación = cada orden; proceso R = AVERIA, I = ALTA/POSVENTA.
+   - Tigo: cierre = ACTIVIDAD "Cierre" (columna Total); actuación = Total de todas las actividades;
+           proceso R = ASEGURAMIENTO, I = APROVISIONAMIENTO.
+   - Técnico vacío o con nombre de departamento (órdenes sin asignar) → "" : suma cierres y actuaciones,
+     pero no cuenta como técnico. */
+function procesarLibroProd(XLSX, buf, avisar){
+  avisar = avisar || function(){};
+  const N = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+  const H = s => N(s).replace(/[^A-Z0-9]/g,'');
+  const DEP = {'ATLANTICO':'Atlántico','BOLIVAR':'Bolívar','MAGDALENA':'Magdalena','CESAR':'Cesar','CORDOBA':'Córdoba','SUCRE':'Sucre','LA GUAJIRA':'La Guajira','GUAJIRA':'La Guajira'};
+  const depto = s => { const n = N(s); return DEP[n] || n.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()); };
+  const pad = n => String(n).padStart(2,'0');
+  const fecha = v => {
+    if(v == null || v === '') return null;
+    if(typeof v === 'number'){ const d = new Date(Date.UTC(1899,11,30) + Math.round(v)*864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`; }
+    if(v instanceof Date) return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+    const s = String(v).trim(); let m;
+    if((m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/))) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+    if((m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/))) return `${m[3].length===2?'20'+m[3]:m[3]}-${pad(m[2])}-${pad(m[1])}`;
+    return null;
+  };
+  const tecnico = s => { const n = N(s); return (!n || n in DEP) ? '' : n; };
+
+  avisar('Leyendo el archivo…');
+  const wb = XLSX.read(buf, {type:'array', dense:true});
+  const salida = { coltel:{}, tigo:{} }, stats = { coltel:null, tigo:null };
+
+  for(const nombre of wb.SheetNames){
+    const filas = XLSX.utils.sheet_to_json(wb.Sheets[nombre], {header:1, raw:true, defval:null, blankrows:false});
+    let tipo = null, hi = -1, ix = null;
+    for(let i = 0; i < Math.min(25, filas.length) && !tipo; i++){
+      const h = (filas[i] || []).map(H), pos = k => h.indexOf(k);
+      if(pos('FECHADECITA') >= 0 && pos('TECNICO') >= 0 && pos('ESTADODELAORDEN') >= 0){
+        tipo = 'coltel'; hi = i;
+        ix = {f:pos('FECHADECITA'), t:pos('TECNICO'), p:pos('TIPODEACTIVIDAD'), d:pos('DEPARTAMENTO'), e:pos('ESTADODELAORDEN')};
+      } else if(pos('FECHA') >= 0 && pos('NOMBREFUNCIONARIO') >= 0 && pos('ACTIVIDAD') >= 0){
+        tipo = 'tigo'; hi = i;
+        ix = {f:pos('FECHA'), t:pos('NOMBREFUNCIONARIO'), p:pos('PROCESO'), d:pos('DEPARTAMENTODANE') >= 0 ? pos('DEPARTAMENTODANE') : pos('DEPARTAMENTO'), a:pos('ACTIVIDAD'), n:pos('TOTAL')};
+      }
+    }
+    if(!tipo || stats[tipo]) continue;           // hoja sin el formato esperado, o operación ya leída
+    avisar(`Procesando ${tipo==='coltel'?'Coltel':'Tigo'} (${(filas.length-hi-1).toLocaleString('es-CO')} filas)…`);
+    const acc = new Map(); let leidas = 0, descartadas = 0, desde = null, hasta = null;
+    for(let i = hi + 1; i < filas.length; i++){
+      const r = filas[i]; if(!r) continue;
+      const f = fecha(r[ix.f]);
+      if(!f || r[ix.d] == null){ if(r.some(v => v != null && v !== '')) descartadas++; continue; }
+      let c, a, p;
+      if(tipo === 'coltel'){
+        a = 1; c = N(r[ix.e]) === 'COMPLETADO' ? 1 : 0;
+        p = N(r[ix.p]) === 'AVERIA' ? 'R' : 'I';
+      } else {
+        a = Number(r[ix.n]); if(!isFinite(a) || a <= 0){ descartadas++; continue; }
+        c = N(r[ix.a]) === 'CIERRE' ? a : 0;
+        p = N(r[ix.p]) === 'ASEGURAMIENTO' ? 'R' : 'I';
+      }
+      const d = depto(r[ix.d]), t = tecnico(r[ix.t]);
+      const k = f + '\u0001' + d + '\u0001' + p + '\u0001' + t;
+      const v = acc.get(k); if(v){ v[0] += c; v[1] += a; } else acc.set(k, [c, a]);
+      leidas++; if(!desde || f < desde) desde = f; if(!hasta || f > hasta) hasta = f;
+    }
+    const porMes = {};
+    for(const [k, [c, a]] of acc){
+      const [f, d, p, t] = k.split('\u0001'), mes = f.slice(0,7);
+      (porMes[mes] = porMes[mes] || []).push([+f.slice(8,10), d, p, t, c, a]);
+    }
+    salida[tipo] = porMes;
+    stats[tipo] = {hoja:nombre, leidas, descartadas, desde, hasta, meses:Object.keys(porMes).sort()};
+  }
+  if(!stats.coltel && !stats.tigo) throw new Error('No encontré hojas con el formato de productividad. Se espera la hoja de Coltel con "Fecha de cita, Técnico, Tipo de actividad, Departamento, Estado de la orden" y/o la hoja Tigo con "FECHA, PROCESO, NOMBRE FUNCIONARIO, DEPARTAMENTO DANE, ACTIVIDAD, Total".');
+  return {datos:salida, stats};
+}
+
+/* =================== PRODUCTIVIDAD Y EFECTIVIDAD =================== */
+/* Productividad del día      = cierres del día ÷ técnicos distintos del día
+   Productividad acumulada    = cierres del periodo ÷ Σ técnicos distintos de cada día (técnicos-día)
+   Efectividad                = cierres ÷ total de actuaciones
+   Unificada: un técnico que trabaja para Tigo y Coltel el mismo día cuenta una sola vez ese día. */
+const RANGOS = {
+  // Rangos que definiste: Bajo 0–1 · Medio 2–3 · Alto 4 · Excelente >4. Con decimales: <2, 2 a <4, 4 a <5, ≥5
+  prod: { cortes:[2,4,5], ayuda:'Bajo < 2 · Medio 2 a < 4 · Alto 4 a < 5 · Excelente ≥ 5 cierres por técnico-día' },
+  // Rangos de efectividad PROPUESTOS (no definidos aún): ajústalos aquí
+  efec: { cortes:[0.60,0.75,0.85], ayuda:'Bajo < 60 % · Medio 60 a < 75 % · Alto 75 a < 85 % · Excelente ≥ 85 % (rangos propuestos)' }
+};
+const BANDAS = [
+  {k:'bajo',  t:'Bajo',      v:'--critical'},
+  {k:'medio', t:'Medio',     v:'--warning'},
+  {k:'alto',  t:'Alto',      v:'--series-1'},
+  {k:'exc',   t:'Excelente', v:'--good'}
+];
+const bandaDe = (ind, v) => { if(v==null || !isFinite(v)) return null; const c = RANGOS[ind].cortes; return BANDAS[v < c[0] ? 0 : v < c[1] ? 1 : v < c[2] ? 2 : 3]; };
+const nf2 = new Intl.NumberFormat('es-CO',{minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtInd = (ind, v) => v==null || !isFinite(v) ? '—' : ind==='prod' ? nf2.format(v) : pct(v);
+const OPER_N = {coltel:'Coltel', tigo:'Tigo', uni:'Unificada'};
+const PROC_N = {I:'Instalaciones', R:'Reparaciones', T:'Ambos'};
+const IND_N  = {prod:'Productividad', efec:'Efectividad'};
+const MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const chipBanda = (ind, v) => { const b = bandaDe(ind, v); return b ? `<span class="status"><span class="dot" style="background:var(${b.v})"></span>${b.t}</span>` : '—'; };
+
+/* ---- Cálculo (también lo usa la capa de Firebase para el resumen mensual) ---- */
+window.ProdCalc = {
+  // documento guardado → filas {dia, dep, p, tec, c, a}
+  expandir(doc){
+    if(!doc || !doc.datos) return [];
+    const D = doc.deptos || [], T = doc.tecnicos || [];
+    return doc.datos.split(';').filter(Boolean).map(s => { const [f,d,p,t,c,a] = s.split(','); return {dia:+f, dep:D[+d], p, tec: t==='' ? null : T[+t], c:+c, a:+a}; });
+  },
+  // filas → documento compacto (índices de departamento y técnico; texto en vez de miles de objetos)
+  compactar(filas){
+    const D = [], T = [], iD = new Map(), iT = new Map();
+    const idx = (m, arr, v) => { let i = m.get(v); if(i == null){ i = arr.length; arr.push(v); m.set(v, i); } return i; };
+    const datos = filas.slice().sort((x,y)=>x.dia-y.dia || (x.dep>y.dep?1:-1))
+      .map(r => [r.dia, idx(iD,D,r.dep), r.p, r.tec ? idx(iT,T,r.tec) : '', r.c, r.a].join(',')).join(';');
+    return {deptos:D, tecnicos:T, datos};
+  },
+  calcular(filas){
+    const dias = new Map(), tecs = new Set(); let C = 0, A = 0;
+    for(const r of filas){
+      C += r.c; A += r.a;
+      let d = dias.get(r.dia); if(!d){ d = {c:0, a:0, t:new Set()}; dias.set(r.dia, d); }
+      d.c += r.c; d.a += r.a;
+      if(r.tec){ d.t.add(r.tec); tecs.add(r.tec); }
+    }
+    let TD = 0; for(const d of dias.values()) TD += d.t.size;
+    return {C, A, TD, tecs:tecs.size, dias, prod: TD ? C/TD : null, efec: A ? C/A : null};
+  },
+  // Resumen de un mes para la tendencia mensual: operación × proceso × departamento
+  resumenMes(col, tig){
+    const s = {}, deps = new Set([...col, ...tig].map(r => r.dep));
+    const fuentes = {coltel:col, tigo:tig, uni:[...col, ...tig]};
+    for(const [o, filas] of Object.entries(fuentes)) for(const p of ['I','R','T']){
+      const fp = p==='T' ? filas : filas.filter(r => r.p===p);
+      if(!fp.length) continue;
+      const g = ProdCalc.calcular(fp); s[`${o}|${p}|*`] = {c:g.C, a:g.A, td:g.TD, t:g.tecs};
+      for(const d of deps){
+        const fd = fp.filter(r => r.dep===d); if(!fd.length) continue;
+        const h = ProdCalc.calcular(fd); s[`${o}|${p}|${d}`] = {c:h.C, a:h.A, td:h.TD, t:h.tecs};
+      }
+    }
+    return s;
+  }
+};
+
+/* ---- Estado del módulo ---- */
+const PROD = (() => {
+  let f = {}; try{ f = JSON.parse(sessionStorage.getItem('prodFiltros') || '{}'); }catch(e){}
+  return { resumen:{}, meses:[], mes: f.mes || null, det:null, detMes:null, suscrito:false,
+           oper: f.oper || 'uni', proc: f.proc || 'I', ind: f.ind || 'prod', dep: f.dep || '*',
+           buscar:'', orden:{col:'v', dir:1}, filasTabTec:[], filasTabDep:[] };
+})();
+function guardarFiltrosProd(){ try{ sessionStorage.setItem('prodFiltros', JSON.stringify({mes:PROD.mes, oper:PROD.oper, proc:PROD.proc, ind:PROD.ind, dep:PROD.dep})); }catch(e){} }
+const pCharts = {};
+
+function filasActuales(){
+  if(!PROD.det) return [];
+  const col = PROD.det.coltel || [], tig = PROD.det.tigo || [];
+  let f = PROD.oper==='coltel' ? col : PROD.oper==='tigo' ? tig : col.concat(tig);
+  if(PROD.proc !== 'T') f = f.filter(r => r.p === PROD.proc);
+  return f;
+}
+
+function tilesSimples(cont, items, actual, alCambiar){
+  cont.innerHTML = items.map(([v,t]) => `<button type="button" class="tile" data-val="${esc(v)}" aria-pressed="${v===actual}">${esc(t)}</button>`).join('');
+  cont.querySelectorAll('.tile').forEach(b => b.onclick = () => alCambiar(b.dataset.val));
+}
+
+function pintarFiltrosProd(deps){
+  tilesSimples($('#pOper'), [['coltel','Coltel'],['tigo','Tigo'],['uni','Unificada']], PROD.oper, v => { PROD.oper=v; renderProd(); });
+  tilesSimples($('#pProc'), [['I','Instalaciones'],['R','Reparaciones'],['T','Ambos']], PROD.proc, v => { PROD.proc=v; renderProd(); });
+  if(PROD.dep !== '*' && !deps.includes(PROD.dep)) PROD.dep = '*';
+  tilesSimples($('#pDep'), [['*','Todos'], ...deps.map(d => [d,d])], PROD.dep, v => { PROD.dep=v; renderProd(); });
+  const sel = $('#pMes');
+  sel.innerHTML = PROD.meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
+  if(PROD.mes) sel.value = PROD.mes;
+  document.querySelectorAll('#mod-productividad .menu-btn[data-ind]').forEach(b => b.setAttribute('aria-selected', b.dataset.ind===PROD.ind));
+  $('#resumenFiltrosP').textContent = PROD.mes ? `${nombreMes(PROD.mes)} · ${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' · '+PROD.dep:''}` : '';
+}
+
+function vacioProd(msg){
+  $('#prodContenido').hidden = true;
+  const v = $('#prodVacio'); v.hidden = false; v.innerHTML = msg;
+}
+
+function renderProd(){
+  if(moduloActivo !== 'productividad') return;
+  guardarFiltrosProd();
+  const ind = PROD.ind;
+  $('#appTitulo').textContent = 'Productividad y efectividad';
+  if(!PROD.meses.length){
+    pintarFiltrosProd([]);
+    $('#subtitulo').textContent = 'Sin datos cargados';
+    return vacioProd(`<p style="font-size:40px;margin:0">📂</p><p><strong>Aún no hay datos de productividad.</strong></p>
+      <p>${esAdmin() ? 'Usa <strong>📥 Importar productividad</strong> con el Excel que trae la hoja de Coltel (“Productividad”) y/o la hoja “Tigo”.' : 'Un administrador debe importar el Excel de productividad.'}</p>`);
+  }
+  if(!PROD.det || PROD.detMes !== PROD.mes){
+    pintarFiltrosProd([]);
+    $('#subtitulo').textContent = `${nombreMes(PROD.mes)} · cargando…`;
+    return vacioProd('<p>Cargando datos del mes…</p>');
+  }
+  const todas = filasActuales();
+  const deps = [...new Set(todas.map(r => r.dep))].sort((a,b) => a.localeCompare(b,'es'));
+  pintarFiltrosProd(deps);
+  const filas = PROD.dep === '*' ? todas : todas.filter(r => r.dep === PROD.dep);
+  $('#subtitulo').textContent = `${nombreMes(PROD.mes)} · ${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*' ? ' · '+PROD.dep : ''}`;
+
+  const faltaTigo = PROD.oper !== 'coltel' && !(PROD.det.tigo || []).length;
+  const faltaColtel = PROD.oper !== 'tigo' && !(PROD.det.coltel || []).length;
+  if(!filas.length){
+    return vacioProd(`<p><strong>No hay registros</strong> de ${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' en '+esc(PROD.dep):''} para ${nombreMes(PROD.mes)}.</p><p>Prueba otra operación, proceso o mes.</p>`);
+  }
+  $('#prodVacio').hidden = true; $('#prodContenido').hidden = false;
+  if(PROD.oper==='uni' && (faltaTigo || faltaColtel)) aviso(`${faltaTigo ? 'Tigo' : 'Coltel'} no tiene datos en ${nombreMes(PROD.mes)}: la vista Unificada muestra solo ${faltaTigo ? 'Coltel' : 'Tigo'}.`);
+
+  const G = ProdCalc.calcular(filas);
+  // por departamento
+  const porDep = deps.filter(d => PROD.dep==='*' || d===PROD.dep).map(d => ({d, g:ProdCalc.calcular(todas.filter(r => r.dep===d))}));
+  // por técnico
+  const porTec = new Map();
+  for(const r of filas){ if(!r.tec) continue;
+    let t = porTec.get(r.tec); if(!t){ t = {tec:r.tec, c:0, a:0, dias:new Set(), deps:new Map()}; porTec.set(r.tec, t); }
+    t.c += r.c; t.a += r.a; t.dias.add(r.dia); t.deps.set(r.dep, (t.deps.get(r.dep)||0) + r.a);
+  }
+  const tecs = [...porTec.values()].map(t => ({tec:t.tec, dep:[...t.deps.entries()].sort((a,b)=>b[1]-a[1])[0][0], dias:t.dias.size, c:t.c, a:t.a, prod:t.c/t.dias.size, efec: t.a ? t.c/t.a : null}));
+
+  safe('indicadores de productividad', () => renderKpisProd(G, ind));
+  safe('gráfica por departamento', () => chartDepProd(porDep, ind));
+  safe('tendencia diaria', () => chartDiaProd(G, ind));
+  safe('tendencia mensual', () => chartMesProd(ind));
+  safe('rangos', () => chartRangProd(tecs, ind));
+  safe('tabla por departamento', () => tablaDepProd(porDep, G, ind));
+  safe('tabla de técnicos', () => { PROD.filasTabTec = tecs; tablaTecProd(); });
+  const leg = BANDAS.map(b => `<span><i style="background:var(${b.v});height:10px;width:10px;border-radius:3px"></i>${b.t}</span>`).join('') + `<span class="wk">${RANGOS[ind].ayuda}</span>`;
+  document.querySelectorAll('#mod-productividad .legend.bandas').forEach(el => el.innerHTML = leg);
+}
+
+function renderKpisProd(G, ind){
+  const diasOrd = [...G.dias.keys()].sort((a,b)=>a-b), hoy = key(new Date());
+  // último día con cierres y que no sea futuro (el Excel puede traer registros con fecha posterior a hoy)
+  const ult = [...diasOrd].reverse().find(d => G.dias.get(d).c > 0 && `${PROD.mes}-${pad(d)}` <= hoy) ?? diasOrd.at(-1), dU = G.dias.get(ult);
+  const fechaUlt = `${PROD.mes}-${pad(ult)}`;
+  const vU = ind==='prod' ? (dU.t.size ? dU.c/dU.t.size : null) : (dU.a ? dU.c/dU.a : null);
+  const prin = ind==='prod' ? G.prod : G.efec;
+  const k = [
+    [`${IND_N[ind]} acumulada`, fmtInd(ind, prin), chipBanda(ind, prin)],
+    [`${IND_N[ind]} último día`, fmtInd(ind, vU), `${nombreDia(fechaUlt)} · ${chipBanda(ind, vU)}`],
+    ['Cierres', nf0.format(G.C), `${diasOrd.length} días con datos`],
+    ind==='prod' ? ['Técnicos-día', nf0.format(G.TD), 'Σ técnicos distintos de cada día'] : ['Actuaciones', nf0.format(G.A), `${nf0.format(G.A - G.C)} sin cierre`],
+    ['Técnicos distintos', nf0.format(G.tecs), `Promedio ${nf1.format(G.TD / diasOrd.length)} por día`],
+    ind==='prod' ? ['Efectividad', pct(G.efec), `${nf0.format(G.C)} de ${nf0.format(G.A)} actuaciones`] : ['Productividad', fmtInd('prod', G.prod), 'cierres por técnico-día']
+  ];
+  $('#pKpis').innerHTML = k.map(([h,v,s]) => `<article class="kpi"><h3>${h}</h3><div class="v">${v}</div><div class="s">${s}</div></article>`).join('');
+}
+
+function nuevoChartProd(id, cfg){
+  pCharts[id]?.destroy();
+  const anim = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:300};
+  cfg.options = Object.assign({responsive:true, maintainAspectRatio:false, animation:anim}, cfg.options);
+  pCharts[id] = new Chart(document.getElementById(id), cfg);
+}
+const ejeInd = (ind, extra={}) => ({beginAtZero:true, grace:'12%', grid:{color:css('--border')}, border:{display:false},
+  ticks:{color:css('--text-secondary'), callback: v => ind==='efec' ? Math.round(v*100)+' %' : v}, ...(ind==='efec' ? {max:1} : {}), ...extra});
+const etiquetaValor = (ind, siempre=true) => ({display: ctx => ctx.dataset.data[ctx.dataIndex] != null && (siempre || ctx.chart.width > 520),
+  anchor:'end', align:'top', offset:2, color:css('--text-primary'), font:{size:10, weight:'600'}, formatter: v => fmtInd(ind, v)});
+const colorBanda = (ind, v) => { const b = bandaDe(ind, v); return b ? css(b.v) : css('--border'); };
+
+function chartDepProd(porDep, ind){
+  const datos = porDep.map(x => ({d:x.d, v: ind==='prod' ? x.g.prod : x.g.efec, g:x.g})).sort((a,b) => (b.v??-1) - (a.v??-1));
+  $('#pTitDep').textContent = `${IND_N[ind]} por departamento`;
+  $('#pSubDep').textContent = ind==='prod' ? 'Cierres ÷ técnicos-día del mes' : 'Cierres ÷ actuaciones del mes';
+  // En celular: barras horizontales para que los nombres se lean (ampliada y girada vuelve a verticales)
+  const enZoom = !!$('#pChDep').closest('#zoomCuerpo');
+  const horiz = MQ_CELULAR.matches && (!enZoom || MQ_VERTICAL.matches);
+  $('#pChDep').parentElement.style.height = horiz && !enZoom ? `${datos.length*44+50}px` : '';
+  nuevoChartProd('pChDep', {type:'bar',
+    data:{labels:datos.map(x=>x.d), datasets:[{label:IND_N[ind], data:datos.map(x=>x.v), backgroundColor:datos.map(x=>colorBanda(ind,x.v)), borderRadius:4, maxBarThickness:46}]},
+    options:{indexAxis: horiz ? 'y' : 'x', layout:{padding: horiz ? {right:44} : {top:18}}, plugins:{legend:{display:false}, datalabels:{...etiquetaValor(ind), align: horiz ? 'right' : 'top'},
+      tooltip:{callbacks:{label: c => { const g = datos[c.dataIndex].g; return [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(g.C)}`, ind==='prod' ? `Técnicos-día: ${nf0.format(g.TD)}` : `Actuaciones: ${nf0.format(g.A)}`]; }}}},
+      scales: horiz ? {y:{grid:{display:false}, ticks:{color:css('--text-primary'), autoSkip:false, font:{size:12}}}, x:ejeInd(ind)}
+                    : {x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0, autoSkip:false, font:{size:11}}}, y:ejeInd(ind)}}});
+}
+
+function chartDiaProd(G, ind){
+  const dias = [...G.dias.keys()].sort((a,b)=>a-b);
+  let c = 0, td = 0, a = 0;
+  const vDia = [], vAcum = [];
+  for(const d of dias){
+    const x = G.dias.get(d); c += x.c; a += x.a; td += x.t.size;
+    vDia.push(ind==='prod' ? (x.t.size ? x.c/x.t.size : null) : (x.a ? x.c/x.a : null));
+    vAcum.push(ind==='prod' ? (td ? c/td : null) : (a ? c/a : null));
+  }
+  $('#pTitDia').textContent = `${IND_N[ind]} diaria`;
+  $('#pSubDia').textContent = `${nombreMes(PROD.mes)} · ${dias.length} días con datos`;
+  nuevoChartProd('pChDia', {type:'bar',
+    data:{labels:dias.map(String), datasets:[
+      {type:'bar', label:`${IND_N[ind]} del día`, data:vDia, backgroundColor:vDia.map(v=>colorBanda(ind,v)), borderRadius:3, maxBarThickness:22, order:2},
+      {type:'line', label:'Acumulado del mes', data:vAcum, borderColor:css('--text-primary'), backgroundColor:css('--text-primary'), borderWidth:2, pointRadius:0, pointHoverRadius:4, order:1}
+    ]},
+    options:{layout:{padding:{top:18}}, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false}, datalabels:{...etiquetaValor(ind,false), display: ctx => ctx.datasetIndex===0 && ctx.dataset.data[ctx.dataIndex]!=null && ctx.chart.width>640},
+        tooltip:{callbacks:{title: it => nombreDia(`${PROD.mes}-${pad(dias[it[0].dataIndex])}`), label: c => `${c.dataset.label}: ${fmtInd(ind,c.raw)}`}}},
+      scales:{x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0}}, y:ejeInd(ind)}}});
+}
+
+function chartMesProd(ind){
+  const clave = `${PROD.oper}|${PROD.proc}|${PROD.dep}`;
+  const meses = PROD.meses.slice().sort();
+  const v = meses.map(m => { const s = PROD.resumen[m]?.s?.[clave]; return s ? (ind==='prod' ? (s.td ? s.c/s.td : null) : (s.a ? s.c/s.a : null)) : null; });
+  $('#pTitMes').textContent = `${IND_N[ind]} mensual`;
+  $('#pSubMes').textContent = `${OPER_N[PROD.oper]} · ${PROC_N[PROD.proc]}${PROD.dep!=='*'?' · '+PROD.dep:''} · acumulado de cada mes`;
+  nuevoChartProd('pChMes', {type:'bar',
+    data:{labels:meses.map(m => `${MES_CORTO[+m.slice(5)-1]} ${m.slice(2,4)}`), datasets:[{label:IND_N[ind], data:v,
+      backgroundColor:v.map((x,i)=> meses[i]===PROD.mes ? colorBanda(ind,x) : colorBanda(ind,x)+'b3'), borderColor:meses.map(m=> m===PROD.mes ? css('--text-primary') : 'transparent'), borderWidth:meses.map(m=> m===PROD.mes ? 2 : 0), borderRadius:4, maxBarThickness:40}]},
+    options:{layout:{padding:{top:18}}, plugins:{legend:{display:false}, datalabels:etiquetaValor(ind, false),
+      tooltip:{callbacks:{title: it => nombreMes(meses[it[0].dataIndex]), label: c => { const s = PROD.resumen[meses[c.dataIndex]]?.s?.[clave]; return s ? [`${IND_N[ind]}: ${fmtInd(ind,c.raw)} (${bandaDe(ind,c.raw)?.t||'—'})`, `Cierres: ${nf0.format(s.c)}`, ind==='prod' ? `Técnicos-día: ${nf0.format(s.td)}` : `Actuaciones: ${nf0.format(s.a)}`] : 'Sin datos'; }}}},
+      scales:{x:{grid:{display:false}, ticks:{color:css('--text-secondary'), maxRotation:0}}, y:ejeInd(ind)}}});
+}
+
+function chartRangProd(tecs, ind){
+  const n = BANDAS.map(() => 0); let total = 0;
+  for(const t of tecs){ const b = bandaDe(ind, t[ind]); if(b){ n[BANDAS.indexOf(b)]++; total++; } }
+  $('#pTitRang').textContent = `Técnicos por rango de ${IND_N[ind].toLowerCase()}`;
+  $('#pSubRang').textContent = `${nf0.format(total)} técnicos · ${ind==='prod' ? 'cierres ÷ días trabajados' : 'cierres ÷ actuaciones'} de cada técnico en el mes · ${RANGOS[ind].ayuda}`;
+  nuevoChartProd('pChRang', {type:'bar',
+    data:{labels:BANDAS.map(b=>b.t), datasets:[{label:'Técnicos', data:n, backgroundColor:BANDAS.map(b=>css(b.v)), borderRadius:4, maxBarThickness:34}]},
+    options:{indexAxis:'y', layout:{padding:{right:70}}, plugins:{legend:{display:false},
+      datalabels:{display:true, anchor:'end', align:'right', offset:4, color:css('--text-primary'), font:{size:11, weight:'600'}, formatter: v => `${nf0.format(v)} · ${total ? Math.round(v/total*100) : 0} %`},
+      tooltip:{callbacks:{label: c => `${nf0.format(c.raw)} técnicos (${total ? pct(c.raw/total) : '—'})`}}},
+      scales:{x:{beginAtZero:true, grid:{color:css('--border')}, border:{display:false}, ticks:{color:css('--text-secondary'), precision:0}}, y:{grid:{display:false}, ticks:{color:css('--text-primary'), font:{weight:'600'}}}}}});
+}
+
+function tablaDepProd(porDep, G, ind){
+  const fila = (n, g, tag='td') => `<tr><${tag}>${esc(n)}</${tag}><td>${nf0.format(g.C)}</td><td>${nf0.format(g.A)}</td><td>${nf0.format(g.TD)}</td><td>${nf0.format(g.tecs)}</td>
+    <td><strong>${fmtInd('prod', g.prod)}</strong></td><td>${chipBanda('prod', g.prod)}</td><td><strong>${pct(g.efec)}</strong></td><td>${chipBanda('efec', g.efec)}</td></tr>`;
+  const orden = porDep.slice().sort((a,b) => ((b.g[ind]??-1) - (a.g[ind]??-1)));
+  PROD.filasTabDep = orden.map(x => ({Departamento:x.d, Cierres:x.g.C, Actuaciones:x.g.A, 'Técnicos-día':x.g.TD, 'Técnicos distintos':x.g.tecs,
+    Productividad: x.g.prod!=null ? +x.g.prod.toFixed(2) : null, 'Rango productividad': bandaDe('prod',x.g.prod)?.t||'', 'Efectividad %': x.g.efec!=null ? +(x.g.efec*100).toFixed(1) : null, 'Rango efectividad': bandaDe('efec',x.g.efec)?.t||''}));
+  $('#pSubTabDep').textContent = `Ordenado por ${IND_N[ind].toLowerCase()} de mayor a menor`;
+  $('#pTabDep').innerHTML = `<thead><tr><th>Departamento</th><th>Cierres</th><th>Actuaciones</th><th>Técnicos-día</th><th>Técnicos</th><th>Productividad</th><th>Rango</th><th>Efectividad</th><th>Rango</th></tr></thead>
+    <tbody>${orden.map(x => fila(x.d, x.g)).join('')}</tbody><tfoot>${fila('Total', G).replace(/^<tr>|<\/tr>$/g,'')}</tfoot>`;
+}
+
+const COLS_TEC = [['tec','Técnico'],['dep','Departamento'],['dias','Días'],['c','Cierres'],['a','Actuaciones'],['prod','Productividad'],['efec','Efectividad'],['rango','Rango']];
+function tablaTecProd(){
+  const ind = PROD.ind, q = norm(PROD.buscar);
+  const col = PROD.orden.col === 'v' ? ind : PROD.orden.col === 'rango' ? ind : PROD.orden.col, dir = PROD.orden.dir;
+  let filas = PROD.filasTabTec.filter(t => !q || norm(t.tec).includes(q) || norm(t.dep).includes(q));
+  filas.sort((x,y) => { const a = x[col], b = y[col]; if(typeof a === 'string') return a.localeCompare(b,'es')*dir; return ((a??-1) - (b??-1))*dir; });
+  const LIM = 300, vis = filas.slice(0, LIM);
+  $('#pSubTabTec').textContent = `${nf0.format(filas.length)} técnicos${filas.length>LIM ? ` · se muestran ${LIM}; usa el buscador` : ''} · los de menor ${IND_N[ind].toLowerCase()} primero (clic en un encabezado para ordenar)`;
+  const flecha = c => (PROD.orden.col===c || (PROD.orden.col==='v' && c===ind)) ? (dir>0?' ↑':' ↓') : '';
+  $('#pTabTec').innerHTML = `<thead><tr>${COLS_TEC.map(([c,t]) => `<th data-col="${c}">${t}${flecha(c)}</th>`).join('')}</tr></thead>
+    <tbody>${vis.map(t => `<tr><td>${esc(t.tec)}</td><td>${esc(t.dep)}</td><td>${t.dias}</td><td>${nf0.format(t.c)}</td><td>${nf0.format(t.a)}</td>
+      <td>${fmtInd('prod',t.prod)}</td><td>${pct(t.efec)}</td><td>${chipBanda(ind, t[ind])}</td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center">Ningún técnico coincide con la búsqueda</td></tr>'}</tbody>`;
+  $('#pTabTec').querySelectorAll('th').forEach(th => th.onclick = () => { const c = th.dataset.col; const actual = PROD.orden.col==='v' ? ind : PROD.orden.col; PROD.orden = {col:c, dir: actual===c ? -dir : 1}; tablaTecProd(); });
+}
+
+function exportarProd(){
+  if(!PROD.filasTabDep.length){ aviso('No hay datos de productividad para exportar.', true); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabDep), 'Por departamento');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(PROD.filasTabTec.map(t => ({Técnico:t.tec, Departamento:t.dep, Días:t.dias, Cierres:t.c, Actuaciones:t.a,
+    Productividad:+t.prod.toFixed(2), 'Rango productividad':bandaDe('prod',t.prod)?.t||'', 'Efectividad %': t.efec!=null ? +(t.efec*100).toFixed(1) : null, 'Rango efectividad':bandaDe('efec',t.efec)?.t||''}))), 'Por técnico');
+  XLSX.writeFile(wb, `Productividad_${OPER_N[PROD.oper]}_${PROC_N[PROD.proc]}_${PROD.mes}.xlsx`.replace(/\s+/g,'_'));
+}
+
+/* ---- Datos que llegan de Firebase ---- */
+App.prodSetResumen = (resumen) => {
+  PROD.resumen = resumen; PROD.meses = Object.keys(resumen).sort().reverse();
+  const ult = Object.values(resumen).map(r => r.actualizado?.toDate?.()).filter(Boolean).sort((a,b)=>b-a)[0];
+  $('#prodActualizado').textContent = ult ? `Última importación: ${ult.toLocaleString('es-CO',{dateStyle:'medium', timeStyle:'short'})}` : '';
+  if(!PROD.meses.includes(PROD.mes)) PROD.mes = PROD.meses[0] || null;
+  if(PROD.mes && PROD.detMes !== PROD.mes) Store.prod.mes(PROD.mes);
+  renderProd();
+};
+App.prodSetDetalle = (mes, col, tig) => {
+  if(mes !== PROD.mes) return;
+  PROD.det = {coltel: ProdCalc.expandir(col), tigo: ProdCalc.expandir(tig)}; PROD.detMes = mes;
+  renderProd();
+};
+function entrarProd(){
+  if(!window.Store?.prod){ vacioProd('<p>Conectando con la base de datos…</p>'); return; }
+  if(!PROD.suscrito){ PROD.suscrito = true; vacioProd('<p>Cargando datos…</p>'); Store.prod.suscribir(); }
+  renderProd();
+}
+
+/* ---- Importación (en segundo plano para no congelar la página) ---- */
+const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+function leerProdEnSegundoPlano(file){
+  return file.arrayBuffer().then(buf => new Promise((resolver, rechazar) => {
+    const enPagina = () => { try{ resolver(procesarLibroProd(XLSX, new Uint8Array(buf), m => aviso(m))); }catch(err){ rechazar(err); } };
+    let w;
+    try{
+      const src = `importScripts('${XLSX_URL}');\n${procesarLibroProd.toString()}\n` +
+        `onmessage = e => { try{ postMessage({ok:true, r:procesarLibroProd(XLSX, new Uint8Array(e.data), m => postMessage({aviso:m}))}); }catch(err){ postMessage({ok:false, error:err.message}); } };`;
+      w = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
+    }catch(e){ return enPagina(); }
+    w.onmessage = e => { if(e.data.aviso){ aviso(e.data.aviso + ' (no cierres esta pestaña)'); return; } w.terminate(); e.data.ok ? resolver(e.data.r) : rechazar(new Error(e.data.error)); };
+    w.onerror = e => { e.preventDefault?.(); w.terminate(); enPagina(); };
+    w.postMessage(buf);
+  }));
+}
+function confirmarProd(r, archivo){
+  const dlg = $('#dlgCarga');
+  const filas = [];
+  for(const o of ['coltel','tigo']) for(const [mes, fs] of Object.entries(r.datos[o]).sort()){
+    let c = 0, a = 0, dmin = 99, dmax = 0; for(const x of fs){ c += x[4]; a += x[5]; dmin = Math.min(dmin, x[0]); dmax = Math.max(dmax, x[0]); }
+    filas.push(`<tr><td>${OPER_N[o]}</td><td>${nombreMes(mes)}</td><td>${pad(dmin)}–${pad(dmax)}</td><td>${nf0.format(c)}</td><td>${nf0.format(a)}</td></tr>`);
+  }
+  const st = o => r.stats[o] ? `${OPER_N[o]}: hoja “${esc(r.stats[o].hoja)}”, ${nf0.format(r.stats[o].leidas)} filas${r.stats[o].descartadas ? `, ${nf0.format(r.stats[o].descartadas)} descartadas` : ''}` : `${OPER_N[o]}: no viene en el archivo (se conserva lo guardado)`;
+  $('#dlgCargaTitulo').textContent = 'Importar productividad y efectividad';
+  $('#dlgCargaCuerpo').innerHTML = `<p><strong>${esc(archivo)}</strong></p><p class="wk">${st('coltel')}<br>${st('tigo')}</p>
+    <div class="table-wrap" style="max-height:260px"><table><thead><tr><th>Operación</th><th>Mes</th><th>Días</th><th>Cierres</th><th>Actuaciones</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>
+    <p class="wk">Para cada día que trae el archivo se reemplaza lo guardado de esa operación; los demás días se conservan.</p>`;
+  $('#cargaUsuario').textContent = window.Store?.usuario?.() || '';
+  $('#dlgCargaOk').disabled = !filas.length;
+  dlg.showModal();
+  return new Promise(res => { dlg.onclose = () => res(dlg.returnValue === 'ok'); });
+}
+async function importarProd(ev){
+  const file = ev.target.files[0]; ev.target.value = ''; if(!file) return;
+  if(!soloAdmin()) return;
+  if(!window.Store?.prod){ aviso('No hay conexión con la base de datos.', true); return; }
+  const btn = $('#fileProd').closest('label'); btn.classList.add('ocupado');
+  try{
+    aviso(`Leyendo "${file.name}"… con archivos grandes puede tardar hasta un minuto.`);
+    const r = await leerProdEnSegundoPlano(file);
+    aviso('');
+    if(!await confirmarProd(r, file.name)){ aviso('Importación cancelada.'); return; }
+    const res = await Store.prod.importar(r.datos, file.name, m => aviso(m));
+    aviso(res.mensaje, !res.ok);
+    // tras importar se muestra el mes más reciente del archivo
+    if(res.ok && res.meses.length && PROD.mes !== res.meses.at(-1)){ PROD.mes = res.meses.at(-1); PROD.det = null; Store.prod.mes(PROD.mes); renderProd(); }
+  }catch(e){ aviso('No se pudo leer el archivo: ' + e.message, true); }
+  finally{ btn.classList.remove('ocupado'); }
+}
+
+/* ---- Eventos ---- */
+$('#fileProd').addEventListener('change', importarProd);
+$('#btnExportarProd').addEventListener('click', exportarProd);
+$('#pMes').addEventListener('change', () => { PROD.mes = $('#pMes').value; PROD.det = null; Store.prod.mes(PROD.mes); renderProd(); });
+$('#pBuscar').addEventListener('input', () => { PROD.buscar = $('#pBuscar').value; tablaTecProd(); });
+document.querySelectorAll('#mod-productividad .menu-btn[data-ind]').forEach(b => b.addEventListener('click', () => { PROD.ind = b.dataset.ind; PROD.orden = {col:'v', dir:1}; renderProd(); window.scrollTo({top:0}); }));
+
+/* =================== NAVEGACIÓN ENTRE MÓDULOS (MENÚ) =================== */
+const MODULOS = {
+  menu:          {t:'InstalaPresupuesto',                         s:'Menú principal'},
+  presupuesto:   {t:'Seguimiento al presupuesto de instalaciones', s:''},
+  productividad: {t:'Productividad y efectividad',                s:''},
+  wip:           {t:'WIP Instalaciones',                          s:'En construcción'}
+};
+let sesionLista = false;
+function irA(hash){
+  const id = String(hash || '').replace(/^#/, '');
+  const mod = MODULOS[id] ? id : 'menu';
+  if(zoomState) cerrarZoom(true);
+  moduloActivo = mod;
+  document.body.dataset.modulo = mod;
+  for(const m of Object.keys(MODULOS)) $('#mod-' + m).hidden = m !== mod;
+  $('#appTitulo').textContent = MODULOS[mod].t;
+  $('#subtitulo').textContent = MODULOS[mod].s;
+  aviso('');
+  if(mod === 'presupuesto'){ render(); if(vistaActiva === 'deptos') renderDeptosModule(); }
+  if(mod === 'productividad') entrarProd();
+  window.scrollTo({top:0});
+}
+window.addEventListener('hashchange', () => { if(sesionLista) irA(location.hash); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ir]'); if(!b) return;
+  e.preventDefault();
+  if(location.hash === b.dataset.ir) irA(b.dataset.ir); else location.hash = b.dataset.ir;
+});
+function renderModulo(){
+  if(moduloActivo === 'presupuesto') render();
+  else if(moduloActivo === 'productividad') renderProd();
+}
 
 /* =================== ZOOM: GRÁFICA EN PANTALLA COMPLETA =================== */
 function graficaDe(fig){ const cv=fig.querySelector('canvas'); return cv ? Chart.getChart(cv) : null; }
@@ -1461,7 +2117,7 @@ function abrirZoom(fig){
       .then(()=> screen.orientation?.lock?.('landscape').catch(()=>{}))
       .catch(()=>{});
   }
-  requestAnimationFrame(()=>{ render(); ajustarZoomDepto(); graficaDe(fig)?.resize(); });
+  requestAnimationFrame(()=>{ renderModulo(); ajustarZoomDepto(); graficaDe(fig)?.resize(); });
   $('#btnZoomVolver').focus();
 }
 function ajustarZoomDepto(){
@@ -1481,7 +2137,7 @@ function cerrarZoom(desdeHistorial=false){
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   if(!desdeHistorial && history.state?.zoom) history.back();
   requestAnimationFrame(()=>{
-    render(); graficaDe(fig)?.resize();
+    renderModulo(); graficaDe(fig)?.resize();
     if(deptosPendiente || fig.querySelector('canvas')?._params){ deptosPendiente=false; renderDeptosModule(); }
     fig.querySelector('.zoom-btn')?.focus();
   });
@@ -1494,8 +2150,8 @@ document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenEleme
 
 /* =================== VISTA MÓVIL =================== */
 // Al girar el celular o cambiar el tamaño, las gráficas cambian de barras verticales a horizontales
-MQ_CELULAR.addEventListener('change', ()=>render());
-MQ_VERTICAL.addEventListener('change', ()=>{ render(); ajustarZoomDepto(); if(vistaActiva==='deptos') renderDeptosModule(); });
+MQ_CELULAR.addEventListener('change', ()=>renderModulo());
+MQ_VERTICAL.addEventListener('change', ()=>{ renderModulo(); ajustarZoomDepto(); if(moduloActivo==='presupuesto' && vistaActiva==='deptos') renderDeptosModule(); });
 document.querySelectorAll('.filtros-toggle').forEach(btn => btn.addEventListener('click', ()=>{
   const panel = document.getElementById(btn.getAttribute('aria-controls'));
   const abierto = panel.classList.toggle('abierta');
@@ -1650,7 +2306,7 @@ function suscribirPeriodos(){
   unsubPeriodos=onSnapshot(collection(db,'periodos'), snap=>{
     const meses=snap.docs.map(d=>d.id).sort().reverse();
     App.setMeses(meses);
-    if(!meses.length){ App.modoNubeVacio(); App.aviso(rol==='admin'?'La base está vacía. Carga la meta y la ejecución con los botones de arriba.':'Todavía no hay datos cargados.'); primera=false; return; }
+    if(!meses.length){ App.modoNubeVacio(); App.avisoDe('presupuesto', rol==='admin'?'La base está vacía. Carga la meta y la ejecución con los botones de arriba.':'Todavía no hay datos cargados.'); primera=false; return; }
     const dAyer = new Date(); dAyer.setDate(dAyer.getDate()-1);
     const mesAyer = `${dAyer.getFullYear()}-${String(dAyer.getMonth()+1).padStart(2,'0')}`;
     const preferido = primera ? mesAyer : App.mesActual();
@@ -1671,7 +2327,7 @@ function suscribirMes(mes){
     $('#fMes').value=mes;
     if(!$('#dMes').value) $('#dMes').value=mes;
     App.setDatos(datos.meta, datos.ejec);
-    if(primera){ primera=false; App.aviso(''); }
+    if(primera){ primera=false; App.avisoDe('presupuesto',''); }
   };
   for(const tipo of ['meta','ejec']){
     unsubMes.push(onSnapshot(doc(db,COLECCION[tipo],mes), snap=>{
@@ -1769,6 +2425,67 @@ window.Store = {
     };
   })()
 };
+
+
+/* ====== Productividad y efectividad ======
+   productividad/{coltel|tigo}_{AAAA-MM}: detalle agregado por día+depto+proceso+técnico (texto compacto)
+   prod_resumen/{AAAA-MM}: totales del mes por operación × proceso × departamento (tendencia mensual) */
+let unsubProdIdx = null, unsubProdMes = [];
+const LIMITE_PROD = 950_000;
+Store.prod = {
+  suscribir(){
+    unsubProdIdx?.();
+    unsubProdIdx = onSnapshot(collection(db,'prod_resumen'), snap => {
+      const r = {}; snap.docs.forEach(d => r[d.id] = d.data());
+      App.prodSetResumen(r);
+    }, e => App.aviso('No se pudo leer la productividad: ' + explicar(e), true, {texto:'Reintentar', fn:()=>Store.prod.suscribir()}));
+  },
+  mes(mes){
+    unsubProdMes.forEach(u => u()); unsubProdMes = [];
+    if(!mes) return;
+    const datos = {};
+    for(const o of ['coltel','tigo']){
+      unsubProdMes.push(onSnapshot(doc(db,'productividad',`${o}_${mes}`), snap => {
+        datos[o] = snap.exists() ? snap.data() : null;
+        if('coltel' in datos && 'tigo' in datos) App.prodSetDetalle(mes, datos.coltel, datos.tigo);
+      }, e => App.aviso('No se pudo leer el detalle del mes: ' + explicar(e), true, {texto:'Reintentar', fn:()=>Store.prod.mes(mes)})));
+    }
+  },
+  async importar(datos, archivo, progreso){
+    if(rol !== 'admin') return {ok:false, meses:[], mensaje:'Solo un Administrador puede importar datos.'};
+    if(!navigator.onLine) return {ok:false, meses:[], mensaje:'Sin conexión: la importación de productividad necesita internet.'};
+    const por = usuario.email.toLowerCase();
+    const meses = [...new Set([...Object.keys(datos.coltel||{}), ...Object.keys(datos.tigo||{})])].sort();
+    try{
+      for(const [i, mes] of meses.entries()){
+        progreso(`Guardando ${nombreMesFb(mes)} (${i+1} de ${meses.length})… no cierres esta pestaña.`);
+        const filasMes = {};
+        for(const o of ['coltel','tigo']){
+          const ref = doc(db,'productividad',`${o}_${mes}`);
+          const snap = await withTimeout(getDoc(ref), 15000, 'La lectura tardó demasiado');
+          let filas = snap.exists() ? ProdCalc.expandir(snap.data()) : [];
+          const nuevas = datos[o]?.[mes];
+          if(nuevas?.length){
+            const dias = new Set(nuevas.map(r => r[0]));
+            filas = filas.filter(r => !dias.has(r.dia)).concat(nuevas.map(([dia,dep,p,tec,c,a]) => ({dia, dep, p, tec: tec || null, c, a})));
+            const comp = ProdCalc.compactar(filas);
+            const bytes = new Blob([comp.datos]).size + new Blob([JSON.stringify(comp.tecnicos)]).size;
+            if(bytes > LIMITE_PROD) throw new Error(`${o} ${mes} supera el tamaño de un documento (${Math.round(bytes/1024)} KB).`);
+            await withTimeout(setDoc(ref, {oper:o, mes, ...comp, filas:filas.length, actualizado:serverTimestamp(), por, archivo}), 30000, 'El guardado tardó demasiado');
+          }
+          filasMes[o] = filas;
+        }
+        await setDoc(doc(db,'prod_resumen',mes), {mes, s:ProdCalc.resumenMes(filasMes.coltel, filasMes.tigo),
+          coltel:filasMes.coltel.length, tigo:filasMes.tigo.length, actualizado:serverTimestamp(), por});
+      }
+      addDoc(collection(db,'cargas'),{tipo:'productividad', archivo, meses, por, cuando:serverTimestamp()}).catch(()=>{});
+      return {ok:true, meses, mensaje:`"${archivo}" importado: ${meses.length} mes${meses.length>1?'es':''} (${meses.map(nombreMesFb).join(', ')}).`};
+    }catch(e){
+      return {ok:false, meses:[], mensaje:'No se pudo importar: ' + explicar(e) + ' Los meses anteriores al error sí quedaron guardados; puedes volver a importar el archivo.'};
+    }
+  }
+};
+function nombreMesFb(m){ const s = new Date(+m.slice(0,4), +m.slice(5,7)-1, 1).toLocaleDateString('es-CO',{month:'long', year:'numeric'}); return s[0].toUpperCase()+s.slice(1); }
 
 /* ====== Administradores ====== */
 function abrirAdmins(){ $('#u_admins').value=cfgAdmins.join('\n'); $('#u_visitantes').value=cfgVisitantes.join('\n'); $('#dlgUsuarios').showModal(); }
