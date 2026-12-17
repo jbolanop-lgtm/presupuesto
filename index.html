@@ -188,6 +188,16 @@ a.marca:focus-visible{outline:3px solid var(--series-1);outline-offset:3px}
 .buscar-tec{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
 .buscar-tec input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);min-width:220px;min-height:38px}
 label.ocupado{opacity:.6;pointer-events:none}
+.msg-validacion{margin:10px 0 0;font-size:13px;color:var(--critical-ink);font-weight:600;min-height:1em}
+.msg-validacion:empty{display:none}
+.form-inline [aria-invalid="true"]{border-color:var(--critical)!important;box-shadow:0 0 0 2px rgb(220 60 61 / .2)}
+.form-inline select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);width:100%}
+#cRevision td .acciones{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#cRevision select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary)}
+#cRegistros input{width:90px;font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);text-align:right}
+.btn.peligro{border-color:var(--critical);color:var(--critical-ink)}
+.btn.chico{padding:5px 10px;font-size:12px;min-height:32px}
+.fila-alerta td{background:rgb(220 60 61 / .06)}
 .tit-bloque{margin:4px 0 8px;font-size:13px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
 .kpis-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bloque-ayer .kpi{border-left:4px solid var(--series-1)}
@@ -437,10 +447,10 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
       <header>
         <div>
           <h2>Registro manual de ejecución o meta diaria</h2>
-          <p>Ingresa o actualiza un dato puntual sin necesidad de importar un archivo Excel</p>
+          <p>Departamento y operación salen de la meta del mes, para evitar errores de digitación</p>
         </div>
       </header>
-      <form id="formManual" class="form-inline">
+      <form id="formManual" class="form-inline" novalidate>
         <label>Tipo de dato
           <select id="mTipo" required>
             <option value="ejec">Ejecución diaria</option>
@@ -452,20 +462,47 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
           <input type="date" id="mFecha" required>
         </label>
         <label>Departamento
-          <input type="text" id="mDepto" list="dlDeptos" placeholder="Ej. Atlántico" required autocomplete="off">
-          <datalist id="dlDeptos"></datalist>
+          <select id="mDepto" required></select>
+          <input type="text" id="mDeptoNuevo" placeholder="Nombre completo del departamento" autocomplete="off" hidden>
         </label>
         <label>Operación
-          <input type="text" id="mOp" list="dlOps" placeholder="Ej. FTTH" required autocomplete="off">
-          <datalist id="dlOps"></datalist>
+          <select id="mOp" required></select>
+          <input type="text" id="mOpNuevo" placeholder="Nombre de la operación" autocomplete="off" hidden>
         </label>
-        <label>Cantidad (Instalaciones)
-          <input type="number" id="mValor" min="0" step="any" placeholder="0" required>
+        <label>Cantidad (instalaciones)
+          <input type="number" id="mValor" min="0" step="1" inputmode="numeric" placeholder="0" required>
         </label>
         <div>
           <button class="btn primary" type="submit" id="btnManualOk" style="width:100%;justify-content:center">💾 Guardar dato</button>
         </div>
       </form>
+      <p class="msg-validacion" id="mMsg" role="alert" aria-live="assertive"></p>
+      <p class="wk" id="mActual"></p>
+    </section>
+
+    <section class="card solo-editor" id="modCorregir">
+      <header>
+        <div>
+          <h2>Revisar y corregir datos</h2>
+          <p id="cSub">Encuentra departamentos u operaciones mal escritos y corrígelos o elimínalos</p>
+        </div>
+      </header>
+      <div class="form-inline" style="margin-bottom:12px">
+        <label>Mes <select id="cMes"></select></label>
+        <label>Datos de
+          <select id="cTipo"><option value="ejec">Ejecución diaria</option><option value="meta">Meta (Regional y Planeación)</option></select>
+        </label>
+      </div>
+      <h3 class="tit-bloque">Departamentos y operaciones registrados</h3>
+      <div class="table-wrap" style="max-height:none"><table id="cRevision"></table></div>
+
+      <h3 class="tit-bloque" style="margin-top:18px">Buscar y editar registros</h3>
+      <div class="form-inline" style="margin-bottom:10px">
+        <label>Departamento <select id="cDepto"></select></label>
+        <label>Operación <select id="cOp"></select></label>
+        <label>Fecha <input type="date" id="cFecha"></label>
+      </div>
+      <div class="table-wrap"><table id="cRegistros"></table></div>
     </section>
   </div>
 </main>
@@ -607,6 +644,15 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
   </main>
 </section>
 
+<!-- DIÁLOGO GENÉRICO DE CONFIRMACIÓN -->
+<dialog id="dlgConfirmar">
+  <form method="dialog">
+    <h2 id="dlgConfTitulo"></h2>
+    <div id="dlgConfCuerpo"></div>
+    <menu><button class="btn" value="cancelar">Cancelar</button><button class="btn primary" id="dlgConfOk" value="ok">Confirmar</button></menu>
+  </form>
+</dialog>
+
 <!-- DIÁLOGO DE CONFIRMACIÓN DE CARGA EXCEL -->
 <dialog id="dlgCarga">
   <form method="dialog">
@@ -670,7 +716,7 @@ dialog label{display:block;font-size:12px;color:var(--text-secondary);margin-top
 
 <script>
 /* =================== CONFIGURACIÓN Y CONTROL DE CACHÉ =================== */
-const VERSION = 'v6.0 · 2026-12-15 · efectividad Altas + ayer + WIP';
+const VERSION = 'v6.1 · 2026-12-17 · validación y corrección del ingreso manual';
 
 try {
   if (localStorage.getItem('app_version') !== VERSION) {
@@ -725,6 +771,7 @@ function cambiarVista(vista){
 
   if(vista === 'general') render();
   if(vista === 'deptos') renderDeptosModule();
+  if(vista === 'manual'){ pintarFormManual(); pintarCorregir(); }
 }
 
 document.querySelectorAll('#mod-presupuesto .menu-btn[data-vista]').forEach(btn => {
@@ -958,8 +1005,7 @@ function poblarFiltros(){
 
   const allDeptos = [...new Set([...META,...EJEC].map(r=>r.depto))].sort((a,b)=>a.localeCompare(b,'es'));
   const allOps = [...new Set([...META,...EJEC].map(r=>r.op))].sort((a,b)=>a.localeCompare(b,'es'));
-  $('#dlDeptos').innerHTML = allDeptos.map(d=>`<option value="${esc(d)}">`).join('');
-  $('#dlOps').innerHTML = allOps.map(o=>`<option value="${esc(o)}">`).join('');
+  if(typeof pintarFormManual === 'function'){ if(!$('#mFecha').value) $('#mFecha').value = ayerKey(); pintarFormManual(); pintarCorregir(); }
   if(!$('#mFecha').value) $('#mFecha').value = ayerKey();
 
   ajustarCorteInput($('#fMes').value, $('#fCorte'), 'fCorte', !inicializado || forzarUltimoCorte);
@@ -1507,7 +1553,7 @@ window.addEventListener('error',e=>reportarError(`Error inesperado: ${e.message}
 window.addEventListener('unhandledrejection',e=>reportarError(`Error inesperado: ${e.reason?.message||e.reason}`));
 
 /* =================== CONFIRMAR CARGA EXCEL =================== */
-function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas}){
+function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas, advertencias=''}){
   const dlg=$('#dlgCarga');
   const tot=resumen.reduce((s,r)=>s+r.nuevas+r.actualizadas,0);
   $('#dlgCargaTitulo').textContent=`Guardar ${tipo==='meta'?'meta diaria':'ejecución diaria'}`;
@@ -1515,7 +1561,7 @@ function confirmarCarga({tipo, archivo, resumen, descartadas, repetidas}){
     <table><thead><tr><th>Mes</th><th>Fechas</th><th>Nuevas</th><th>Actualizadas</th><th>Sin cambio</th></tr></thead>
     <tbody>${resumen.map(r=>`<tr><td>${nombreMes(r.mes)}</td><td>${r.desde.slice(8)}–${r.hasta.slice(8)}</td><td>${nf0.format(r.nuevas)}</td><td>${nf0.format(r.actualizadas)}</td><td>${nf0.format(r.iguales)}</td></tr>`).join('')}</tbody></table>
     <p class="wk">Las combinaciones fecha + departamento + operación que ya existen se reemplazan; las que no vienen en el archivo se conservan.
-    ${descartadas?`<br>${descartadas} filas descartadas por datos vacíos o inválidos.`:''}${repetidas?`<br>${repetidas} filas repetidas en el archivo (se tomó la última).`:''}</p>`;
+    ${descartadas?`<br>${descartadas} filas descartadas por datos vacíos o inválidos.`:''}${repetidas?`<br>${repetidas} filas repetidas en el archivo (se tomó la última).`:''}</p>${advertencias}`;
   $('#dlgCargaOk').disabled = tot===0;
   $('#cargaUsuario').textContent = window.Store?.usuario?.() || '';
   dlg.showModal();
@@ -1565,7 +1611,16 @@ async function onFile(ev, tipo){
     if(window.Store && Store.puedeEditar()){
       aviso('Comparando con lo guardado…');
       const resumen=await Store.previsualizar(tipo, rows);
-      if(!await confirmarCarga({tipo, archivo:file.name, resumen, descartadas, repetidas})){ aviso('Carga cancelada.'); return; }
+      // nombres del archivo que no están en la meta del mes (posibles errores de digitación)
+      let advertencias = '';
+      if(tipo==='ejec'){
+        const raros = new Map();
+        for(const r of rows){ const cat = catalogoMes(mesDe(r.fecha)); if(!cat.desdeMeta) continue;
+          if(!cat.deps.includes(r.depto)) raros.set('Departamento “'+r.depto+'”', parecidoA(r.depto, cat.deps));
+          if(!cat.ops.includes(r.op)) raros.set('Operación “'+r.op+'”', parecidoA(r.op, cat.ops)); }
+        if(raros.size) advertencias = `<p class="msg-validacion">⚠️ No están en la meta: ${[...raros].map(([k,v]) => esc(k) + (v ? ` (¿${esc(v)}?)` : '')).join(', ')}. Si es un error, corrige el Excel antes de cargar o corrígelo después en “Ingreso manual → Revisar y corregir datos”.</p>`;
+      }
+      if(!await confirmarCarga({tipo, archivo:file.name, resumen, descartadas, repetidas, advertencias})){ aviso('Carga cancelada.'); return; }
       await procesarGuardado(tipo, rows, file.name, '');
       return;
     }
@@ -1573,34 +1628,239 @@ async function onFile(ev, tipo){
   }catch(e){ aviso(e.message,true); }
 }
 
-/* =================== FORMULARIO DE INGRESO MANUAL =================== */
+/* =================== FORMULARIO DE INGRESO MANUAL (CON VALIDACIÓN) =================== */
+const OTRO = '__otro__';
+// Catálogo válido de un mes: departamentos y operaciones que tienen meta cargada ese mes.
+// Si el mes aún no tiene meta, se usan los de la ejecución.
+function catalogoMes(mes){
+  const conMeta = META.filter(r => mesDe(r.fecha)===mes && (r.metaReg!=null || r.metaPlan!=null));
+  const base = conMeta.length ? conMeta : EJEC.filter(r => mesDe(r.fecha)===mes);
+  const orden = a => [...new Set(a)].sort((x,y)=>x.localeCompare(y,'es'));
+  return {deps: orden(base.map(r=>r.depto)), ops: orden(base.map(r=>r.op)), desdeMeta: conMeta.length > 0};
+}
+function distancia(a, b){   // Levenshtein
+  const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i) => [i, ...Array(n).fill(0)]);
+  for(let j=1;j<=n;j++) d[0][j] = j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+// ¿Se parece a un valor del catálogo? (abreviatura, error de tildes o de una o dos letras)
+function parecidoA(valor, lista){
+  const v = norm(valor); if(!v) return null;
+  for(const x of lista){
+    const n = norm(x);
+    if(n === v) return x;
+    if(v.length >= 2 && (n.startsWith(v) || v.startsWith(n))) return x;
+    if(Math.min(n.length, v.length) >= 4 && distancia(n, v) <= 2) return x;
+  }
+  return null;
+}
+function llenarSelect(sel, items, actual, etiquetaOtro){
+  sel.innerHTML = `<option value="">Selecciona…</option>` + items.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('') + `<option value="${OTRO}">➕ ${etiquetaOtro}</option>`;
+  if(actual && items.includes(actual)) sel.value = actual;
+}
+function pintarFormManual(){
+  const fecha = $('#mFecha').value || ayerKey();
+  const cat = catalogoMes(mesDe(fecha));
+  llenarSelect($('#mDepto'), cat.deps, $('#mDepto').value, 'Otro departamento…');
+  llenarSelect($('#mOp'), cat.ops, $('#mOp').value, 'Otra operación…');
+  mostrarValorActual();
+}
+function confirmarDialogo(titulo, html, textoOk='Confirmar'){
+  const dlg = $('#dlgConfirmar');
+  $('#dlgConfTitulo').textContent = titulo; $('#dlgConfCuerpo').innerHTML = html; $('#dlgConfOk').textContent = textoOk;
+  dlg.returnValue = ''; dlg.showModal();
+  return new Promise(res => { dlg.onclose = () => res(dlg.returnValue === 'ok'); });
+}
+const campoInvalido = (el, si) => el.setAttribute('aria-invalid', si ? 'true' : 'false');
+function errorManual(msg, el){ $('#mMsg').textContent = msg; if(el){ campoInvalido(el, true); el.focus(); } return null; }
+// Lee y valida el formulario. Devuelve {tipo, fecha, depto, op, valor} o null si hay un error.
+async function leerFormManual(){
+  ['#mFecha','#mDepto','#mDeptoNuevo','#mOp','#mOpNuevo','#mValor'].forEach(s => campoInvalido($(s), false));
+  $('#mMsg').textContent = '';
+  const tipo = $('#mTipo').value, fecha = $('#mFecha').value, hoy = key(new Date());
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return errorManual('Escribe la fecha.', $('#mFecha'));
+  if(tipo==='ejec' && fecha > hoy) return errorManual('La ejecución no puede tener una fecha futura.', $('#mFecha'));
+  if(fecha < '2020-01-01' || fecha > '2100-12-31') return errorManual('La fecha está fuera de rango.', $('#mFecha'));
+  const cat = catalogoMes(mesDe(fecha));
+  const elegir = async (sel, inp, lista, nombre) => {
+    if(sel.value === '') return errorManual(`Selecciona ${nombre}.`, sel);
+    if(sel.value !== OTRO) return sel.value;
+    const nuevo = normLabel(inp.value);
+    if(nuevo.length < 3) return errorManual(`Escribe el nombre completo de ${nombre} (mínimo 3 letras).`, inp);
+    const igual = lista.find(x => norm(x) === norm(nuevo));
+    if(igual) return igual;                                   // ya existía con otra escritura: se usa el del catálogo
+    const pare = parecidoA(nuevo, lista);
+    if(pare) return errorManual(`"${nuevo}" se parece a "${pare}". Si es ese, selecciónalo en la lista; no se crea uno nuevo.`, inp);
+    const ok = await confirmarDialogo(`¿Crear ${nombre} nuevo?`, `<p>“<strong>${esc(nuevo)}</strong>” no existe en la meta de ${nombreMes(mesDe(fecha))}.</p><p class="wk">Si es un error de digitación, cancela y escoge uno de la lista.</p>`, 'Sí, crearlo');
+    return ok ? nuevo : errorManual('Registro cancelado.');
+  };
+  const depto = await elegir($('#mDepto'), $('#mDeptoNuevo'), cat.deps, 'el departamento'); if(!depto) return null;
+  const op = await elegir($('#mOp'), $('#mOpNuevo'), cat.ops, 'la operación'); if(!op) return null;
+  const txt = $('#mValor').value.trim(), valor = Number(txt);
+  if(txt === '' || !Number.isFinite(valor)) return errorManual('Escribe la cantidad.', $('#mValor'));
+  if(valor < 0) return errorManual('La cantidad no puede ser negativa.', $('#mValor'));
+  if(!Number.isInteger(valor)) return errorManual('La cantidad debe ser un número entero (instalaciones).', $('#mValor'));
+  // valor fuera de lo normal: más de 3 veces el mayor valor del mes para ese departamento y operación
+  const campo = tipo==='ejec' ? 'ejec' : tipo==='meta' ? 'metaReg' : 'metaPlan';
+  const hist = (tipo==='ejec' ? EJEC : META).filter(r => mesDe(r.fecha)===mesDe(fecha) && norm(r.depto)===norm(depto) && norm(r.op)===norm(op)).map(r => r[campo]).filter(v => v != null);
+  const maxH = hist.length ? Math.max(...hist) : null;
+  if(maxH != null && valor > Math.max(3*maxH, 20)){
+    const ok = await confirmarDialogo('Valor inusualmente alto', `<p>Vas a registrar <strong>${nf0.format(valor)}</strong> y el mayor valor del mes para ${esc(depto)} · ${esc(op)} es <strong>${nf0.format(maxH)}</strong>.</p><p class="wk">¿Está bien el número?</p>`, 'Sí, es correcto');
+    if(!ok) return errorManual('Revisa la cantidad.', $('#mValor'));
+  }
+  // ya existe un valor para esa fecha, departamento y operación
+  const prev = (tipo==='ejec' ? EJEC : META).find(r => r.fecha===fecha && norm(r.depto)===norm(depto) && norm(r.op)===norm(op));
+  if(prev && prev[campo] != null && prev[campo] !== valor){
+    const ok = await confirmarDialogo('Reemplazar valor existente', `<p>${esc(nombreDia(fecha))} · ${esc(depto)} · ${esc(op)} ya tiene <strong>${nf0.format(prev[campo])}</strong>.</p><p>¿Reemplazarlo por <strong>${nf0.format(valor)}</strong>?</p>`, 'Reemplazar');
+    if(!ok) return errorManual('No se guardó: el valor existente se conserva.');
+  }
+  return {tipo, fecha, depto, op, valor};
+}
+function mostrarValorActual(){
+  const tipo = $('#mTipo').value, fecha = $('#mFecha').value, d = $('#mDepto').value, o = $('#mOp').value;
+  const el = $('#mActual'); el.textContent = '';
+  if(!fecha || !d || !o || d===OTRO || o===OTRO) return;
+  const campo = tipo==='ejec' ? 'ejec' : tipo==='meta' ? 'metaReg' : 'metaPlan';
+  const prev = (tipo==='ejec' ? EJEC : META).find(r => r.fecha===fecha && norm(r.depto)===norm(d) && norm(r.op)===norm(o));
+  el.textContent = prev && prev[campo] != null ? `Valor guardado hoy para esa fecha: ${nf0.format(prev[campo])} (si guardas, se reemplaza).` : 'No hay valor guardado para esa fecha: se creará.';
+}
+$('#mDepto').addEventListener('change', () => { $('#mDeptoNuevo').hidden = $('#mDepto').value !== OTRO; if(!$('#mDeptoNuevo').hidden) $('#mDeptoNuevo').focus(); mostrarValorActual(); });
+$('#mOp').addEventListener('change', () => { $('#mOpNuevo').hidden = $('#mOp').value !== OTRO; if(!$('#mOpNuevo').hidden) $('#mOpNuevo').focus(); mostrarValorActual(); });
+$('#mFecha').addEventListener('change', pintarFormManual);
+$('#mTipo').addEventListener('change', mostrarValorActual);
+$('#mValor').addEventListener('input', () => campoInvalido($('#mValor'), false));
+
 $('#formManual').addEventListener('submit', async (ev) => {
   ev.preventDefault();
-  const tipo = $('#mTipo').value;
-  const fecha = $('#mFecha').value;
-  const depto = normLabel($('#mDepto').value);
-  const op = normLabel($('#mOp').value);
-  const valor = Number($('#mValor').value);
-
   if(!soloAdmin()) return;
-  if(!fecha || !depto || !op || !isFinite(valor) || valor < 0){
-    aviso('Por favor completa todos los campos del formulario con valores válidos.', true);
-    return;
-  }
-
   const btn = $('#btnManualOk');
   btn.disabled = true;
-  btn.textContent = 'Guardando...';
   try {
-    const fila = tipo==='ejec' ? { fecha, depto, op, ejec: valor }
-      : { fecha, depto, op, metaReg: tipo==='meta' ? valor : null, metaPlan: tipo==='metaPlan' ? valor : null };
-    const ok = await procesarGuardado(tipo==='ejec' ? 'ejec' : 'meta', [fila], 'Formulario manual', '');
-    if(ok) $('#mValor').value = '';
+    const d = await leerFormManual(); if(!d) return;
+    btn.textContent = 'Guardando...';
+    const fila = d.tipo==='ejec' ? { fecha:d.fecha, depto:d.depto, op:d.op, ejec:d.valor }
+      : { fecha:d.fecha, depto:d.depto, op:d.op, metaReg: d.tipo==='meta' ? d.valor : null, metaPlan: d.tipo==='metaPlan' ? d.valor : null };
+    const ok = await procesarGuardado(d.tipo==='ejec' ? 'ejec' : 'meta', [fila], 'Formulario manual', '');
+    if(ok){ $('#mValor').value = ''; $('#mDeptoNuevo').value = ''; $('#mOpNuevo').value = ''; $('#mMsg').textContent = ''; }
   } finally {
     btn.disabled = false;
     btn.textContent = '💾 Guardar dato';
   }
 });
+
+/* =================== REVISAR Y CORREGIR DATOS =================== */
+const nombreCampoMeta = r => [r.metaReg!=null ? `Reg ${nf0.format(r.metaReg)}` : '', r.metaPlan!=null ? `Plan ${nf0.format(r.metaPlan)}` : ''].filter(Boolean).join(' · ');
+function filasCorregir(){ const mes = $('#cMes').value, t = $('#cTipo').value; return (t==='ejec' ? EJEC : META).filter(r => mesDe(r.fecha)===mes); }
+function pintarCorregir(){
+  if(vistaActiva !== 'manual' || !esAdmin()) return;
+  const meses = mesesDisponibles(), selM = $('#cMes');
+  const actualM = selM.value || $('#fMes').value;
+  selM.innerHTML = meses.map(m => `<option value="${m}">${nombreMes(m)}</option>`).join('');
+  selM.value = meses.includes(actualM) ? actualM : $('#fMes').value;
+  const mes = selM.value, tipo = $('#cTipo').value, filas = filasCorregir(), cat = catalogoMes(mes);
+  $('#cSub').textContent = `${nombreMes(mes)} · ${tipo==='ejec' ? 'ejecución' : 'meta'} · ${nf0.format(filas.length)} registros`;
+  // revisión de nombres
+  const resumen = campo => { const m = new Map(); for(const r of filas){ const x = m.get(r[campo]) || {n:0, q:0}; x.n++; x.q += (tipo==='ejec' ? r.ejec : (r.metaReg ?? r.metaPlan ?? 0)) || 0; m.set(r[campo], x); } return m; };
+  const filasRev = [];
+  for(const [campo, nombre, lista] of [['depto','Departamento',cat.deps], ['op','Operación',cat.ops]]){
+    const res = resumen(campo), todos = [...res.keys()];
+    for(const [valor, x] of [...res.entries()].sort((a,b)=>a[0].localeCompare(b[0],'es'))){
+      const otros = (tipo==='ejec' || !cat.desdeMeta ? lista : todos).filter(v => v !== valor);
+      const enCat = tipo==='ejec' ? lista.includes(valor) : true;
+      const pare = parecidoA(valor, otros);
+      const sosp = !enCat || (pare && x.n < (Math.max(...todos.map(v => res.get(v).n)) / 4));
+      filasRev.push({campo, nombre, valor, x, sosp, enCat, pare, otros});
+    }
+  }
+  $('#cRevision').innerHTML = `<thead><tr><th>Tipo</th><th>Valor registrado</th><th>Registros</th><th>Cantidad total</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${
+    filasRev.map((f,i) => `<tr class="${f.sosp?'fila-alerta':''}"><td>${f.nombre}</td><td><strong>${esc(f.valor)}</strong></td><td>${nf0.format(f.x.n)}</td><td>${nf0.format(f.x.q)}</td>
+      <td>${f.sosp ? `<span class="status"><span class="dot" style="background:var(--critical)"></span>${!f.enCat ? 'No está en la meta' : 'Revisar'}${f.pare ? ` · ¿${esc(f.pare)}?` : ''}</span>` : '<span class="status"><span class="dot" style="background:var(--good)"></span>OK</span>'}</td>
+      <td><div class="acciones">
+        <select data-i="${i}" class="cDestino" aria-label="Corregir ${esc(f.valor)} a"><option value="">Corregir a…</option>${f.otros.map(v => `<option value="${esc(v)}" ${v===f.pare?'selected':''}>${esc(v)}</option>`).join('')}</select>
+        <button type="button" class="btn chico" data-acc="renombrar" data-i="${i}">Aplicar</button>
+        <button type="button" class="btn chico peligro" data-acc="eliminarTodo" data-i="${i}">Eliminar</button>
+      </div></td></tr>`).join('') || '<tr><td colspan="6">No hay registros en este mes.</td></tr>'}</tbody>`;
+  $('#cRevision').querySelectorAll('button[data-acc]').forEach(b => b.onclick = () => {
+    const f = filasRev[+b.dataset.i];
+    if(b.dataset.acc === 'renombrar') corregirNombre(f.campo, f.valor, $('#cRevision').querySelector(`select[data-i="${b.dataset.i}"]`).value);
+    else eliminarNombre(f.campo, f.valor, f.x.n);
+  });
+  // búsqueda y edición de registros
+  const dSel = $('#cDepto'), oSel = $('#cOp'), dAct = dSel.value, oAct = oSel.value;
+  const deps = [...new Set(filas.map(r=>r.depto))].sort((a,b)=>a.localeCompare(b,'es')), ops = [...new Set(filas.map(r=>r.op))].sort((a,b)=>a.localeCompare(b,'es'));
+  dSel.innerHTML = '<option value="">Todos</option>' + deps.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); if(deps.includes(dAct)) dSel.value = dAct;
+  oSel.innerHTML = '<option value="">Todas</option>' + ops.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); if(ops.includes(oAct)) oSel.value = oAct;
+  const f = $('#cFecha').value;
+  const vis = filas.filter(r => (!dSel.value || r.depto===dSel.value) && (!oSel.value || r.op===oSel.value) && (!f || r.fecha===f))
+    .sort((a,b) => a.fecha.localeCompare(b.fecha) || a.depto.localeCompare(b.depto,'es') || a.op.localeCompare(b.op,'es'));
+  const LIM = 150, filtrado = !!(dSel.value || oSel.value || f);
+  const cab = tipo==='ejec' ? '<th>Ejecutado</th>' : '<th>Meta Regional</th><th>Meta Planeación</th>';
+  const inp = (v, c, i) => `<input type="number" min="0" step="1" inputmode="numeric" value="${v ?? ''}" data-c="${c}" data-i="${i}" aria-label="${c}">`;
+  $('#cRegistros').innerHTML = !filtrado ? '<tbody><tr><td>Elige un departamento, una operación o una fecha para ver los registros.</td></tr></tbody>' :
+    `<thead><tr><th>Fecha</th><th>Departamento</th><th>Operación</th>${cab}<th></th></tr></thead><tbody>${
+    vis.slice(0, LIM).map((r,i) => `<tr><td>${esc(nombreDia(r.fecha))}</td><td>${esc(r.depto)}</td><td>${esc(r.op)}</td>
+      ${tipo==='ejec' ? `<td>${inp(r.ejec,'ejec',i)}</td>` : `<td>${inp(r.metaReg,'metaReg',i)}</td><td>${inp(r.metaPlan,'metaPlan',i)}</td>`}
+      <td><div class="acciones"><button type="button" class="btn chico" data-acc="guardar" data-i="${i}">Guardar</button><button type="button" class="btn chico peligro" data-acc="borrar" data-i="${i}">Eliminar</button></div></td></tr>`).join('') || '<tr><td colspan="6">Ningún registro coincide.</td></tr>'}</tbody>
+    ${vis.length > LIM ? `<tfoot><tr><td colspan="6">Se muestran ${LIM} de ${nf0.format(vis.length)}: filtra más.</td></tr></tfoot>` : ''}`;
+  $('#cRegistros').querySelectorAll('button[data-acc]').forEach(b => b.onclick = () => {
+    const r = vis[+b.dataset.i];
+    if(b.dataset.acc === 'borrar') return borrarRegistro(r);
+    const vals = {}; $('#cRegistros').querySelectorAll(`input[data-i="${b.dataset.i}"]`).forEach(x => vals[x.dataset.c] = x.value.trim()==='' ? null : Number(x.value));
+    editarRegistro(r, vals);
+  });
+}
+async function aplicarCorreccion(transformar, detalle, mensajeOk){
+  if(!soloAdmin()) return;
+  if(!window.Store?.corregir){ aviso('No hay conexión con la base de datos.', true); return; }
+  const tipo = $('#cTipo').value, mes = $('#cMes').value;
+  aviso('Guardando corrección…');
+  const r = await Store.corregir(tipo==='ejec' ? 'ejec' : 'meta', mes, transformar, detalle);
+  aviso(r.ok ? mensajeOk : r.mensaje, !r.ok);
+}
+async function corregirNombre(campo, de, a){
+  if(!a){ aviso('Escoge en "Corregir a…" el valor correcto.', true); return; }
+  const tipo = $('#cTipo').value, filas = filasCorregir(), nom = campo==='depto' ? 'departamento' : 'operación';
+  const mover = filas.filter(r => r[campo] === de);
+  const k = r => `${r.fecha}|${norm(campo==='depto' ? a : r.depto)}|${norm(campo==='op' ? a : r.op)}`;
+  const existentes = new Map(filas.filter(r => r[campo] === a).map(r => [`${r.fecha}|${norm(r.depto)}|${norm(r.op)}`, r]));
+  const choques = mover.map(r => ({r, e: existentes.get(k(r))})).filter(x => x.e);
+  const valTxt = r => tipo==='ejec' ? nf0.format(r.ejec) : nombreCampoMeta(r);
+  const ok = await confirmarDialogo(`Corregir ${nom}`, `<p>Se cambiarán <strong>${mover.length}</strong> registro(s) de “<strong>${esc(de)}</strong>” a “<strong>${esc(a)}</strong>”.</p>
+    ${choques.length ? `<p>En <strong>${choques.length}</strong> fecha(s) “${esc(a)}” ya tenía un valor; quedará el de “${esc(de)}”:</p>
+      <div class="table-wrap" style="max-height:200px"><table><thead><tr><th>Fecha</th><th>${campo==='depto'?'Operación':'Departamento'}</th><th>Valor actual</th><th>Queda</th></tr></thead><tbody>${
+      choques.map(x => `<tr><td>${esc(nombreDia(x.r.fecha))}</td><td>${esc(campo==='depto' ? x.r.op : x.r.depto)}</td><td>${valTxt(x.e)}</td><td><strong>${valTxt(x.r)}</strong></td></tr>`).join('')}</tbody></table></div>` : ''}
+    <p class="wk">“${esc(de)}” dejará de aparecer en ${nombreMes($('#cMes').value)}.</p>`, 'Corregir');
+  if(!ok) return;
+  await aplicarCorreccion(lista => {
+    const out = new Map(), clave = r => `${r.fecha}|${norm(r.depto)}|${norm(r.op)}`;
+    for(const r of lista) if(r[campo] !== de) out.set(clave(r), r);
+    for(const r of lista) if(r[campo] === de){
+      const n = {...r, [campo]: a}, c = clave(n), prev = out.get(c);
+      out.set(c, prev ? Object.fromEntries(Object.entries({...prev, ...n}).map(([kk,v]) => [kk, v ?? prev[kk] ?? null])) : n);
+    }
+    return [...out.values()];
+  }, `Renombrar ${nom} "${de}" → "${a}"`, `Listo: “${de}” se corrigió a “${a}” (${mover.length} registro(s)).`);
+}
+async function eliminarNombre(campo, valor, n){
+  const nom = campo==='depto' ? 'departamento' : 'operación';
+  const ok = await confirmarDialogo(`Eliminar registros`, `<p>Se eliminarán los <strong>${n}</strong> registro(s) de ${nom} “<strong>${esc(valor)}</strong>” en ${nombreMes($('#cMes').value)}.</p><p class="wk">Esta acción no se puede deshacer.</p>`, 'Eliminar');
+  if(!ok) return;
+  await aplicarCorreccion(lista => lista.filter(r => r[campo] !== valor), `Eliminar ${nom} "${valor}"`, `Se eliminaron ${n} registro(s) de “${valor}”.`);
+}
+async function borrarRegistro(r){
+  const ok = await confirmarDialogo('Eliminar registro', `<p>${esc(nombreDia(r.fecha))} · ${esc(r.depto)} · ${esc(r.op)}</p><p class="wk">Esta acción no se puede deshacer.</p>`, 'Eliminar');
+  if(!ok) return;
+  await aplicarCorreccion(lista => lista.filter(x => !(x.fecha===r.fecha && x.depto===r.depto && x.op===r.op)), `Eliminar ${r.fecha} ${r.depto} ${r.op}`, 'Registro eliminado.');
+}
+async function editarRegistro(r, vals){
+  for(const v of Object.values(vals)) if(v != null && (!Number.isInteger(v) || v < 0)){ aviso('Los valores deben ser números enteros mayores o iguales a cero.', true); return; }
+  if($('#cTipo').value==='ejec' && vals.ejec == null){ aviso('Escribe el valor ejecutado o usa Eliminar.', true); return; }
+  await aplicarCorreccion(lista => lista.map(x => (x.fecha===r.fecha && x.depto===r.depto && x.op===r.op) ? {...x, ...vals} : x),
+    `Editar ${r.fecha} ${r.depto} ${r.op}`, `Registro actualizado: ${nombreDia(r.fecha)} · ${r.depto} · ${r.op}.`);
+}
+$('#cMes').addEventListener('change', () => { if($('#cMes').value !== $('#fMes').value){ $('#fMes').value = $('#cMes').value; cambiarMes(); } pintarCorregir(); });
+['#cTipo','#cDepto','#cOp','#cFecha'].forEach(s => $(s).addEventListener('change', pintarCorregir));
 
 /* =================== API PARA LA CAPA FIREBASE =================== */
 function cambiarMes(){
@@ -2796,6 +3056,24 @@ window.Store = {
     }catch(e){
       return {ok:false, meses:[], mensaje:'No se pudo guardar: '+explicar(e)};
     }
+  },
+  // Corrección de datos: lee el mes, aplica el cambio y lo reescribe completo (permite eliminar registros)
+  async corregir(tipo, mes, transformar, detalle){
+    if(rol!=='admin') return {ok:false, mensaje:'Solo un Administrador puede corregir datos.'};
+    if(!navigator.onLine) return {ok:false, mensaje:'Sin conexión: la corrección necesita internet.'};
+    const por = usuario.email.toLowerCase(), ref=doc(db,COLECCION[tipo],mes), refP=doc(db,'periodos',mes);
+    try{
+      const res = await runTransaction(db, async tx=>{
+        const s = await tx.get(ref);
+        const antes = (s.exists()? s.data().filas||[] : []).map(r=>deFirestore(r,tipo));
+        const despues = transformar(antes.map(r=>({...r}))).map(r=>aFirestore(r,tipo)).sort((x,y)=>kf(x).localeCompare(kf(y)));
+        tx.set(ref, {filas:despues, actualizado:serverTimestamp(), por, archivo:'Corrección manual'});
+        tx.set(refP, {mes, [tipo==='meta'?'filasMeta':'filasEjec']:despues.length, actualizado:serverTimestamp(), por}, {merge:true});
+        return {antes:antes.length, despues:despues.length};
+      });
+      addDoc(collection(db,'cargas'),{tipo:'correccion', archivo:detalle, filas:res.antes-res.despues, meses:[mes], por, cuando:serverTimestamp()}).catch(()=>{});
+      return {ok:true, ...res};
+    }catch(e){ return {ok:false, mensaje:'No se pudo corregir: '+explicar(e)}; }
   },
   registrarError: (()=>{
     const vistos=new Set(); let n=0;
